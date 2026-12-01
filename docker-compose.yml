@@ -38,12 +38,13 @@ services:
   postgres:
     image: postgres:15-alpine
     container_name: elis-postgres
+    mem_limit: 384m
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres123}
       POSTGRES_DB: ${DB_NAME:-elis_db}
     ports:
-      - "${DB_PORT:-5433}:5432"
+      - "127.0.0.1:${DB_PORT:-5434}:5432"
     volumes:
       - elis_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -57,9 +58,10 @@ services:
   redis:
     image: redis:7-alpine
     container_name: elis-redis
-    command: redis-server --maxmemory 256mb --maxmemory-policy noeviction
+    mem_limit: 192m
+    command: redis-server --maxmemory 128mb --maxmemory-policy noeviction
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     volumes:
       - elis_redis:/data
     healthcheck:
@@ -106,7 +108,7 @@ services:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
     container_name: elis-web
     ports:
-      - "${WEB_PORT:-3000}:3000"
+      - "${WEB_PORT:-3002}:3000"
     environment:
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
     depends_on:

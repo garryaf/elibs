@@ -27,26 +27,18 @@ echo "============================================"
 echo ""
 
 # --- Step 1: Start Docker infrastructure ---
-echo "[1/8] Starting Docker infrastructure (postgres, redis, nginx, certbot)..."
+echo "[1/8] Starting Docker infrastructure (postgres on 5434, redis on 6379)..."
 
-# Stop PM2 first to release file locks on .next and dist folders
-pm2 kill 2>/dev/null || true
-# Free ports 3000 and 3001 from any orphaned processes
-sudo fuser -k 3000/tcp 3001/tcp 2>/dev/null || true
+# Stop only eLIS PM2 apps (never kill unrelated processes or port 3000)
+pm2 delete elis-api elis-web 2>/dev/null || true
+# Free only eLIS ports 3001 (API) and 3002 (Web)
+sudo fuser -k 3001/tcp 3002/tcp 2>/dev/null || true
 
-# Recreate nginx with extra_hosts for host.docker.internal
-sudo docker compose -f docker-compose.yml up -d postgres redis certbot
-# Nginx needs special handling for host.docker.internal
-sudo docker rm -f elis-nginx 2>/dev/null || true
-sudo docker run -d \
-  --name elis-nginx \
-  --restart unless-stopped \
-  --add-host=host.docker.internal:host-gateway \
-  -p 80:80 -p 443:443 \
-  -v "$APP_DIR/deploy/nginx/active.conf:/etc/nginx/conf.d/default.conf:ro" \
-  -v "$APP_DIR/deploy/certbot/conf:/etc/letsencrypt:ro" \
-  -v "$APP_DIR/deploy/certbot/www:/var/www/certbot:ro" \
-  nginx:alpine
+# Remove legacy Docker nginx/certbot containers so host Nginx handles ports 80/443
+sudo docker rm -f elis-nginx elis-certbot 2>/dev/null || true
+
+# Start only postgres & redis (host Nginx proxies elibs.jizo.my.id -> 3001/3002)
+sudo docker compose -f docker-compose.yml up -d postgres redis
 
 echo "Waiting for postgres to be healthy..."
 for i in {1..30}; do
@@ -58,9 +50,9 @@ for i in {1..30}; do
   sleep 2
 done
 
-# Verify postgres is reachable from host on correct port
+# Verify postgres is reachable from host on port 5434
 echo "Verifying postgres connection from host..."
-if ! pg_isready -h localhost -p 5433 -U postgres > /dev/null 2>&1; then
+if ! pg_isready -h localhost -p 5434 -U postgres > /dev/null 2>&1; then
   echo "  pg_isready not available, trying with docker exec..."
   sudo docker exec elis-postgres pg_isready -U postgres -d elis_db
 fi
@@ -125,15 +117,15 @@ cd "$APP_DIR/apps/web"
 # Clean old .next build cache to avoid EACCES permission errors
 sudo rm -rf .next 2>/dev/null || rm -rf .next 2>/dev/null || true
 
-NEXT_PUBLIC_API_URL="" NEXT_TELEMETRY_DISABLED=1 npm run build
+NODE_OPTIONS="--max-old-space-size=1024" NEXT_PUBLIC_API_URL="" NEXT_TELEMETRY_DISABLED=1 npm run build
 
 # --- Step 7: Run migrations + seed ---
 echo ""
 echo "[7/8] Running database migrations and seed..."
 cd "$APP_DIR/apps/api"
 
-# Set DATABASE_URL for prisma CLI (port 5433!)
-export DATABASE_URL="postgresql://postgres:postgres123@localhost:5433/elis_db?schema=public"
+# Set DATABASE_URL for prisma CLI (port 5434!)
+export DATABASE_URL="postgresql://postgres:postgres123@localhost:5434/elis_db?schema=public"
 
 # Apply all pending migrations (includes sprint4_schema_additions)
 echo "  Applying pending migrations..."
@@ -157,9 +149,9 @@ echo ""
 echo "[8/8] Starting PM2..."
 cd "$APP_DIR"
 
-# Kill old processes cleanly and free ports
-pm2 kill 2>/dev/null || true
-sudo fuser -k 3000/tcp 3001/tcp 2>/dev/null || true
+# Stop only eLIS PM2 processes and free eLIS ports (3001, 3002)
+pm2 delete elis-api elis-web 2>/dev/null || true
+sudo fuser -k 3001/tcp 3002/tcp 2>/dev/null || true
 sleep 2
 
 # Start fresh
