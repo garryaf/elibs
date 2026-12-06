@@ -12,7 +12,7 @@ import {
 } from './pdp-guardrail';
 
 export type AiProviderName =
-  | 'GROK_LLM'
+  | 'GROQ_LLM'
   | 'OPENROUTER_FREE'
   | 'OPENROUTER_PAID'
   | 'RULE_ENGINE';
@@ -163,30 +163,30 @@ export class AiClinicalService {
 
     const fallbackChain: string[] = [];
 
-    // Tier 1: Grok LLM (xAI)
-    const grokKey = (process.env.GROK_API_KEY || '').trim();
-    if (grokKey) {
-      const grokUrl = (
-        process.env.GROK_API_URL ||
+    // Tier 1: Groq LLM
+    const groqKey = (process.env.GROQ_API_KEY || '').trim();
+    if (groqKey) {
+      const groqUrl = (
+        process.env.GROQ_API_URL ||
         process.env.LLM_API_URL ||
-        'https://api.x.ai/v1/chat/completions'
+        'https://api.groq.com/openai/v1/chat/completions'
       ).trim();
-      const grokModel = (
-        process.env.GROK_MODEL ||
+      const groqModel = (
+        process.env.GROQ_MODEL ||
         process.env.LLM_MODEL ||
-        'grok-3-mini'
+        'llama-3.3-70b-versatile'
       ).trim();
 
       try {
         const content = await this.callChatCompletion({
-          apiUrl: grokUrl,
-          apiKey: grokKey,
-          model: grokModel,
+          apiUrl: groqUrl,
+          apiKey: groqKey,
+          model: groqModel,
           prompt: pdpReport.sanitizedPrompt,
         });
         const result: AiClinicalResult = {
-          provider: 'GROK_LLM',
-          model: grokModel,
+          provider: 'GROQ_LLM',
+          model: groqModel,
           draft: enforceClinicalSafetyOutput(content),
           pdpGuarded: true,
           fallbackChain,
@@ -195,8 +195,8 @@ export class AiClinicalService {
         if (memKey) this.memory.set(memKey, result);
         return result;
       } catch (err: any) {
-        fallbackChain.push(`GROK_LLM(${err?.message || 'err'})`);
-        this.logger.warn(`Tier 1 Grok gagal (${err?.message}), lanjut Tier 2...`);
+        fallbackChain.push(`GROQ_LLM(${err?.message || 'err'})`);
+        this.logger.warn(`Tier 1 Groq gagal (${err?.message}), lanjut Tier 2...`);
       }
     }
 

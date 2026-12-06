@@ -293,8 +293,8 @@ function ApprovalCard({
               </label>
               {draftSource && (
                 <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                  {draftSource.provider === "GROK_LLM"
-                    ? `Grok AI (${draftSource.model})`
+                  {draftSource.provider === "GROQ_LLM"
+                    ? `Groq AI (${draftSource.model})`
                     : draftSource.provider === "OPENROUTER_FREE"
                       ? `OpenRouter Free (${draftSource.model})`
                       : draftSource.provider === "OPENROUTER_PAID"
