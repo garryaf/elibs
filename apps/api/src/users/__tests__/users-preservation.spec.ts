@@ -35,7 +35,7 @@ describe('Preservation: UsersService read operations and failed mutations', () =
     id: 'user-uuid-123',
     email: 'existing@example.com',
     name: 'Existing User',
-    role: Role.STAFF,
+    role: Role.CS,
     departmentId: null,
     positionId: null,
     createdAt: new Date('2026-01-01'),
@@ -115,7 +115,7 @@ describe('Preservation: UsersService read operations and failed mutations', () =
       const dto = {
         email: 'existing@example.com',
         password: 'password123',
-        role: Role.STAFF,
+        role: Role.CS,
         name: 'Duplicate User',
       };
 

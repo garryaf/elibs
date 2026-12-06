@@ -558,8 +558,24 @@ export default function ReportPreviewPage() {
             </div>
           )}
 
-          {/* FE-5: Footer Signature with approval date (not current date) */}
-          <div className="mt-20 flex justify-end">
+          {/* FE-5: Footer Signature with approval date + QR authenticity badge */}
+          <div className="mt-20 flex items-end justify-between">
+            {isApproved ? (
+              <div className="flex items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`${(process.env.NEXT_PUBLIC_API_URL || "/api/v1").replace(/\/$/, "")}/portal/qr/${encodeURIComponent(order.orderNumber)}`}
+                  alt="QR Verifikasi Keaslian Hasil"
+                  className="h-20 w-20 rounded border border-slate-200 p-1"
+                />
+                <div className="text-[11px] text-slate-500 max-w-[180px]">
+                  <div className="font-semibold text-slate-700">Verifikasi Digital</div>
+                  <div>Scan QR untuk memeriksa keaslian hasil lab ini.</div>
+                </div>
+              </div>
+            ) : (
+              <div />
+            )}
             <div className="text-center">
               <p className="text-sm text-slate-500">Jakarta, {reportDate}</p>
               <p className="mb-16 text-sm font-semibold text-slate-800">Penanggung Jawab</p>

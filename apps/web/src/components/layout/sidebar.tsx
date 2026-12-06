@@ -24,6 +24,8 @@ import {
   ClipboardPlus,
   RotateCcw,
   Percent,
+  Scale,
+  Building2,
 } from "lucide-react";
 
 // ─── Role-based menu configuration ──────────────────────────────────────────
@@ -66,6 +68,12 @@ const menuGroups: MenuGroup[] = [
         href: "/dashboard/registration",
         icon: ClipboardPlus,
         roles: ["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN", "KASIR", "CS", "KLINIK_PARTNER"],
+      },
+      {
+        name: "MCU Massal",
+        href: "/dashboard/registration/mcu-batch",
+        icon: Building2,
+        roles: ["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN", "KASIR", "CS", "MARKETING"],
       },
       {
         name: "Kunjungan",
@@ -127,6 +135,12 @@ const menuGroups: MenuGroup[] = [
         href: "/dashboard/approvals/discount",
         icon: Percent,
         roles: ["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN", "KASIR", "CS"],
+      },
+      {
+        name: "Rekonsiliasi Kasir",
+        href: "/dashboard/billing/reconciliation",
+        icon: Scale,
+        roles: ["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN", "KASIR"],
       },
     ],
   },

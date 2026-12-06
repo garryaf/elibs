@@ -19,7 +19,7 @@ describe('Qualitative Result Validation Property Tests', () => {
 
   beforeAll(() => {
     // Create service instance with null prisma (not needed for validateRow)
-    service = new AnalyzerService(null as any);
+    service = new AnalyzerService(null as any, {} as any);
   });
 
   // Generator for non-empty qualitative options lists (1-10 distinct options)

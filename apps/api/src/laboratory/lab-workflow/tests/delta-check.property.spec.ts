@@ -145,10 +145,10 @@ describe('Delta Check Property Tests', () => {
           // Assert: results are ordered by date descending
           for (let i = 1; i < testResult.history.length; i++) {
             const prevDate = new Date(
-              testResult.history[i - 1].resultDate,
+              testResult.history[i - 1].resultDate ?? 0,
             ).getTime();
             const currDate = new Date(
-              testResult.history[i].resultDate,
+              testResult.history[i].resultDate ?? 0,
             ).getTime();
             expect(prevDate).toBeGreaterThanOrEqual(currDate);
           }

@@ -48,7 +48,7 @@ describe('LabWebSocketGateway', () => {
         handshake: { auth: {}, headers: {} },
         disconnect: jest.fn(),
         join: jest.fn(),
-        data: {},
+        data: {} as any,
       };
 
       await gateway.handleConnection(mockClient as any);
@@ -71,7 +71,7 @@ describe('LabWebSocketGateway', () => {
         handshake: { auth: { token: 'valid-token' }, headers: {} },
         disconnect: jest.fn(),
         join: jest.fn(),
-        data: {},
+        data: {} as any,
       };
 
       await gateway.handleConnection(mockClient as any);
@@ -102,7 +102,7 @@ describe('LabWebSocketGateway', () => {
         },
         disconnect: jest.fn(),
         join: jest.fn(),
-        data: {},
+        data: {} as any,
       };
 
       await gateway.handleConnection(mockClient as any);
@@ -126,7 +126,7 @@ describe('LabWebSocketGateway', () => {
         handshake: { auth: { token: 'expired-token' }, headers: {} },
         disconnect: jest.fn(),
         join: jest.fn(),
-        data: {},
+        data: {} as any,
       };
 
       await gateway.handleConnection(mockClient as any);

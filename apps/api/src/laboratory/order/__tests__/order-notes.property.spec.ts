@@ -73,6 +73,7 @@ describe('Order Notes Property Tests', () => {
       {
         generateOrderNumber: jest.fn().mockResolvedValue('LAB-202507-0001'),
       } as any,
+      {} as any,
     );
   });
 

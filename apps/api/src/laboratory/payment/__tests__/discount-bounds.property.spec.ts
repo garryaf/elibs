@@ -150,7 +150,7 @@ describe('Payment Property Tests', () => {
             const expectedPaid = totalDecimal.minus(
               new Decimal(discountAmount),
             );
-            const actualPaid = new Decimal(result.amountPaid.toString());
+            const actualPaid = new Decimal(result.amountPaid!.toString());
             expect(actualPaid.equals(expectedPaid)).toBe(true);
           },
         ),

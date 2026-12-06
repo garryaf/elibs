@@ -97,7 +97,7 @@ describe('Tariff Resolver Property Tests', () => {
               },
             };
 
-            const service = new TariffResolverService(mockPrisma as any);
+            const service = new TariffResolverService(mockPrisma as any, {} as any);
             const result = await service.resolvePrice(
               testId,
               clinicId,
@@ -183,7 +183,7 @@ describe('Tariff Resolver Property Tests', () => {
               },
             };
 
-            const service = new TariffResolverService(mockPrisma as any);
+            const service = new TariffResolverService(mockPrisma as any, {} as any);
             const result = await service.resolvePrice(
               testId,
               clinicId,
@@ -262,7 +262,7 @@ describe('Tariff Resolver Property Tests', () => {
               },
             };
 
-            const service = new TariffResolverService(mockPrisma as any);
+            const service = new TariffResolverService(mockPrisma as any, {} as any);
             const result = await service.resolvePrice(
               testId,
               clinicId,
@@ -311,7 +311,7 @@ describe('Tariff Resolver Property Tests', () => {
               },
             };
 
-            const service = new TariffResolverService(mockPrisma as any);
+            const service = new TariffResolverService(mockPrisma as any, {} as any);
             const result = await service.resolvePrice(
               testId,
               clinicId,
@@ -374,7 +374,7 @@ describe('Tariff Resolver Property Tests', () => {
             },
           };
 
-          const service = new TariffResolverService(mockPrisma as any);
+          const service = new TariffResolverService(mockPrisma as any, {} as any);
           const result = await service.resolveOrderTotal(testIds);
 
           // Verify totalAmount === sum of all item finalPrice values
@@ -434,7 +434,7 @@ describe('Tariff Resolver Property Tests', () => {
             },
           };
 
-          const service = new TariffResolverService(mockPrisma as any);
+          const service = new TariffResolverService(mockPrisma as any, {} as any);
           const result = await service.resolveOrderTotal(testIds);
 
           // Verify each item's finalPrice matches the formula

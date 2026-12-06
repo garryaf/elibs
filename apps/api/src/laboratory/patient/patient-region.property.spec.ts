@@ -152,6 +152,7 @@ describe('Property 8: Patient Region Storage Round-Trip', () => {
             mockMrnGenerator,
             mockRegionValidation,
             { log: jest.fn() } as unknown as AuditService,
+            {} as any,
           );
 
           const result = await service.register({
@@ -193,6 +194,7 @@ describe('Property 8: Patient Region Storage Round-Trip', () => {
             mockMrnGenerator,
             mockRegionValidation,
             { log: jest.fn() } as unknown as AuditService,
+            {} as any,
           );
 
           const result = await service.register({
@@ -247,6 +249,7 @@ describe('Property 8: Patient Region Storage Round-Trip', () => {
             mockMrnGenerator,
             mockRegionValidation,
             { log: jest.fn() } as unknown as AuditService,
+            {} as any,
           );
 
           const result = await service.register({
@@ -293,6 +296,7 @@ describe('Property 8: Patient Region Storage Round-Trip', () => {
             mockMrnGenerator,
             mockRegionValidation,
             { log: jest.fn() } as unknown as AuditService,
+            {} as any,
           );
 
           await service.register({

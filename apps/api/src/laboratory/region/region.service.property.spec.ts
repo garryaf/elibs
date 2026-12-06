@@ -1196,7 +1196,7 @@ describe('Property 2: EMSIFA ID Preservation Through Sync', () => {
             const regencyMatch = url.match(/\/regencies\/(\d+)\.json/);
             if (regencyMatch) {
               const provId = regencyMatch[1];
-              const regencies = regenciesByProvince[provId] || [];
+              const regencies = (regenciesByProvince as Record<string, any[]>)[provId] || [];
               return Promise.resolve({
                 ok: true,
                 json: () => Promise.resolve(regencies),
@@ -1214,7 +1214,7 @@ describe('Property 2: EMSIFA ID Preservation Through Sync', () => {
 
           // Collect all expected regencies
           const allExpectedRegencies =
-            Object.values(regenciesByProvince).flat();
+            Object.values(regenciesByProvince as Record<string, any[]>).flat();
 
           // Property: each upsert call's where.id and create.id must match the original EMSIFA code
           expect(kabupatenKotaUpsertCalls.length).toBe(

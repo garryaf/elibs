@@ -28,7 +28,7 @@ describe('NCR-02-05: Missing User CRUD Audit Logs Bug Condition', () => {
     id: 'user-uuid-123',
     email: 'newuser@example.com',
     name: 'Test User',
-    role: Role.STAFF,
+    role: Role.CS,
     departmentId: null,
     positionId: null,
     createdAt: new Date('2026-01-01'),
@@ -77,7 +77,7 @@ describe('NCR-02-05: Missing User CRUD Audit Logs Bug Condition', () => {
       const dto = {
         email: 'newuser@example.com',
         password: 'securePassword123',
-        role: Role.STAFF,
+        role: Role.CS,
         name: 'Test User',
       };
 

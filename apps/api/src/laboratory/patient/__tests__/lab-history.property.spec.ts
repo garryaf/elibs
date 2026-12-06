@@ -88,6 +88,7 @@ describe('Lab History Pagination Property Tests', () => {
       mockMrnGenerator,
       mockRegionValidation,
       mockAuditService,
+      {} as any,
     );
   }
 

@@ -1143,4 +1143,40 @@ export class LabWorkflowService {
 
     return results;
   }
+
+  async getTatOverdueAlerts(clinicId?: string) {
+    const where: any = {
+      tatEscalatedAt: { not: null },
+      status: {
+        in: [
+          OrderStatus.PAID,
+          OrderStatus.SAMPLE_COLLECTED,
+          OrderStatus.IN_ANALYSIS,
+          OrderStatus.VERIFIED,
+        ],
+      },
+    };
+    if (clinicId) {
+      where.clinicId = clinicId;
+    }
+
+    const orders = await this.prisma.order.findMany({
+      where,
+      select: {
+        id: true,
+        orderNumber: true,
+        status: true,
+        priority: true,
+        tatEscalatedAt: true,
+        patient: { select: { name: true, mrn: true } },
+      },
+      orderBy: { tatEscalatedAt: 'desc' },
+      take: 20,
+    });
+
+    return {
+      count: orders.length,
+      items: orders,
+    };
+  }
 }

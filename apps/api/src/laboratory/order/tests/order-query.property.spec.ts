@@ -60,6 +60,7 @@ describe('Feature: laboratory-workflow-refactor, Property 11: API Response Inclu
             {} as any,
             {} as any,
             {} as any,
+            {} as any,
           );
 
           const result = await service.findById(orderId);
@@ -116,6 +117,7 @@ describe('Feature: laboratory-workflow-refactor, Property 11: API Response Inclu
 
           const service = new OrderService(
             mockPrisma as any,
+            {} as any,
             {} as any,
             {} as any,
             {} as any,
@@ -210,6 +212,7 @@ describe('Feature: laboratory-workflow-refactor, Property 13: Visit-Based Order 
             mockPrisma as any,
             {} as any,
             {} as any,
+            {} as any,
           );
 
           const result = await service.findOrdersByVisit(visitId, {
@@ -281,6 +284,7 @@ describe('Feature: laboratory-workflow-refactor, Property 13: Visit-Based Order 
 
           const service = new VisitService(
             mockPrisma as any,
+            {} as any,
             {} as any,
             {} as any,
           );

@@ -291,6 +291,7 @@ describe('API Response Insurance Derivation Property Tests', () => {
           {
             generateOrderNumber: jest.fn().mockResolvedValue('LAB-202507-0001'),
           } as any,
+          {} as any,
         );
       });
 
@@ -590,6 +591,7 @@ describe('API Response Insurance Derivation Property Tests', () => {
           {
             generateOrderNumber: jest.fn().mockResolvedValue('LAB-202507-0001'),
           } as any,
+          {} as any,
         );
       });
 

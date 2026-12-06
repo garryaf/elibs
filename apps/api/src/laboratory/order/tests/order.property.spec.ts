@@ -139,6 +139,7 @@ describe('Order Creation Property Tests', () => {
                 .fn()
                 .mockResolvedValue('LAB-202507-0001'),
             } as any,
+            {} as any,
           );
 
           const dto = {

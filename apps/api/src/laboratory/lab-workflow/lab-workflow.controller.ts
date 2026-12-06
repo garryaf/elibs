@@ -152,6 +152,21 @@ export class LabWorkflowController {
     return this.labWorkflowService.enterResults(orderId, dto, user.id);
   }
 
+  @Get('tat-alerts')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(
+    Role.ANALIS,
+    Role.DOKTER,
+    Role.ADMIN,
+    Role.SUPER_ADMIN,
+    Role.MANAGER,
+    Role.OWNER,
+  )
+  @ApiOperation({ summary: 'Get active TAT-escalated orders for dashboard alerts' })
+  async getTatAlerts(@Query('clinicId') clinicId?: string) {
+    return this.labWorkflowService.getTatOverdueAlerts(clinicId);
+  }
+
   @Get(':orderId/delta-check')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ANALIS, Role.DOKTER, Role.ADMIN, Role.SUPER_ADMIN)

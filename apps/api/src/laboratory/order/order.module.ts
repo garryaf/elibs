@@ -12,21 +12,25 @@ import { MigrationController } from './migration.controller';
 import { BpjsApiService } from './bpjs-api.service';
 import { BpjsVerificationExpirationService } from './bpjs-verification-expiration.service';
 import { VisitModule } from '../visit/visit.module';
+import { PatientModule } from '../patient/patient.module';
 import { AuditModule } from '../audit/audit.module';
 import { InsuranceModule } from '../../insurance/insurance.module';
 import { LabWorkflowModule } from '../lab-workflow/lab-workflow.module';
 import { BarcodeModule } from '../../common/barcode/barcode.module';
+import { McuBatchController } from './mcu-batch.controller';
+import { McuBatchService } from './mcu-batch.service';
 
 @Module({
   imports: [
     ConfigModule,
     VisitModule,
+    PatientModule,
     AuditModule,
     InsuranceModule,
     LabWorkflowModule,
     BarcodeModule,
   ],
-  controllers: [OrderController, MigrationController],
+  controllers: [OrderController, MigrationController, McuBatchController],
   providers: [
     OrderService,
     OrderSequenceService,
@@ -37,6 +41,7 @@ import { BarcodeModule } from '../../common/barcode/barcode.module';
     MigrationService,
     BpjsApiService,
     BpjsVerificationExpirationService,
+    McuBatchService,
   ],
   exports: [
     OrderService,

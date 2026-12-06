@@ -111,6 +111,7 @@ describe('Feature: laboratory-workflow-refactor, Property 14: Visit Search Filte
             mockPrisma as any,
             {} as any,
             {} as any,
+            {} as any,
           );
 
           const result = await service.findAll({
@@ -170,6 +171,7 @@ describe('Feature: laboratory-workflow-refactor, Property 14: Visit Search Filte
 
           const service = new VisitService(
             mockPrisma as any,
+            {} as any,
             {} as any,
             {} as any,
           );
@@ -242,6 +244,7 @@ describe('Feature: laboratory-workflow-refactor, Property 14: Visit Search Filte
             mockPrisma as any,
             {} as any,
             {} as any,
+            {} as any,
           );
 
           const result = await service.findAll({
@@ -288,6 +291,7 @@ describe('Feature: laboratory-workflow-refactor, Property 14: Visit Search Filte
 
           const service = new VisitService(
             mockPrisma as any,
+            {} as any,
             {} as any,
             {} as any,
           );

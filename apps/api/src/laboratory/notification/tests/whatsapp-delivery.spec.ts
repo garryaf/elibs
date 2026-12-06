@@ -47,7 +47,7 @@ describe('WhatsAppDeliveryController', () => {
   it('should throw NotFoundException when order does not exist', async () => {
     prisma.order.findUnique.mockResolvedValue(null);
 
-    await expect(controller.sendWhatsApp('non-existent-id')).rejects.toThrow(
+    await expect(controller.sendWhatsApp('non-existent-id', { id: 'user-1' } as any, { ip: '127.0.0.1' } as any)).rejects.toThrow(
       NotFoundException,
     );
   });
@@ -72,7 +72,7 @@ describe('WhatsAppDeliveryController', () => {
     process.env.FONNTE_TOKEN = 'test-token';
 
     try {
-      const result = await controller.sendWhatsApp(orderId);
+      const result = await controller.sendWhatsApp(orderId, { id: 'user-1' } as any, { ip: '127.0.0.1' } as any);
 
       expect(result.success).toBe(true);
       expect(result.data.method).toBe('fonnte');
@@ -115,7 +115,7 @@ describe('WhatsAppDeliveryController', () => {
     delete process.env.FONNTE_TOKEN;
 
     try {
-      const result = await controller.sendWhatsApp(orderId);
+      const result = await controller.sendWhatsApp(orderId, { id: 'user-1' } as any, { ip: '127.0.0.1' } as any);
 
       expect(result.success).toBe(true);
       expect(result.data.method).toBe('wa_link');
@@ -150,7 +150,7 @@ describe('WhatsAppDeliveryController', () => {
     process.env.FONNTE_TOKEN = 'test-token';
 
     try {
-      const result = await controller.sendWhatsApp(orderId);
+      const result = await controller.sendWhatsApp(orderId, { id: 'user-1' } as any, { ip: '127.0.0.1' } as any);
 
       expect(result.success).toBe(true);
       expect(result.data.method).toBe('wa_link');
@@ -184,7 +184,7 @@ describe('WhatsAppDeliveryController', () => {
     delete process.env.FONNTE_TOKEN;
 
     try {
-      const result = await controller.sendWhatsApp(orderId);
+      const result = await controller.sendWhatsApp(orderId, { id: 'user-1' } as any, { ip: '127.0.0.1' } as any);
 
       expect(prisma.notificationLog.create).toHaveBeenCalledWith({
         data: expect.objectContaining({
@@ -220,7 +220,7 @@ describe('WhatsAppDeliveryController', () => {
     delete process.env.FONNTE_TOKEN;
 
     try {
-      const result = await controller.sendWhatsApp(orderId);
+      const result = await controller.sendWhatsApp(orderId, { id: 'user-1' } as any, { ip: '127.0.0.1' } as any);
 
       expect(result.data.method).toBe('wa_link');
       // Phone should be converted: 081234567890 -> 6281234567890

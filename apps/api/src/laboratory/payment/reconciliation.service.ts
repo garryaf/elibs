@@ -3,6 +3,7 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
+import { PaymentMethod, Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import {
@@ -25,6 +26,100 @@ export class ReconciliationService {
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
   ) {}
+
+  async getReconciliationComponents(params: {
+    dateFrom?: string;
+    dateTo?: string;
+    paymentMethod?: PaymentMethod;
+    status?: string;
+    search?: string;
+  }) {
+    const where: Prisma.PaymentComponentWhereInput = {};
+
+    if (params.dateFrom || params.dateTo) {
+      where.paidAt = {};
+      if (params.dateFrom) {
+        where.paidAt.gte = new Date(params.dateFrom);
+      }
+      if (params.dateTo) {
+        const end = new Date(params.dateTo);
+        end.setHours(23, 59, 59, 999);
+        where.paidAt.lte = end;
+      }
+    }
+
+    if (params.paymentMethod) {
+      where.paymentMethod = params.paymentMethod;
+    }
+
+    if (params.status && params.status !== 'ALL') {
+      if (params.status === 'UNRECONCILED') {
+        where.reconciliationStatus = null;
+      } else {
+        where.reconciliationStatus = params.status;
+      }
+    }
+
+    if (params.search) {
+      const q = params.search.trim();
+      where.OR = [
+        { reference: { contains: q, mode: 'insensitive' } },
+        { reconciliationRef: { contains: q, mode: 'insensitive' } },
+        { order: { orderNumber: { contains: q, mode: 'insensitive' } } },
+        { order: { patient: { name: { contains: q, mode: 'insensitive' } } } },
+        { order: { patient: { mrn: { contains: q, mode: 'insensitive' } } } },
+      ];
+    }
+
+    const components = await this.prisma.paymentComponent.findMany({
+      where,
+      include: {
+        order: {
+          select: {
+            id: true,
+            orderNumber: true,
+            patient: {
+              select: { id: true, name: true, mrn: true },
+            },
+          },
+        },
+        insurance: {
+          select: { id: true, name: true },
+        },
+      },
+      orderBy: { paidAt: 'desc' },
+      take: 300,
+    });
+
+    const byMethod: Record<string, { count: number; amount: number }> = {};
+    const byStatus = { MATCHED: 0, UNMATCHED: 0, PENDING: 0, UNRECONCILED: 0 };
+    let totalAmount = 0;
+
+    for (const c of components) {
+      const amt = Number(c.amount);
+      totalAmount += amt;
+      if (!byMethod[c.paymentMethod]) {
+        byMethod[c.paymentMethod] = { count: 0, amount: 0 };
+      }
+      byMethod[c.paymentMethod].count += 1;
+      byMethod[c.paymentMethod].amount += amt;
+
+      if (c.reconciliationStatus === 'MATCHED') byStatus.MATCHED += 1;
+      else if (c.reconciliationStatus === 'UNMATCHED') byStatus.UNMATCHED += 1;
+      else if (c.reconciliationStatus === 'PENDING') byStatus.PENDING += 1;
+      else byStatus.UNRECONCILED += 1;
+    }
+
+    return {
+      items: components,
+      summary: {
+        totalCount: components.length,
+        totalAmount,
+        byMethod,
+        byStatus,
+      },
+    };
+  }
 
   async reconcilePayments(
     dto: ReconcilePaymentsDto,

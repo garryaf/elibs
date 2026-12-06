@@ -90,6 +90,7 @@ describe('Order Insurance Property Tests', () => {
       {
         generateOrderNumber: jest.fn().mockResolvedValue('LAB-202507-0001'),
       } as any,
+      {} as any,
     );
   });
 

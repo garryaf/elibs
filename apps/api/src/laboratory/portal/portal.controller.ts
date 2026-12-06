@@ -68,4 +68,31 @@ export class PortalController {
       data: report,
     };
   }
+
+  @Get('verify/:orderNumber')
+  @ApiOperation({
+    summary: 'Public QR authenticity verification for lab reports',
+  })
+  async verifyOrder(
+    @Param('orderNumber') orderNumber: string,
+    @Query('sig') sig?: string,
+  ) {
+    return this.portalService.verifyOrderAuthenticity(orderNumber, sig);
+  }
+
+  @Get('qr/:orderNumber')
+  @ApiOperation({
+    summary: 'Generate QR PNG image for lab report authenticity verification',
+  })
+  async getVerificationQr(
+    @Param('orderNumber') orderNumber: string,
+    @Res({ passthrough: true }) res?: Response,
+  ) {
+    const png = await this.portalService.generateVerificationQrPng(orderNumber);
+    res!.set({
+      'Content-Type': 'image/png',
+      'Cache-Control': 'public, max-age=3600',
+    });
+    return res!.send(png);
+  }
 }

@@ -82,8 +82,8 @@ describe('GapClassifier — Property 7: Layer Trace Consistency', () => {
     issues: fc.oneof(
       fc.constant(undefined),
       fc.constant([] as string[]),
-      fc.constant(['runtime error in handler']),
-      fc.constant(['minor style issue']),
+      fc.constant(['runtime error in handler'] as string[]),
+      fc.constant(['minor style issue'] as string[]),
     ),
   });
 

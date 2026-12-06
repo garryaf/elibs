@@ -188,6 +188,7 @@ describe('Batch Import Atomicity Property Tests', () => {
             const { mockPrisma, persistedUpdates } = createMockPrisma();
             const service = new AnalyzerService(
               mockPrisma as unknown as PrismaService,
+              {} as any,
             );
             const file = createCsvFile(rows);
 
@@ -235,6 +236,7 @@ describe('Batch Import Atomicity Property Tests', () => {
             });
             const service = new AnalyzerService(
               mockPrisma as unknown as PrismaService,
+              {} as any,
             );
             const file = createCsvFile(rows);
 
@@ -271,6 +273,7 @@ describe('Batch Import Atomicity Property Tests', () => {
             });
             const service = new AnalyzerService(
               mockPrisma as unknown as PrismaService,
+              {} as any,
             );
             const file = createCsvFile(rows);
 
@@ -307,6 +310,7 @@ describe('Batch Import Atomicity Property Tests', () => {
             const { mockPrisma } = createMockPrisma();
             const service = new AnalyzerService(
               mockPrisma as unknown as PrismaService,
+              {} as any,
             );
             const file = createCsvFile(allRows);
 
@@ -345,6 +349,7 @@ describe('Batch Import Atomicity Property Tests', () => {
             const { mockPrisma } = createMockPrisma();
             const service = new AnalyzerService(
               mockPrisma as unknown as PrismaService,
+              {} as any,
             );
             const file = createCsvFile(invalidRows);
 
