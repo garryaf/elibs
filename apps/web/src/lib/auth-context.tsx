@@ -64,17 +64,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         if (!active) return;
-        const body = res.ok ? await res.json() : null;
-        const me = body?.data?.user ?? body?.user;
-        if (me?.sub) {
-          const authUser: AuthUser = {
-            sub: me.sub,
-            email: me.email,
-            role: me.role,
-          };
-          setUser(authUser);
-          localStorage.setItem(USER_KEY, JSON.stringify(authUser));
-        } else {
+        if (res.ok) {
+          const body = await res.json();
+          const me = body?.data?.user ?? body?.user;
+          if (me?.sub) {
+            const authUser: AuthUser = {
+              sub: me.sub,
+              email: me.email,
+              role: me.role,
+            };
+            setUser(authUser);
+            localStorage.setItem(USER_KEY, JSON.stringify(authUser));
+          }
+        } else if (res.status === 401) {
           setUser(null);
           localStorage.removeItem(USER_KEY);
         }

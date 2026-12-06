@@ -32,8 +32,8 @@ export function Header({ onMenuToggle }: HeaderProps) {
     router.push(`/dashboard/orders?search=${encodeURIComponent(q)}`);
   };
 
-  const displayName = user?.email?.split("@")[0] || "User";
-  const displayRole = user?.role || "Staff";
+  const displayName = user?.email?.split("@")[0] || "Memuat...";
+  const displayRole = user?.role || "";
   const initial = getInitials(displayName);
 
   return (
