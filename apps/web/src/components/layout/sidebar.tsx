@@ -89,6 +89,12 @@ const menuGroups: MenuGroup[] = [
         icon: FileText,
         roles: ["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN", "KASIR", "CS", "KLINIK_PARTNER"],
       },
+      {
+        name: "Portal Partner B2B",
+        href: "/dashboard/partner",
+        icon: Building2,
+        roles: ["KLINIK_PARTNER", "SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN"],
+      },
     ],
   },
   {

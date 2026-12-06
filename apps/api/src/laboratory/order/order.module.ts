@@ -19,6 +19,8 @@ import { LabWorkflowModule } from '../lab-workflow/lab-workflow.module';
 import { BarcodeModule } from '../../common/barcode/barcode.module';
 import { McuBatchController } from './mcu-batch.controller';
 import { McuBatchService } from './mcu-batch.service';
+import { PartnerController } from './partner.controller';
+import { PartnerService } from './partner.service';
 
 @Module({
   imports: [
@@ -30,7 +32,7 @@ import { McuBatchService } from './mcu-batch.service';
     LabWorkflowModule,
     BarcodeModule,
   ],
-  controllers: [OrderController, MigrationController, McuBatchController],
+  controllers: [OrderController, MigrationController, McuBatchController, PartnerController],
   providers: [
     OrderService,
     OrderSequenceService,
@@ -42,6 +44,7 @@ import { McuBatchService } from './mcu-batch.service';
     BpjsApiService,
     BpjsVerificationExpirationService,
     McuBatchService,
+    PartnerService,
   ],
   exports: [
     OrderService,
