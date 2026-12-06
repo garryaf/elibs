@@ -126,4 +126,44 @@ describe('AiPreQcService (Pre-QC & Delta Check Agent Harness)', () => {
     expect(parsed?.alerts).toHaveLength(1);
     expect(parsed?.alerts[0].testCode).toBe('GDP');
   });
+
+  it('downgrades over-flagged mild/borderline LLM alerts to PASS with shouldRepeatTest=false', () => {
+    const { service } = createService();
+    const parsed = service.parseAndValidateLlmOutput(
+      JSON.stringify({
+        overallStatus: 'HOLD',
+        summary: 'Perlu pemeriksaan ulang.',
+        alerts: [
+          {
+            testCode: 'KOA-APTT',
+            severity: 'CRITICAL',
+            issue: 'APTT 40 sec sedikit di atas referensi.',
+            action: 'Perlu pemeriksaan ulang.',
+            shouldRepeatTest: true,
+          },
+        ],
+      }),
+      [
+        {
+          testId: 'test-aptt',
+          testCode: 'KOA-APTT',
+          testName: 'APTT',
+          unit: 'sec',
+          resultValue: '40',
+          numericValue: 40,
+          minRef: 25,
+          maxRef: 35,
+          criticalMin: null,
+          criticalMax: 60,
+          previousValue: null,
+          deltaPercent: null,
+          deltaThreshold: null,
+        },
+      ],
+    );
+
+    expect(parsed?.overallStatus).toBe('PASS');
+    expect(parsed?.alerts[0].severity).toBe('INFO');
+    expect(parsed?.alerts[0].shouldRepeatTest).toBe(false);
+  });
 });

@@ -50,12 +50,16 @@ interface PreQcTestContext {
 const PRE_QC_SYSTEM_PROMPT = `Anda adalah Asisten Pre-QC & Delta Check Laboratorium eLIS untuk Analis Laboratorium.
 ATURAN DOMAIN KETAT:
 1. Tugas Anda HANYA memeriksa kelayakan analitik hasil lab sebelum verifikasi ke dokter:
-   - Nilai ekstrem / tidak masuk akal secara fisiologis (dugaan salah ketik, sampel hemolisis/encer, salah pengenceran).
+   - Nilai ekstrem / tidak masuk akal secara fisiologis (nilai negatif, >3x batas atas referensi, salah ketik desimal, dugaan sampel hemolisis/encer).
+   - Nilai melewati batas kritis (criticalMin / criticalMax).
    - Perubahan delta ekstrem dibanding hasil pasien sebelumnya.
-   - Saran apakah perlu pemeriksaan ulang (repeat test / cek sampel).
-2. DILARANG memberikan diagnosis klinis, nama penyakit, atau saran terapi/obat.
-3. HANYA referensikan testCode yang ada di data input.
-4. Balas HANYA dengan JSON valid tanpa markdown tambahan:
+2. ATURAN NILAI AMBANG BATAS / RINGAN (WAJIB DIPATUHI):
+   - Jika nilai hanya sedikit di atas/bawah rentang referensi (borderline / HIGH / LOW ringan) tetapi MASIH di dalam batas kritis dan <3x batas atas, itu WAJAR secara analitik (biarkan Dokter PK yang menilai klinisnya).
+   - JANGAN sarankan repeat test ("shouldRepeatTest": false) dan JANGAN beri status "HOLD" untuk nilai ambang batas ringan.
+   - Jika Ref:- (nilai rujukan belum dikonfigurasi) tetapi angka hasil terisi, JANGAN katakan "tidak terukur".
+3. DILARANG memberikan diagnosis klinis, nama penyakit, atau saran terapi/obat.
+4. HANYA referensikan testCode yang ada di data input.
+5. Balas HANYA dengan JSON valid tanpa markdown tambahan:
 {"overallStatus":"PASS|REVIEW|HOLD","summary":"ringkasan singkat max 25 kata","alerts":[{"testCode":"KODE","severity":"CRITICAL|WARNING|INFO","issue":"temuan singkat","action":"saran tindakan QC/repeat","shouldRepeatTest":true|false}]}`;
 
 @Injectable()
@@ -341,6 +345,38 @@ export class AiPreQcService {
   }
 
   /**
+   * Checks if a test value truly warrants analytical repeat/hold (extreme, critical, negative, or delta spike).
+   * Mildly abnormal / borderline values within critical limits return false.
+   */
+  private isAnalyticallyExtremeOrDelta(item: PreQcTestContext): {
+    isCritical: boolean;
+    isDeltaOrMissing: boolean;
+  } {
+    if (!item.resultValue) {
+      return { isCritical: false, isDeltaOrMissing: true };
+    }
+    if (item.numericValue !== null) {
+      const isNegative =
+        item.minRef !== null && item.minRef >= 0 && item.numericValue < 0;
+      const isCriticalLow =
+        item.criticalMin !== null && item.numericValue <= item.criticalMin;
+      const isCriticalHigh =
+        item.criticalMax !== null && item.numericValue >= item.criticalMax;
+      const isExtremeMultiplier =
+        item.maxRef !== null &&
+        item.maxRef > 0 &&
+        item.numericValue > item.maxRef * 3;
+      if (isNegative || isCriticalLow || isCriticalHigh || isExtremeMultiplier) {
+        return { isCritical: true, isDeltaOrMissing: false };
+      }
+    }
+    const threshold = item.deltaThreshold ?? 40;
+    const isDeltaSpike =
+      item.deltaPercent !== null && Math.abs(item.deltaPercent) >= threshold;
+    return { isCritical: false, isDeltaOrMissing: isDeltaSpike };
+  }
+
+  /**
    * 3. Structured Output / Validator
    */
   parseAndValidateLlmOutput(
@@ -373,12 +409,20 @@ export class AiPreQcService {
       const matched = itemByCode.get(code);
       if (!matched) continue;
 
-      const severity: PreQcSeverity =
+      const check = this.isAnalyticallyExtremeOrDelta(matched);
+      let severity: PreQcSeverity =
         rec.severity === 'CRITICAL'
           ? 'CRITICAL'
           : rec.severity === 'INFO'
             ? 'INFO'
             : 'WARNING';
+      let shouldRepeatTest = Boolean(rec.shouldRepeatTest);
+
+      // Guardrail: never allow LLM to demand repeat test or HOLD for mild/borderline values
+      if (!check.isCritical && !check.isDeltaOrMissing) {
+        shouldRepeatTest = false;
+        severity = 'INFO';
+      }
 
       alerts.push({
         testCode: matched.testCode,
@@ -387,30 +431,33 @@ export class AiPreQcService {
         issue:
           typeof rec.issue === 'string' && rec.issue.trim()
             ? rec.issue.trim().slice(0, 200)
-            : 'Anomali parameter terdeteksi.',
+            : 'Catatan parameter.',
         action:
-          typeof rec.action === 'string' && rec.action.trim()
-            ? rec.action.trim().slice(0, 200)
-            : 'Periksa ulang hasil sebelum verifikasi.',
-        shouldRepeatTest: Boolean(rec.shouldRepeatTest),
+          !check.isCritical && !check.isDeltaOrMissing
+            ? 'Nilai dalam batas kelayakan analitik; lanjutkan verifikasi ke dokter.'
+            : typeof rec.action === 'string' && rec.action.trim()
+              ? rec.action.trim().slice(0, 200)
+              : 'Periksa ulang hasil sebelum verifikasi.',
+        shouldRepeatTest,
         deltaPercent: matched.deltaPercent,
       });
 
       if (alerts.length >= 8) break;
     }
 
-    const overallStatus: PreQcStatus =
-      parsed.overallStatus === 'HOLD' || alerts.some((x) => x.severity === 'CRITICAL')
-        ? 'HOLD'
-        : parsed.overallStatus === 'REVIEW' || alerts.length > 0
-          ? 'REVIEW'
-          : 'PASS';
+    const hasCritical = alerts.some((x) => x.severity === 'CRITICAL');
+    const hasWarning = alerts.some((x) => x.severity === 'WARNING');
+    const overallStatus: PreQcStatus = hasCritical
+      ? 'HOLD'
+      : hasWarning
+        ? 'REVIEW'
+        : 'PASS';
 
     const summary =
-      typeof parsed.summary === 'string' && parsed.summary.trim()
-        ? parsed.summary.trim().slice(0, 240)
-        : alerts.length === 0
-          ? 'Parameter lolos Pre-QC & delta check.'
+      overallStatus === 'PASS'
+        ? 'Semua parameter layak secara analitik (tidak ada nilai kritis/ekstrem); siap diverifikasi.'
+        : typeof parsed.summary === 'string' && parsed.summary.trim()
+          ? parsed.summary.trim().slice(0, 240)
           : `${alerts.length} catatan Pre-QC ditemukan.`;
 
     return { overallStatus, summary, alerts };
