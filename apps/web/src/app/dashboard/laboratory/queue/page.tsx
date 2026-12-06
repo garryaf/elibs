@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect, useRef } from "react";
+import Link from "next/link";
 import {
   Search,
   FlaskConical,
@@ -714,9 +715,9 @@ function OrderExpandedDetail({
           </button>
         )}
         {(order.status === "SAMPLE_COLLECTED" || order.status === "IN_ANALYSIS") && (
-          <a href={`/dashboard/laboratory/results/${order.id}`} className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md active:scale-[0.98]">
+          <Link href={`/dashboard/laboratory/results/${order.id}`} className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md active:scale-[0.98]">
             <FlaskConical className="h-4 w-4" /> {order.status === "SAMPLE_COLLECTED" ? "Input Hasil" : allResultsEntered ? "Lihat Hasil" : "Lanjut Input"}
-          </a>
+          </Link>
         )}
         {/* DATA-GAP-07: Quick verify from queue for IN_ANALYSIS with all results entered */}
         {order.status === "IN_ANALYSIS" && allResultsEntered && activeTab !== "COMPLETED_TODAY" && activeTab !== "HISTORY" && (
@@ -745,9 +746,9 @@ function OrderExpandedDetail({
           </span>
         )}
         {order.status === "VERIFIED" && (
-          <a href="/dashboard/laboratory/approval" className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-amber-600 hover:shadow-md active:scale-[0.98]">
+          <Link href="/dashboard/laboratory/approval" className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-amber-600 hover:shadow-md active:scale-[0.98]">
             <ShieldCheck className="h-4 w-4" /> Menunggu Approval Dokter
-          </a>
+          </Link>
         )}
         {/* Task 3.2: Recall button for APPROVED/NOTIFIED orders (< 24 hours) */}
         {(order.status === "APPROVED" || order.status === "NOTIFIED") && order.approvedAt && (

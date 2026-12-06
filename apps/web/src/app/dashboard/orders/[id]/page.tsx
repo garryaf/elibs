@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   ArrowLeft, CheckCircle2, Printer, User,
   CreditCard, Banknote, Building2, ReceiptText,
@@ -403,14 +404,25 @@ function NextStepPanel({ order }: { order: OrderApi }) {
           </div>
         </div>
         {canNavigate ? (
-          <a
-            href={step.href}
-            target={status === "APPROVED" ? "_blank" : undefined}
-            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md active:scale-[0.98]"
-          >
-            <Icon className="h-4 w-4" />
-            {step.action}
-          </a>
+          status === "APPROVED" ? (
+            <a
+              href={step.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md active:scale-[0.98]"
+            >
+              <Icon className="h-4 w-4" />
+              {step.action}
+            </a>
+          ) : (
+            <Link
+              href={step.href}
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md active:scale-[0.98]"
+            >
+              <Icon className="h-4 w-4" />
+              {step.action}
+            </Link>
+          )
         ) : (
           <span className="inline-flex shrink-0 items-center rounded-xl border border-slate-300/80 bg-white/70 px-3 py-2 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300">
             Diproses petugas terkait
