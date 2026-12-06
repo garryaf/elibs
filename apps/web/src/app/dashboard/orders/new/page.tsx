@@ -8,6 +8,7 @@ import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { VisitSelector, type VisitOption } from "@/components/orders/visit-selector";
 import { InlineVisitCreate } from "@/components/orders/inline-visit-create";
+import { AiOrderRecommendations } from "@/components/orders/AiOrderRecommendations";
 import { PatientAvatar } from "@/components/patients/PatientAvatar";
 
 type Step = 1 | 2 | 3;
@@ -764,6 +765,26 @@ function NewOrderPageInner() {
     );
   };
 
+  const handleApplyAiPanel = (panelId: string, replaceTestIds?: string[]) => {
+    const panel = panels.find((p) => p.id === panelId);
+    if (!panel) return;
+    setSelectedPanels((prev) =>
+      prev.some((x) => x.id === panel.id) ? prev : [...prev, panel]
+    );
+    if (replaceTestIds && replaceTestIds.length > 0) {
+      const replaceSet = new Set(replaceTestIds);
+      setSelectedTests((prev) => prev.filter((t) => !replaceSet.has(t.id)));
+    }
+  };
+
+  const handleApplyAiTest = (testId: string) => {
+    const test = allTests.find((t) => t.id === testId);
+    if (!test) return;
+    setSelectedTests((prev) =>
+      prev.some((x) => x.id === test.id) ? prev : [...prev, test]
+    );
+  };
+
   const handleVisitSelect = (visit: VisitOption) => {
     setSelectedVisit(visit);
     setErrorMessage(null);
@@ -910,6 +931,16 @@ function NewOrderPageInner() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* AI Panel & Completeness Recommendations (step 2) */}
+      {step === 2 && (selectedTests.length > 0 || selectedPanels.length > 0) && (
+        <AiOrderRecommendations
+          selectedTestIds={selectedTests.map((t) => t.id)}
+          selectedPanelIds={selectedPanels.map((p) => p.id)}
+          onApplyPanel={handleApplyAiPanel}
+          onApplyTest={handleApplyAiTest}
+        />
       )}
 
       {/* Error toast */}

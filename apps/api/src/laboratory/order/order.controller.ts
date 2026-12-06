@@ -50,6 +50,8 @@ import {
   RejectClaimDto,
 } from './dto/claim.dto';
 import { ProcessFallbackPaymentDto } from './dto/fallback-payment.dto';
+import { OrderRecommendationDto } from './dto/order-recommendation.dto';
+import { AiOrderRecommendationService } from './ai-order-recommendation.service';
 import { VisitIdDeprecationInterceptor } from './interceptors/visit-id-deprecation.interceptor';
 
 @ApiTags('Orders')
@@ -64,7 +66,22 @@ export class OrderController {
     private readonly claimService: ClaimService,
     private readonly insuranceRejectionService: InsuranceRejectionService,
     private readonly barcodeService: BarcodeService,
+    private readonly aiOrderRecommendationService: AiOrderRecommendationService,
   ) {}
+
+  @Post('ai-recommendations')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('orders:create')
+  @ApiOperation({
+    summary:
+      'AI Agent Harness: recommend bundle savings & complementary tests/panels',
+  })
+  async getAiRecommendations(
+    @Body() dto: OrderRecommendationDto,
+    @CurrentUser() user: { id: string; role: Role },
+  ) {
+    return this.aiOrderRecommendationService.recommend(dto, user.id);
+  }
 
   @Post()
   @UseGuards(JwtAuthGuard, PermissionGuard)

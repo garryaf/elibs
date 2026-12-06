@@ -21,6 +21,8 @@ import { McuBatchController } from './mcu-batch.controller';
 import { McuBatchService } from './mcu-batch.service';
 import { PartnerController } from './partner.controller';
 import { PartnerService } from './partner.service';
+import { LlmGatewayService } from '../../common/ai/llm-gateway.service';
+import { AiOrderRecommendationService } from './ai-order-recommendation.service';
 
 @Module({
   imports: [
@@ -45,6 +47,8 @@ import { PartnerService } from './partner.service';
     BpjsVerificationExpirationService,
     McuBatchService,
     PartnerService,
+    LlmGatewayService,
+    AiOrderRecommendationService,
   ],
   exports: [
     OrderService,
