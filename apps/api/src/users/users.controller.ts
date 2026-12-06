@@ -74,6 +74,27 @@ export class UsersController {
     );
   }
 
+  @Get('roles-matrix')
+  @Roles(Role.ADMIN, Role.SUPER_ADMIN, Role.OWNER, Role.MANAGER)
+  @ApiOperation({ summary: 'Get RBAC role-permission matrix' })
+  async getRolesMatrix() {
+    return this.usersService.getRolesMatrix();
+  }
+
+  @Put('roles-matrix')
+  @Roles(Role.ADMIN, Role.SUPER_ADMIN)
+  @ApiOperation({ summary: 'Toggle permission for a role in RBAC matrix' })
+  async updateRolePermission(
+    @Body() body: { role: Role; permissionId: string; isGranted: boolean },
+    @CurrentUser() user: any,
+    @Req() req: express.Request,
+  ) {
+    const ipAddress =
+      (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() ||
+      req.ip;
+    return this.usersService.updateRolePermission(body, user.sub, ipAddress);
+  }
+
   @Get(':id')
   @Roles(Role.ADMIN, Role.SUPER_ADMIN)
   @ApiOperation({ summary: 'Get user by ID' })

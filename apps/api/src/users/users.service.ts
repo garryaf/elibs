@@ -252,4 +252,75 @@ export class UsersService {
 
     return deletedUser;
   }
+
+  async getRolesMatrix() {
+    const [permissions, rolePermissions] = await Promise.all([
+      this.prisma.permission.findMany({
+        where: { isActive: true },
+        orderBy: [{ resource: 'asc' }, { code: 'asc' }],
+      }),
+      this.prisma.rolePermission.findMany(),
+    ]);
+
+    const roles = Object.values(Role);
+    const matrix: Record<string, Record<string, boolean>> = {};
+
+    for (const r of roles) {
+      matrix[r] = {};
+      for (const p of permissions) {
+        matrix[r][p.id] = r === Role.SUPER_ADMIN;
+      }
+    }
+
+    for (const rp of rolePermissions) {
+      if (matrix[rp.role]) {
+        matrix[rp.role][rp.permissionId] = rp.isGranted;
+      }
+    }
+
+    return {
+      roles,
+      permissions,
+      matrix,
+    };
+  }
+
+  async updateRolePermission(
+    dto: { role: Role; permissionId: string; isGranted: boolean },
+    requestingUserId: string,
+    ipAddress?: string,
+  ) {
+    if (dto.role === Role.SUPER_ADMIN) {
+      throw new ForbiddenException(
+        'SUPER_ADMIN selalu memiliki seluruh hak akses dan tidak dapat diubah.',
+      );
+    }
+
+    const updated = await this.prisma.rolePermission.upsert({
+      where: {
+        role_permissionId: {
+          role: dto.role,
+          permissionId: dto.permissionId,
+        },
+      },
+      update: { isGranted: dto.isGranted },
+      create: {
+        role: dto.role,
+        permissionId: dto.permissionId,
+        isGranted: dto.isGranted,
+      },
+    });
+
+    await this.auditService.log(
+      requestingUserId,
+      'ROLE_PERMISSION_UPDATE',
+      'RolePermission',
+      updated.id,
+      null,
+      { role: dto.role, permissionId: dto.permissionId, isGranted: dto.isGranted },
+      ipAddress,
+    );
+
+    return updated;
+  }
 }

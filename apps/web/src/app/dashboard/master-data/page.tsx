@@ -113,12 +113,6 @@ const masterDataItems = [
     icon: MapPin,
     href: "/dashboard/master-data/regions",
   },
-  {
-    name: "Users",
-    description: "Kelola pengguna dan peran akses",
-    icon: UsersIcon,
-    href: "/dashboard/master-data/users",
-  },
 ];
 
 const SETUP_ORDER_DISMISSED_KEY = "elis-master-data-setup-order-dismissed";

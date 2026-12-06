@@ -29,6 +29,7 @@ import {
   ClipboardCheck,
   Share2,
   Package,
+  ShieldCheck,
 } from "lucide-react";
 
 // ─── Role-based menu configuration ──────────────────────────────────────────
@@ -168,6 +169,12 @@ const menuGroups: MenuGroup[] = [
         href: "/dashboard/administration/users",
         icon: UserCog,
         roles: ["SUPER_ADMIN", "OWNER", "ADMIN"],
+      },
+      {
+        name: "Matriks Role & Akses",
+        href: "/dashboard/administration/roles",
+        icon: ShieldCheck,
+        roles: ["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN"],
       },
       {
         name: "Master Data",

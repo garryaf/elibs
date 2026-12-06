@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
-import { useParams } from "next/navigation";
+import { useState, useCallback, useMemo, useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, AlertCircle, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -1076,13 +1076,24 @@ function useMasterDataEntity(
 
 export default function MasterDataEntityPage() {
   const params = useParams();
+  const router = useRouter();
   const entity = params.entity as string;
   const config = entityConfigs[entity];
+
+  useEffect(() => {
+    if (entity === "users") {
+      router.replace("/dashboard/administration/users");
+    }
+  }, [entity, router]);
 
   const [importPreview, setImportPreview] = useState<ImportPreviewData | null>(null);
   const { toasts, toast, dismiss } = useToast();
 
   const entityState = useMasterDataEntity(entity, config, toast);
+
+  if (entity === "users") {
+    return null;
+  }
 
   if (!config) {
     return (
