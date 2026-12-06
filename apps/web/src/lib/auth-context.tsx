@@ -50,10 +50,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
 
-    fetch("/api/v1/auth/me", { credentials: "include" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((body) => {
+    const hydrateSession = async () => {
+      try {
+        let res = await fetch("/api/v1/auth/me", { credentials: "include" });
+        if (res.status === 401) {
+          const refreshRes = await fetch("/api/v1/auth/refresh", {
+            method: "POST",
+            credentials: "include",
+          });
+          if (refreshRes.ok) {
+            res = await fetch("/api/v1/auth/me", { credentials: "include" });
+          }
+        }
+
         if (!active) return;
+        const body = res.ok ? await res.json() : null;
         const me = body?.data?.user ?? body?.user;
         if (me?.sub) {
           const authUser: AuthUser = {
@@ -67,13 +78,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUser(null);
           localStorage.removeItem(USER_KEY);
         }
-      })
-      .catch(() => {
+      } catch {
         // Keep cached user on transient network error
-      })
-      .finally(() => {
+      } finally {
         if (active) setIsLoading(false);
-      });
+      }
+    };
+
+    hydrateSession();
 
     return () => {
       active = false;
