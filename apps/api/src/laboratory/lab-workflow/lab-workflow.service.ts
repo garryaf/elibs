@@ -1199,7 +1199,15 @@ export class LabWorkflowService {
       where: { id: orderId },
       include: {
         patient: {
-          select: { dateOfBirth: true, gender: true },
+          select: {
+            dateOfBirth: true,
+            gender: true,
+            name: true,
+            nik: true,
+            mrn: true,
+            phone: true,
+            address: true,
+          },
         },
         orderDetails: {
           include: {
@@ -1236,14 +1244,23 @@ export class LabWorkflowService {
 
     const built = this.aiClinicalService
       ? await this.aiClinicalService.generateInterpretation({
+          orderId: order.id,
           ageYears,
           gender: order.patient?.gender ?? null,
           details,
           deltas,
+          forbiddenPii: {
+            name: order.patient?.name,
+            nik: order.patient?.nik,
+            mrn: order.patient?.mrn,
+            phone: order.patient?.phone,
+            address: order.patient?.address,
+          },
         })
       : {
           provider: 'RULE_ENGINE' as const,
           model: 'local-rules-v1',
+          pdpGuarded: true,
           ...buildClinicalInterpretationDraft(details, deltas),
         };
 

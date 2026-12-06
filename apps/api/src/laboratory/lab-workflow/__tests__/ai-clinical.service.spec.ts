@@ -3,14 +3,15 @@ import {
   buildAnonymizedClinicalPrompt,
 } from '../ai-clinical.service';
 
-describe('AiClinicalService (Grok/LLM + Rule Engine Fallback)', () => {
+describe('AiClinicalService (Grok -> OpenRouter Free -> OpenRouter Paid -> Rule Engine)', () => {
   const originalEnv = process.env;
   const originalFetch = global.fetch;
 
   beforeEach(() => {
     process.env = { ...originalEnv };
     delete process.env.GROK_API_KEY;
-    delete process.env.LLM_API_KEY;
+    delete process.env.OPENROUTER_API_KEY;
+    delete process.env.OPENROUTER_PAID_ENABLED;
   });
 
   afterAll(() => {
@@ -40,7 +41,7 @@ describe('AiClinicalService (Grok/LLM + Rule Engine Fallback)', () => {
     expect(prompt).not.toContain('MRN');
   });
 
-  it('falls back to RULE_ENGINE when GROK_API_KEY is not configured', async () => {
+  it('falls back to RULE_ENGINE when no LLM keys are configured', async () => {
     const svc = new AiClinicalService();
     const res = await svc.generateInterpretation({
       ageYears: 30,
@@ -58,27 +59,66 @@ describe('AiClinicalService (Grok/LLM + Rule Engine Fallback)', () => {
     });
 
     expect(res.provider).toBe('RULE_ENGINE');
+    expect(res.pdpGuarded).toBe(true);
     expect(res.draft).toContain('batas nilai rujukan normal');
   });
 
-  it('uses GROK_LLM when GROK_API_KEY is set and fetch succeeds, and falls back on error', async () => {
-    process.env.GROK_API_KEY = 'xai-test-key';
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        choices: [
-          {
-            message: {
-              content:
-                'Ditemukan hiperglikemia. Disarankan korelasi klinis. [Draft AI — mohon verifikasi Dokter PK sebelum validasi akhir]',
+  it('cascades Grok (error) -> OpenRouter Free (422) -> OpenRouter Paid (OK) and enforces disclaimer', async () => {
+    process.env.GROK_API_KEY = 'xai-test';
+    process.env.OPENROUTER_API_KEY = 'or-test';
+
+    global.fetch = jest
+      .fn()
+      // 1. Grok fails with 429
+      .mockResolvedValueOnce({ ok: false, status: 429 })
+      // 2. OpenRouter Free fails with 422
+      .mockResolvedValueOnce({ ok: false, status: 422 })
+      // 3. OpenRouter Paid succeeds
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          choices: [
+            {
+              message: {
+                content: 'Ditemukan hiperglikemia. Disarankan korelasi klinis.',
+              },
             },
-          },
-        ],
-      }),
-    }) as any;
+          ],
+        }),
+      }) as any;
 
     const svc = new AiClinicalService();
-    const okRes = await svc.generateInterpretation({
+    const res = await svc.generateInterpretation({
+      orderId: 'order-cascade-1',
+      ageYears: 50,
+      gender: 'MALE',
+      details: [
+        {
+          testCode: 'GLU',
+          testName: 'Glukosa Puasa',
+          resultValue: '210',
+          unit: 'mg/dL',
+          flag: 'HIGH',
+        },
+      ],
+      deltas: [],
+      forbiddenPii: {
+        name: 'Budi Santoso',
+        nik: '3174010101900001',
+      },
+    });
+
+    expect(res.provider).toBe('OPENROUTER_PAID');
+    expect(res.pdpGuarded).toBe(true);
+    expect(res.fallbackChain).toEqual([
+      'GROK_LLM(HTTP 429)',
+      'OPENROUTER_FREE(HTTP 422)',
+    ]);
+    expect(res.draft).toContain('Draft AI — mohon verifikasi Dokter PK');
+
+    // Second call with same orderId + results hits anonymized memory cache
+    const cachedRes = await svc.generateInterpretation({
+      orderId: 'order-cascade-1',
       ageYears: 50,
       gender: 'MALE',
       details: [
@@ -92,32 +132,7 @@ describe('AiClinicalService (Grok/LLM + Rule Engine Fallback)', () => {
       ],
       deltas: [],
     });
-
-    expect(okRes.provider).toBe('GROK_LLM');
-    expect(okRes.draft).toContain('hiperglikemia');
-
-    // Simulate HTTP failure -> automatic fallback
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: false,
-      status: 503,
-    }) as any;
-
-    const fallbackRes = await svc.generateInterpretation({
-      ageYears: 50,
-      gender: 'MALE',
-      details: [
-        {
-          testCode: 'GLU',
-          testName: 'Glukosa Puasa',
-          resultValue: '210',
-          unit: 'mg/dL',
-          flag: 'HIGH',
-        },
-      ],
-      deltas: [],
-    });
-
-    expect(fallbackRes.provider).toBe('RULE_ENGINE');
-    expect(fallbackRes.draft).toContain('Peningkatan parameter: Glukosa Puasa');
+    expect(cachedRes.cached).toBe(true);
+    expect(global.fetch).toHaveBeenCalledTimes(3);
   });
 });
