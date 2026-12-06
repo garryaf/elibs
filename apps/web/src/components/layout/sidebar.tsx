@@ -27,6 +27,7 @@ import {
   Scale,
   Building2,
   ClipboardCheck,
+  Share2,
 } from "lucide-react";
 
 // ─── Role-based menu configuration ──────────────────────────────────────────
@@ -192,6 +193,12 @@ const menuGroups: MenuGroup[] = [
         href: "/dashboard/settings/general",
         icon: Settings,
         roles: ["SUPER_ADMIN", "ADMIN"],
+      },
+      {
+        name: "SATUSEHAT FHIR",
+        href: "/dashboard/settings/satusehat",
+        icon: Share2,
+        roles: ["SUPER_ADMIN", "ADMIN", "OWNER", "MANAGER", "DOKTER", "ANALIS"],
       },
     ],
   },

@@ -186,6 +186,9 @@ model TestMaster {
   name                     String
   categoryId               String     @db.Uuid
   unit                     String?
+  loincCode                String?    @db.VarChar(20)
+  loincDisplay             String?    @db.VarChar(255)
+  ucumUnit                 String?    @db.VarChar(50)
   method                   String?
   sampleType               String?
   price                    Decimal    @db.Decimal(12, 2)
@@ -321,8 +324,9 @@ model Doctor {
   specialization String?
   phone          String?
   email          String?
-  licenseNumber  String?
-  isActive       Boolean   @default(true)
+  licenseNumber      String?
+  satusehatIhsNumber String?   @db.VarChar(50)
+  isActive           Boolean   @default(true)
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   deletedAt      DateTime?
@@ -341,8 +345,12 @@ model Clinic {
   name      String
   address   String?
   phone     String?
-  email     String?
-  isActive  Boolean   @default(true)
+  email                 String?
+  satusehatOrgId        String?   @db.VarChar(100)
+  satusehatClientId     String?   @db.VarChar(255)
+  satusehatClientSecret String?   @db.VarChar(255)
+  satusehatEnv          String?   @default("SANDBOX") @db.VarChar(20)
+  isActive              Boolean   @default(true)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
@@ -645,6 +653,7 @@ model Patient {
   /// (3) Remove field after confirming no direct reads remain — target: v2.0 release
   insuranceId                String?   @db.Uuid
   consentDigitalNotification Boolean   @default(false)
+  satusehatIhsNumber         String?   @db.VarChar(50)
   createdAt                  DateTime  @default(now())
   updatedAt                  DateTime  @updatedAt
   deletedAt                  DateTime?
@@ -706,7 +715,11 @@ model Order {
   cancelledAt       DateTime?
   cancelledBy       String?          @db.Uuid
   cancelReason      String?
-  tatEscalatedAt    DateTime?
+  tatEscalatedAt              DateTime?
+  satusehatDiagnosticReportId String?   @db.VarChar(100)
+  satusehatSyncStatus         String?   @db.VarChar(20)
+  satusehatSyncedAt           DateTime?
+  satusehatLastError          String?
   discountAmount    Decimal?         @db.Decimal(12, 2)
   discountReason    String?
   reportVersion     Int              @default(1)
@@ -927,8 +940,10 @@ model OrderDetail {
   rejectionReason String?
   rerunCount      Int               @default(0)
   rerunReason     String?           @db.VarChar(50) // enum stored as string: QC_FAILURE, SPECIMEN_ISSUE, EQUIPMENT_ERROR, OPERATOR_ERROR, OTHER
-  previousResults Json? // Array of {value, flag, enteredAt, enteredBy}
-  createdAt       DateTime          @default(now())
+  previousResults           Json? // Array of {value, flag, enteredAt, enteredBy}
+  satusehatServiceRequestId String?           @db.VarChar(100)
+  satusehatObservationId    String?           @db.VarChar(100)
+  createdAt                 DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 
   order Order      @relation(fields: [orderId], references: [id])
@@ -986,8 +1001,9 @@ model Visit {
   encounterReason     String?
   chiefComplaint      String?
   cancelledAt         DateTime?
-  cancelReason        String?
-  createdAt           DateTime      @default(now())
+  cancelReason         String?
+  satusehatEncounterId String?       @db.VarChar(100)
+  createdAt            DateTime      @default(now())
   updatedAt           DateTime      @updatedAt
 
   patient   Patient    @relation(fields: [patientId], references: [id])
@@ -1127,6 +1143,7 @@ model Specimen {
   temperatureCompliant Boolean?
   collectedAt          DateTime?
   collectedBy          String?         @db.Uuid
+  satusehatSpecimenId  String?         @db.VarChar(100)
   createdAt            DateTime        @default(now())
   updatedAt            DateTime        @updatedAt
 

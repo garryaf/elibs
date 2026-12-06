@@ -16,6 +16,7 @@ import { NotificationModule } from '../notification/notification.module';
 import { QCModule } from '../qc/qc.module';
 import { AuditModule } from '../audit/audit.module';
 import { CriticalValueModule } from '../critical-value/critical-value.module';
+import { SatusehatModule } from '../satusehat/satusehat.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { CriticalValueModule } from '../critical-value/critical-value.module';
     forwardRef(() => CriticalValueModule),
     QCModule,
     AuditModule,
+    SatusehatModule,
     BullModule.registerQueue({ name: 'tat-escalation' }),
   ],
   controllers: [

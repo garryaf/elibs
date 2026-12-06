@@ -14,6 +14,7 @@ import { QCModule } from './qc/qc.module';
 import { CriticalValueModule } from './critical-value/critical-value.module';
 import { AnalyzerModule } from './analyzer/analyzer.module';
 import { PortalModule } from './portal/portal.module';
+import { SatusehatModule } from './satusehat/satusehat.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { PortalModule } from './portal/portal.module';
     CriticalValueModule,
     AnalyzerModule,
     PortalModule,
+    SatusehatModule,
   ],
   exports: [
     AuditModule,
@@ -49,6 +51,7 @@ import { PortalModule } from './portal/portal.module';
     CriticalValueModule,
     AnalyzerModule,
     PortalModule,
+    SatusehatModule,
   ],
 })
 export class LaboratoryModule {}

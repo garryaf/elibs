@@ -27,6 +27,18 @@ export class CreateTestDto {
 
   @IsOptional()
   @IsString()
+  loincCode?: string;
+
+  @IsOptional()
+  @IsString()
+  loincDisplay?: string;
+
+  @IsOptional()
+  @IsString()
+  ucumUnit?: string;
+
+  @IsOptional()
+  @IsString()
   method?: string;
 
   @IsOptional()

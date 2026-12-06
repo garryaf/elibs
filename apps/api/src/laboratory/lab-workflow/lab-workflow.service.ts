@@ -4,6 +4,7 @@ import {
   Logger,
   NotFoundException,
   BadRequestException,
+  Optional,
   forwardRef,
 } from '@nestjs/common';
 import { OrderStatus, SampleCondition, Flag } from '@prisma/client';
@@ -14,6 +15,7 @@ import { DeltaCheckService } from './delta-check.service';
 import { NotificationService } from '../notification/notification.service';
 import { BpjsVerificationExpirationService } from '../order/bpjs-verification-expiration.service';
 import { CriticalValueService } from '../critical-value/critical-value.service';
+import { SatusehatService } from '../satusehat/satusehat.service';
 import { ConfirmSampleDto } from './dto/confirm-sample.dto';
 import { EnterResultsDto } from './dto/enter-results.dto';
 import { VerifyResultsDto } from './dto/verify-results.dto';
@@ -32,6 +34,7 @@ export class LabWorkflowService {
     private readonly notificationService: NotificationService,
     private readonly bpjsVerificationExpirationService: BpjsVerificationExpirationService,
     private readonly criticalValueService: CriticalValueService,
+    @Optional() private readonly satusehatService?: SatusehatService,
   ) {}
 
   async confirmSample(orderId: string, dto: ConfirmSampleDto, userId: string) {
@@ -448,6 +451,8 @@ export class LabWorkflowService {
           this.evaluateVisitCompletion(order.visitId).catch(() => {});
         }
 
+        this.satusehatService?.syncOrderToSatusehat(orderId).catch(() => {});
+
         return {
           ...updatedOrder,
           secondApprovalBy: userId,
@@ -496,6 +501,8 @@ export class LabWorkflowService {
       if (order.visitId) {
         this.evaluateVisitCompletion(order.visitId).catch(() => {});
       }
+
+      this.satusehatService?.syncOrderToSatusehat(orderId).catch(() => {});
 
       // HIGH-014: Explicitly indicate status change in approval response
       return {

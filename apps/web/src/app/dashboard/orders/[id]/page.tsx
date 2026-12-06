@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft, CheckCircle2, Printer, User,
   CreditCard, Banknote, Building2, ReceiptText,
-  FlaskConical, Clock, Loader2, Split, Landmark, ShieldCheck, AlertTriangle
+  FlaskConical, Clock, Loader2, Split, Landmark, ShieldCheck, AlertTriangle, Share2, RefreshCw
 } from "lucide-react";
 import { apiClient } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
@@ -244,6 +244,89 @@ function OrderStatusTimeline({ currentStatus }: { currentStatus: string }) {
 /* ────────────────────────────────────────────────────────────────
    NEXT STEP ACTION PANEL — Contextual workflow guidance
 ──────────────────────────────────────────────────────────────── */
+function SatusehatOrderSyncBar({ order }: { order: OrderApi }) {
+  const [syncing, setSyncing] = useState(false);
+  const [syncState, setSyncState] = useState<{
+    status: string | null;
+    reportId: string | null;
+    error: string | null;
+  }>({
+    status: (order as any).satusehatSyncStatus ?? null,
+    reportId: (order as any).satusehatDiagnosticReportId ?? null,
+    error: (order as any).satusehatLastError ?? null,
+  });
+
+  if (order.status !== "APPROVED" && order.status !== "NOTIFIED") return null;
+
+  const handleSync = async () => {
+    setSyncing(true);
+    try {
+      const res = await apiClient.post<{
+        status: string;
+        diagnosticReportId?: string;
+        message?: string;
+      }>(`/satusehat/sync/${order.id}`, {});
+      setSyncState({
+        status: res.status,
+        reportId: res.diagnosticReportId ?? syncState.reportId,
+        error: res.status === "SYNCED" ? null : res.message ?? null,
+      });
+    } catch (err: any) {
+      setSyncState((prev) => ({
+        ...prev,
+        status: "FAILED",
+        error: err?.response?.data?.message || "Gagal sinkronisasi ke SATUSEHAT",
+      }));
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  return (
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-200/70 pt-3 text-xs">
+      <div className="flex flex-wrap items-center gap-2">
+        <Share2 className="h-3.5 w-3.5 text-emerald-700" />
+        <span className="font-semibold text-slate-700 dark:text-slate-200">
+          SATUSEHAT FHIR R4:
+        </span>
+        <span
+          className={cn(
+            "rounded-full px-2 py-0.5 font-semibold",
+            syncState.status === "SYNCED"
+              ? "bg-green-100 text-green-800"
+              : syncState.status === "FAILED"
+                ? "bg-red-100 text-red-800"
+                : "bg-amber-100 text-amber-800"
+          )}
+        >
+          {syncState.status || "BELUM SYNC"}
+        </span>
+        {syncState.reportId && (
+          <span className="font-mono text-[11px] text-slate-600">
+            DiagnosticReport: {syncState.reportId}
+          </span>
+        )}
+        {syncState.error && (
+          <span className="text-red-600">{syncState.error}</span>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={handleSync}
+        disabled={syncing}
+        className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50"
+      >
+        <RefreshCw className={cn("h-3 w-3", syncing && "animate-spin")} />
+        {syncing
+          ? "Mengirim..."
+          : syncState.status === "SYNCED"
+            ? "Sync Ulang"
+            : "Kirim ke SATUSEHAT"}
+      </button>
+    </div>
+  );
+}
+
 function NextStepPanel({ order }: { order: OrderApi }) {
   const status = order.status;
 
@@ -321,6 +404,7 @@ function NextStepPanel({ order }: { order: OrderApi }) {
           {step.action}
         </a>
       </div>
+      <SatusehatOrderSyncBar order={order} />
     </div>
   );
 }

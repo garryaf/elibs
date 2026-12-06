@@ -251,6 +251,7 @@ const entityConfigs: Record<string, EntityConfig> = {
         return "—";
       }},
       { key: "unit", label: "Satuan" },
+      { key: "loincCode", label: "LOINC" },
       { key: "method", label: "Metode" },
       { key: "sampleType", label: "Jenis Sampel" },
       { key: "resultType", label: "Tipe Hasil", render: (value: unknown) => {
@@ -281,6 +282,9 @@ const entityConfigs: Record<string, EntityConfig> = {
       { name: "resultType", label: "Tipe Hasil", type: "select" as const, required: true, options: [{ label: "Numerik", value: "NUMERIC" }, { label: "Teks Bebas", value: "TEXT" }, { label: "Kualitatif (pilihan)", value: "QUALITATIVE" }] },
       { name: "qualitativeOptions", label: "Opsi Kualitatif (pisahkan dengan koma, misal: Reaktif,Non-Reaktif)", type: "text" },
       { name: "unit", label: "Satuan", type: "entity-autocomplete" as const, endpoint: "/api/v1/master/units", valueKey: "code" as const },
+      { name: "loincCode", label: "Kode LOINC (SATUSEHAT, misal: 718-7)", type: "text" as const },
+      { name: "loincDisplay", label: "Nama Display LOINC", type: "text" as const },
+      { name: "ucumUnit", label: "Satuan UCUM (misal: g/dL, mg/dL)", type: "text" as const },
       { name: "method", label: "Metode", type: "entity-autocomplete" as const, endpoint: "/api/v1/master/methods", valueKey: "name" as const },
       { name: "sampleType", label: "Jenis Sampel", type: "entity-autocomplete" as const, endpoint: "/api/v1/master/sample-types", valueKey: "code" as const },
       { name: "price", label: "Harga", type: "number", required: true },
