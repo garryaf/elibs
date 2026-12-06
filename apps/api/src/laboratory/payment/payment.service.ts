@@ -134,6 +134,16 @@ export class PaymentService {
       },
     });
 
+    // Record PaymentComponent so single-method payments appear in Cashier Reconciliation
+    await this.prisma.paymentComponent?.create({
+      data: {
+        orderId,
+        paymentMethod: dto.paymentMethod,
+        amount: finalPayable,
+        notes: dto.notes || null,
+      },
+    });
+
     // Audit log discount application
     if (dto.discountAmount) {
       await this.auditService.log(
