@@ -54,7 +54,7 @@ function SatusehatContent() {
 
   const { data: config } = useQuery<SatusehatConfig | null>({
     queryKey: ["satusehat-config"],
-    queryFn: async () => apiClient.get<SatusehatConfig | null>("/satusehat/config"),
+    queryFn: async () => apiClient.get<SatusehatConfig | null>("/api/v1/satusehat/config"),
   });
 
   useEffect(() => {
@@ -69,12 +69,12 @@ function SatusehatContent() {
     useQuery<SatusehatStatusResponse>({
       queryKey: ["satusehat-status"],
       queryFn: async () =>
-        apiClient.get<SatusehatStatusResponse>("/satusehat/status"),
+        apiClient.get<SatusehatStatusResponse>("/api/v1/satusehat/status"),
     });
 
   const saveConfigMutation = useMutation({
     mutationFn: async () =>
-      apiClient.put("/satusehat/config", {
+      apiClient.put("/api/v1/satusehat/config", {
         clinicId: config?.clinicId,
         satusehatOrgId: orgId,
         satusehatClientId: clientId,
@@ -97,7 +97,7 @@ function SatusehatContent() {
   const testConnMutation = useMutation({
     mutationFn: async () =>
       apiClient.post<{ connected: boolean; environment: string; orgId: string }>(
-        "/satusehat/test-connection",
+        "/api/v1/satusehat/test-connection",
         {}
       ),
     onSuccess: (res) => {
@@ -119,7 +119,7 @@ function SatusehatContent() {
 
   const syncOrderMutation = useMutation({
     mutationFn: async (orderId: string) =>
-      apiClient.post(`/satusehat/sync/${orderId}`, {}),
+      apiClient.post(`/api/v1/satusehat/sync/${orderId}`, {}),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["satusehat-status"] });
     },

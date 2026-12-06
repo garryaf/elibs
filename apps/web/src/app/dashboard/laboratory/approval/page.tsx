@@ -161,7 +161,7 @@ function ApprovalCard({
         draft: string;
         provider?: string;
         model?: string;
-      }>(`/lab-workflow/${order.id}/draft-interpretation`);
+      }>(`/api/v1/lab-workflow/${order.id}/draft-interpretation`);
       if (res?.draft) {
         setInterpretation(res.draft);
         if (res.provider) {

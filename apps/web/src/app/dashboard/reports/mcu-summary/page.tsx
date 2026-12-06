@@ -79,7 +79,7 @@ function McuSummaryContent() {
     queryKey: ["mcu-summary-insurances"],
     queryFn: async () => {
       const res = await apiClient.get<InsuranceOption[] | { data: InsuranceOption[] }>(
-        "/master/insurances"
+        "/api/v1/master/insurances"
       );
       return Array.isArray(res) ? res : res?.data ?? [];
     },
@@ -95,7 +95,7 @@ function McuSummaryContent() {
       if (dateTo) params.set("dateTo", dateTo);
       const qs = params.toString();
       return apiClient.get<McuSummaryResponse>(
-        `/mcu/company-summary${qs ? `?${qs}` : ""}`
+        `/api/v1/mcu/company-summary${qs ? `?${qs}` : ""}`
       );
     },
   });

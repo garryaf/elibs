@@ -672,7 +672,7 @@ function ProtocolBridgingSection() {
     setErrorText(null);
     setIngestResult(null);
     try {
-      const res = await apiClient.post<IngestResult>("/analyzer/ingest", {
+      const res = await apiClient.post<IngestResult>("/api/v1/analyzer/ingest", {
         rawMessage,
         analyzerCode: analyzerCode.trim() || undefined,
       });

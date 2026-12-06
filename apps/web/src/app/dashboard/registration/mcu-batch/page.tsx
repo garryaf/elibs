@@ -152,7 +152,7 @@ function McuBatchContent() {
     queryKey: ["master-panels-mcu"],
     queryFn: async () => {
       const res = await apiClient.get<PanelOption[] | { data: PanelOption[] }>(
-        "/master/panels"
+        "/api/v1/master/panels"
       );
       return Array.isArray(res) ? res : res?.data ?? [];
     },
@@ -163,14 +163,14 @@ function McuBatchContent() {
     queryFn: async () => {
       const res = await apiClient.get<
         InsuranceOption[] | { data: InsuranceOption[] }
-      >("/master/insurances");
+      >("/api/v1/master/insurances");
       return Array.isArray(res) ? res : res?.data ?? [];
     },
   });
 
   const registerMutation = useMutation({
     mutationFn: async () => {
-      return apiClient.post<BatchRegisterResponse>("/mcu/batch-register", {
+      return apiClient.post<BatchRegisterResponse>("/api/v1/mcu/batch-register", {
         companyName: companyName.trim() || undefined,
         paymentMethod,
         insuranceId: insuranceId || undefined,

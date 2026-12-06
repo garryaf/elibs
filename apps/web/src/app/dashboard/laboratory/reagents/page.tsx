@@ -56,13 +56,13 @@ function ReagentInventoryContent() {
   const { data, isLoading } = useQuery<ReagentInventoryResponse>({
     queryKey: ["reagent-inventory"],
     queryFn: async () =>
-      apiClient.get<ReagentInventoryResponse>("/reagents/inventory"),
+      apiClient.get<ReagentInventoryResponse>("/api/v1/reagents/inventory"),
   });
 
   const adjustMutation = useMutation({
     mutationFn: async () => {
       if (!adjusting) return;
-      return apiClient.post(`/reagents/inventory/${adjusting.id}/adjust`, {
+      return apiClient.post(`/api/v1/reagents/inventory/${adjusting.id}/adjust`, {
         delta: Number(delta),
         reason,
         lotNumber: lotNumber.trim() || undefined,

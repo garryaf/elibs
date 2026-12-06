@@ -71,7 +71,7 @@ export function useReconciliation(filters: ReconciliationFilters) {
       if (filters.search) params.set("search", filters.search);
       const qs = params.toString();
       return apiClient.get<ReconciliationListResponse>(
-        `/payments/reconciliation${qs ? `?${qs}` : ""}`
+        `/api/v1/payments/reconciliation${qs ? `?${qs}` : ""}`
       );
     },
   });
@@ -90,7 +90,7 @@ export function useReconcilePayments() {
         matched: number;
         unmatched: number;
         pending: number;
-      }>("/payments/reconcile", { items });
+      }>("/api/v1/payments/reconcile", { items });
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["payment-reconciliation"] });

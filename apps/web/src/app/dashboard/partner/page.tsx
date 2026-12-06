@@ -98,7 +98,7 @@ function PartnerPortalContent() {
     queryKey: ["partner-dashboard", selectedClinicId],
     queryFn: async () => {
       const qs = selectedClinicId ? `?clinicId=${selectedClinicId}` : "";
-      return apiClient.get<PartnerDashboardResponse>(`/partner/dashboard${qs}`);
+      return apiClient.get<PartnerDashboardResponse>(`/api/v1/partner/dashboard${qs}`);
     },
   });
 
@@ -106,7 +106,7 @@ function PartnerPortalContent() {
     queryKey: ["partner-panels"],
     queryFn: async () => {
       const res = await apiClient.get<PanelOption[] | { data: PanelOption[] }>(
-        "/master/panels"
+        "/api/v1/master/panels"
       );
       return Array.isArray(res) ? res : res?.data ?? [];
     },
@@ -116,7 +116,7 @@ function PartnerPortalContent() {
     queryKey: ["partner-tests"],
     queryFn: async () => {
       const res = await apiClient.get<TestOption[] | { data: TestOption[] }>(
-        "/master/tests"
+        "/api/v1/master/tests"
       );
       return Array.isArray(res) ? res : res?.data ?? [];
     },
@@ -128,7 +128,7 @@ function PartnerPortalContent() {
         orderId: string;
         orderNumber: string;
         barcodeUrl: string;
-      }>("/partner/referral-order", {
+      }>("/api/v1/partner/referral-order", {
         clinicId: selectedClinicId || undefined,
         nik: nik.replace(/\D/g, ""),
         name: name.trim(),

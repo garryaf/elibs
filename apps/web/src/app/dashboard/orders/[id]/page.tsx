@@ -265,7 +265,7 @@ function SatusehatOrderSyncBar({ order }: { order: OrderApi }) {
         status: string;
         diagnosticReportId?: string;
         message?: string;
-      }>(`/satusehat/sync/${order.id}`, {});
+      }>(`/api/v1/satusehat/sync/${order.id}`, {});
       setSyncState({
         status: res.status,
         reportId: res.diagnosticReportId ?? syncState.reportId,

@@ -29,7 +29,7 @@ export function ClinicalAlertBanner() {
     refetchInterval: 30000,
     queryFn: async () => {
       const res = await apiClient.get<unknown[] | { data: unknown[] }>(
-        "/critical-values/unacknowledged"
+        "/api/v1/critical-values/unacknowledged"
       );
       if (Array.isArray(res)) return res;
       return res?.data ?? [];
@@ -41,7 +41,7 @@ export function ClinicalAlertBanner() {
     enabled: canSeeTat,
     refetchInterval: 30000,
     queryFn: async () => {
-      return apiClient.get<{ count: number }>("/lab-workflow/tat-alerts");
+      return apiClient.get<{ count: number }>("/api/v1/lab-workflow/tat-alerts");
     },
   });
 
