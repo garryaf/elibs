@@ -11,6 +11,7 @@ import { AddendumController } from './addendum.controller';
 import { DeltaCheckService } from './delta-check.service';
 import { TatEscalationService } from './tat-escalation.service';
 import { TatEscalationProcessor } from './tat-escalation.processor';
+import { AiClinicalService } from './ai-clinical.service';
 import { BpjsVerificationExpirationService } from '../order/bpjs-verification-expiration.service';
 import { NotificationModule } from '../notification/notification.module';
 import { QCModule } from '../qc/qc.module';
@@ -44,6 +45,7 @@ import { ReagentModule } from '../reagent/reagent.module';
     BpjsVerificationExpirationService,
     TatEscalationService,
     TatEscalationProcessor,
+    AiClinicalService,
   ],
   exports: [
     OrderStateMachineService,

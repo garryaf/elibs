@@ -17,6 +17,7 @@ import { BpjsVerificationExpirationService } from '../order/bpjs-verification-ex
 import { CriticalValueService } from '../critical-value/critical-value.service';
 import { SatusehatService } from '../satusehat/satusehat.service';
 import { ReagentInventoryService } from '../reagent/reagent-inventory.service';
+import { AiClinicalService } from './ai-clinical.service';
 import { buildClinicalInterpretationDraft } from './clinical-interpretation.helper';
 import { ConfirmSampleDto } from './dto/confirm-sample.dto';
 import { EnterResultsDto } from './dto/enter-results.dto';
@@ -38,6 +39,7 @@ export class LabWorkflowService {
     private readonly criticalValueService: CriticalValueService,
     @Optional() private readonly satusehatService?: SatusehatService,
     @Optional() private readonly reagentInventory?: ReagentInventoryService,
+    @Optional() private readonly aiClinicalService?: AiClinicalService,
   ) {}
 
   async confirmSample(orderId: string, dto: ConfirmSampleDto, userId: string) {
@@ -1196,6 +1198,9 @@ export class LabWorkflowService {
     const order = await this.prisma.order.findUnique({
       where: { id: orderId },
       include: {
+        patient: {
+          select: { dateOfBirth: true, gender: true },
+        },
         orderDetails: {
           include: {
             test: {
@@ -1215,16 +1220,32 @@ export class LabWorkflowService {
     }
 
     const deltas = await this.getDeltaCheck(orderId).catch(() => []);
-    const built = buildClinicalInterpretationDraft(
-      order.orderDetails.map((d) => ({
-        testCode: d.test.code,
-        testName: d.test.name,
-        resultValue: d.resultValue,
-        unit: d.test.unit,
-        flag: d.flag,
-      })),
-      deltas,
-    );
+    const details = order.orderDetails.map((d) => ({
+      testCode: d.test.code,
+      testName: d.test.name,
+      resultValue: d.resultValue,
+      unit: d.test.unit,
+      flag: d.flag,
+    }));
+
+    let ageYears: number | null = null;
+    if (order.patient?.dateOfBirth) {
+      const diffMs = Date.now() - new Date(order.patient.dateOfBirth).getTime();
+      ageYears = Math.max(0, Math.floor(diffMs / (365.25 * 24 * 60 * 60 * 1000)));
+    }
+
+    const built = this.aiClinicalService
+      ? await this.aiClinicalService.generateInterpretation({
+          ageYears,
+          gender: order.patient?.gender ?? null,
+          details,
+          deltas,
+        })
+      : {
+          provider: 'RULE_ENGINE' as const,
+          model: 'local-rules-v1',
+          ...buildClinicalInterpretationDraft(details, deltas),
+        };
 
     return {
       orderId: order.id,

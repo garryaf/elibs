@@ -149,15 +149,27 @@ function ApprovalCard({
   const [rejectionReason, setRejectionReason] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
   const [draftLoading, setDraftLoading] = useState(false);
+  const [draftSource, setDraftSource] = useState<{
+    provider: string;
+    model: string;
+  } | null>(null);
 
   const handleGenerateDraft = async () => {
     setDraftLoading(true);
     try {
-      const res = await apiClient.get<{ draft: string }>(
-        `/lab-workflow/${order.id}/draft-interpretation`
-      );
+      const res = await apiClient.get<{
+        draft: string;
+        provider?: string;
+        model?: string;
+      }>(`/lab-workflow/${order.id}/draft-interpretation`);
       if (res?.draft) {
         setInterpretation(res.draft);
+        if (res.provider) {
+          setDraftSource({
+            provider: res.provider,
+            model: res.model ?? "",
+          });
+        }
       }
     } finally {
       setDraftLoading(false);
@@ -271,13 +283,22 @@ function ApprovalCard({
 
         {/* Interpretation Text Field */}
         <div>
-          <div className="mb-1 flex items-center justify-between">
-            <label
-              htmlFor={`interp-${order.id}`}
-              className="block text-xs font-medium text-muted-foreground"
-            >
-              Interpretasi Klinis
-            </label>
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor={`interp-${order.id}`}
+                className="block text-xs font-medium text-muted-foreground"
+              >
+                Interpretasi Klinis
+              </label>
+              {draftSource && (
+                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                  {draftSource.provider === "GROK_LLM"
+                    ? `Grok AI (${draftSource.model})`
+                    : "Rule Engine Lokal"}
+                </span>
+              )}
+            </div>
             <button
               type="button"
               onClick={handleGenerateDraft}
