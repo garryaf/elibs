@@ -10,14 +10,26 @@ import { Role } from '@prisma/client';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { DashboardService } from './dashboard.service';
+import { AiExecutiveInsightService } from './ai-executive-insight.service';
 import { RegionDistributionQueryDto } from './dto/region-distribution-query.dto';
 
 @Controller('api/v1/dashboard')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @UseInterceptors(CacheInterceptor)
 export class DashboardController {
-  constructor(private readonly dashboardService: DashboardService) {}
+  constructor(
+    private readonly dashboardService: DashboardService,
+    private readonly aiExecutiveInsightService: AiExecutiveInsightService,
+  ) {}
+
+  @Get('ai-executive-insight')
+  @CacheTTL(30000)
+  @Roles(Role.OWNER, Role.MANAGER, Role.ADMIN, Role.SUPER_ADMIN)
+  async getAiExecutiveInsight(@CurrentUser() user: { id: string }) {
+    return this.aiExecutiveInsightService.generateDailyInsight(user.id);
+  }
 
   @Get('executive-summary')
   @CacheTTL(15000) // 15 seconds - dashboard refreshes frequently

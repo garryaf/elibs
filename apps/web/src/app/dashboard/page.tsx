@@ -21,6 +21,7 @@ import {
 import { cn } from "@/lib/utils";
 import { apiClient } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { AiExecutiveInsightCard } from "@/components/dashboard/AiExecutiveInsightCard";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -769,6 +770,11 @@ export default function DashboardPage() {
           </div>
         </div>
       ) : null}
+
+      {/* AI Executive Insight & Anomaly Summary — OWNER, MANAGER, ADMIN, SUPER_ADMIN */}
+      {["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN"].includes(userRole) && (
+        <AiExecutiveInsightCard />
+      )}
 
       {/* Critical Values Alert (#25) — only for roles that deal with lab results */}
       {!loading && summary && summary.criticalResults > 0 && ["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN", "ANALIS", "DOKTER"].includes(userRole) && (

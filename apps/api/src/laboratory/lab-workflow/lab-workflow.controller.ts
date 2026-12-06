@@ -19,6 +19,8 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { DataScopeInterceptor } from '../../common/interceptors/data-scope.interceptor';
 import { LabWorkflowService } from './lab-workflow.service';
+import { AiPreQcService } from './ai-pre-qc.service';
+import { AiPreQcDto } from './dto/ai-pre-qc.dto';
 import { ConfirmSampleDto } from './dto/confirm-sample.dto';
 import { EnterResultsDto } from './dto/enter-results.dto';
 import { VerifyResultsDto } from './dto/verify-results.dto';
@@ -29,7 +31,10 @@ import { ApproveOrderDto } from './dto/approve-order.dto';
 @Controller('api/v1/lab')
 @UseInterceptors(DataScopeInterceptor)
 export class LabWorkflowController {
-  constructor(private readonly labWorkflowService: LabWorkflowService) {}
+  constructor(
+    private readonly labWorkflowService: LabWorkflowService,
+    private readonly aiPreQcService: AiPreQcService,
+  ) {}
 
   @Post(':orderId/sample')
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -185,6 +190,21 @@ export class LabWorkflowController {
   })
   async getDraftInterpretation(@Param('orderId', ParseUUIDPipe) orderId: string) {
     return this.labWorkflowService.generateDraftInterpretation(orderId);
+  }
+
+  @Post(':orderId/ai-pre-qc')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ANALIS, Role.DOKTER, Role.ADMIN, Role.SUPER_ADMIN)
+  @ApiOperation({
+    summary:
+      'AI Agent Harness: Pre-QC & Delta Check assistant for analysts before verification',
+  })
+  async runAiPreQc(
+    @Param('orderId', ParseUUIDPipe) orderId: string,
+    @Body() dto: AiPreQcDto,
+    @CurrentUser() user: { id: string },
+  ) {
+    return this.aiPreQcService.analyzeOrder(orderId, user.id, dto);
   }
 
   @Post(':orderId/verify')

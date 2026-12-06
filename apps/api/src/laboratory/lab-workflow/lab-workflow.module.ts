@@ -12,6 +12,8 @@ import { DeltaCheckService } from './delta-check.service';
 import { TatEscalationService } from './tat-escalation.service';
 import { TatEscalationProcessor } from './tat-escalation.processor';
 import { AiClinicalService } from './ai-clinical.service';
+import { AiPreQcService } from './ai-pre-qc.service';
+import { LlmGatewayService } from '../../common/ai/llm-gateway.service';
 import { BpjsVerificationExpirationService } from '../order/bpjs-verification-expiration.service';
 import { NotificationModule } from '../notification/notification.module';
 import { QCModule } from '../qc/qc.module';
@@ -46,6 +48,8 @@ import { ReagentModule } from '../reagent/reagent.module';
     TatEscalationService,
     TatEscalationProcessor,
     AiClinicalService,
+    AiPreQcService,
+    LlmGatewayService,
   ],
   exports: [
     OrderStateMachineService,

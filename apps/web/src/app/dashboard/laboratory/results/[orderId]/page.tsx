@@ -18,6 +18,7 @@ import {
 import { apiClient } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { LabStatusBadge } from "@/components/laboratory/lab-status-badge";
+import { AiPreQcPanel } from "@/components/laboratory/AiPreQcPanel";
 
 // ---------- Types ----------
 
@@ -635,6 +636,16 @@ export default function ResultEntryPage() {
           );
         })}
       </div>
+
+      {/* AI Pre-QC & Delta Check Assistant */}
+      <AiPreQcPanel
+        orderId={orderId}
+        draftResults={order.orderDetails.map((d) => ({
+          testId: d.testId,
+          resultValue:
+            results.find((r) => r.orderDetailId === d.id)?.resultValue ?? "",
+        }))}
+      />
 
       {/* Action Buttons */}
       <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
