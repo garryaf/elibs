@@ -11,8 +11,11 @@ import {
   RotateCcw,
   Clock,
   FileText,
+  Cpu,
+  Send,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { apiClient } from "@/lib/api";
 
 // ---------- Types ----------
 
@@ -612,6 +615,232 @@ export default function AnalyzerImportPage() {
           </>
         )}
       </div>
+
+      <ProtocolBridgingSection />
+    </div>
+  );
+}
+
+interface IngestResult {
+  protocol: "HL7" | "ASTM";
+  analyzerId: string | null;
+  totalObservations: number;
+  matchedCount: number;
+  errorCount: number;
+  ackMessage?: string;
+  results: {
+    sampleIdentifier: string;
+    orderNumber: string;
+    testCode: string;
+    resultValue: string;
+    flag: string;
+    matchedBy: "BARCODE" | "ORDER_NUMBER";
+  }[];
+  errors: {
+    sampleIdentifier: string;
+    testCode: string;
+    message: string;
+  }[];
+}
+
+const SAMPLE_HL7 = [
+  "MSH|^~\\&|SYSMEX_XN|LAB|eLIS|CORE|20261206120000||ORU^R01|MSG001|P|2.5",
+  "PID|1||MRN001||BUDI SANTOSO||19900101|M",
+  "OBR|1|ORD-001|BC-2026-0001|CBC^Complete Blood Count",
+  "OBX|1|NM|WBC^White Blood Cell||12.5|10^3/uL|4.0-10.0|H|||F",
+  "OBX|2|NM|HGB^Hemoglobin||14.2|g/dL|13.0-17.0|N|||F",
+].join("\n");
+
+const SAMPLE_ASTM = [
+  "H|\\^&|||COBAS_C311|||||||P|1|20261206120500",
+  "P|1||MRN002||SITI AMINAH",
+  "O|1|BC-2026-0002||^^^GLU^Glucose",
+  "R|1|^^^GLU^1|245|mg/dL|70-110|H||F",
+  "L|1|N",
+].join("\n");
+
+function ProtocolBridgingSection() {
+  const [rawMessage, setRawMessage] = useState("");
+  const [analyzerCode, setAnalyzerCode] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [ingestResult, setIngestResult] = useState<IngestResult | null>(null);
+  const [errorText, setErrorText] = useState<string | null>(null);
+
+  const handleIngest = async () => {
+    if (!rawMessage.trim()) return;
+    setSubmitting(true);
+    setErrorText(null);
+    setIngestResult(null);
+    try {
+      const res = await apiClient.post<IngestResult>("/analyzer/ingest", {
+        rawMessage,
+        analyzerCode: analyzerCode.trim() || undefined,
+      });
+      setIngestResult(res);
+    } catch (err: any) {
+      setErrorText(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Gagal memproses pesan HL7/ASTM."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-6 space-y-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="flex items-center gap-2 text-base font-bold text-foreground">
+            <Cpu className="h-5 w-5 text-primary" />
+            Bridging Alat Lab (HL7 v2 ORU^R01 &amp; ASTM E1394)
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            Endpoint: <code className="font-mono">POST /api/v1/analyzer/ingest</code> — Auto-match barcode spesimen &amp; auto-flagging nilai rujukan/kritis.
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => setRawMessage(SAMPLE_HL7)}
+            className="rounded-lg border px-2.5 py-1.5 text-xs font-medium hover:bg-muted"
+          >
+            Contoh HL7
+          </button>
+          <button
+            type="button"
+            onClick={() => setRawMessage(SAMPLE_ASTM)}
+            className="rounded-lg border px-2.5 py-1.5 text-xs font-medium hover:bg-muted"
+          >
+            Contoh ASTM
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="sm:col-span-2">
+          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+            Pesan Raw HL7 / ASTM
+          </label>
+          <textarea
+            rows={5}
+            value={rawMessage}
+            onChange={(e) => setRawMessage(e.target.value)}
+            placeholder="Tempel pesan HL7 ORU^R01 atau ASTM E1394 di sini..."
+            className="w-full rounded-lg border bg-background p-3 font-mono text-xs"
+          />
+        </div>
+        <div className="flex flex-col justify-between gap-3">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              Kode Alat (Opsional)
+            </label>
+            <input
+              type="text"
+              value={analyzerCode}
+              onChange={(e) => setAnalyzerCode(e.target.value)}
+              placeholder="Misal: SYSMEX_XN"
+              className="w-full rounded-lg border bg-background px-3 py-2 text-sm"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={handleIngest}
+            disabled={!rawMessage.trim() || submitting}
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+          >
+            {submitting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Send className="h-4 w-4" />
+            )}
+            {submitting ? "Memproses..." : "Proses & Auto-Flagging"}
+          </button>
+        </div>
+      </div>
+
+      {errorText && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          {errorText}
+        </div>
+      )}
+
+      {ingestResult && (
+        <div className="space-y-3 rounded-lg border bg-muted/30 p-4 text-xs">
+          <div className="flex flex-wrap gap-3 font-semibold">
+            <span>Protokol: {ingestResult.protocol}</span>
+            <span>Alat: {ingestResult.analyzerId || "-"}</span>
+            <span className="text-green-700">
+              Cocok: {ingestResult.matchedCount}/{ingestResult.totalObservations}
+            </span>
+            {ingestResult.errorCount > 0 && (
+              <span className="text-red-600">Gagal: {ingestResult.errorCount}</span>
+            )}
+          </div>
+
+          {ingestResult.results.length > 0 && (
+            <div className="overflow-x-auto rounded border bg-background">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b bg-muted/50">
+                  <tr>
+                    <th className="p-2">Barcode / Order</th>
+                    <th className="p-2">No. Order</th>
+                    <th className="p-2">Tes</th>
+                    <th className="p-2">Hasil</th>
+                    <th className="p-2">Auto-Flag</th>
+                    <th className="p-2">Match Via</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {ingestResult.results.map((r, i) => (
+                    <tr key={i}>
+                      <td className="p-2 font-mono">{r.sampleIdentifier}</td>
+                      <td className="p-2">{r.orderNumber}</td>
+                      <td className="p-2 font-semibold">{r.testCode}</td>
+                      <td className="p-2">{r.resultValue}</td>
+                      <td className="p-2">
+                        <span
+                          className={cn(
+                            "rounded-full px-2 py-0.5 font-semibold",
+                            r.flag === "CRITICAL"
+                              ? "bg-red-100 text-red-700"
+                              : r.flag === "HIGH" || r.flag === "LOW"
+                                ? "bg-amber-100 text-amber-800"
+                                : "bg-green-100 text-green-700"
+                          )}
+                        >
+                          {r.flag}
+                        </span>
+                      </td>
+                      <td className="p-2">{r.matchedBy}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {ingestResult.errors.length > 0 && (
+            <ul className="list-disc pl-4 text-red-600 space-y-1">
+              {ingestResult.errors.map((e, i) => (
+                <li key={i}>
+                  [{e.sampleIdentifier} / {e.testCode}] {e.message}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {ingestResult.ackMessage && (
+            <div>
+              <div className="font-semibold mb-1">HL7 ACK Response:</div>
+              <pre className="overflow-x-auto rounded bg-slate-900 p-2 text-[11px] text-slate-100">
+                {ingestResult.ackMessage}
+              </pre>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

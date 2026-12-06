@@ -27,6 +27,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AuditService } from '../audit/audit.service';
 import { AnalyzerService } from './analyzer.service';
+import { IngestMessageDto } from './dto/ingest-message.dto';
 import { SingleResultDto } from './dto/single-result.dto';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -161,6 +162,40 @@ export class AnalyzerController {
         testCode: dto.testCode,
         resultValue: dto.resultValue,
         flag: result.flag,
+      },
+    );
+
+    return result;
+  }
+
+  @Post('ingest')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Ingest HL7 v2 ORU^R01 or ASTM E1394 analyzer message with barcode auto-match & auto-flagging',
+  })
+  async ingestProtocolMessage(
+    @Body() dto: IngestMessageDto,
+    @CurrentUser() user: { id: string; role: Role },
+  ) {
+    const result = await this.analyzerService.ingestProtocolMessage(
+      dto.rawMessage,
+      user.id,
+      dto.analyzerCode,
+    );
+
+    await this.auditService.log(
+      user.id,
+      'ANALYZER_PROTOCOL_INGEST',
+      'OrderDetail',
+      'batch',
+      null,
+      {
+        protocol: result.protocol,
+        analyzerId: result.analyzerId,
+        totalObservations: result.totalObservations,
+        matchedCount: result.matchedCount,
+        errorCount: result.errorCount,
       },
     );
 

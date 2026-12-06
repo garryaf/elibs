@@ -4,12 +4,13 @@ import {
   BadRequestException,
   NotFoundException,
 } from '@nestjs/common';
-import { Flag, ResultType, OrderDetailStatus } from '@prisma/client';
+import { Flag, OrderDetailStatus, OrderStatus, ResultType } from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { CriticalValueService } from '../critical-value/critical-value.service';
 import { BatchImportResultDto } from './dto/batch-import-result.dto';
 import { CsvResultRowDto } from './dto/csv-result-row.dto';
 import { SingleResultDto } from './dto/single-result.dto';
+import { buildHl7Ack, parseAnalyzerMessage } from './protocol-parser';
 
 /**
  * AnalyzerService handles batch result import from laboratory analyzers.
@@ -553,5 +554,191 @@ export class AnalyzerService {
     ]);
 
     return { data, total, page, limit };
+  }
+
+  /**
+   * Ingest raw HL7 v2 (ORU^R01) or ASTM E1394 message from laboratory analyzer/middleware.
+   * Auto-matches specimen barcode (or fallback orderNumber), validates against TestMaster,
+   * computes auto-flagging (NORMAL/HIGH/LOW/CRITICAL), persists results, and alerts on CRITICAL.
+   */
+  async ingestProtocolMessage(
+    rawMessage: string,
+    userId: string,
+    analyzerCode?: string,
+  ) {
+    const parsed = parseAnalyzerMessage(rawMessage);
+    if (parsed.observations.length === 0) {
+      throw new BadRequestException({
+        errorCode: 'ERR_ANALYZER_PARSE',
+        message:
+          'Tidak ditemukan segmen hasil (OBX/R) yang valid dalam pesan HL7/ASTM.',
+      });
+    }
+
+    const results: Array<{
+      sampleIdentifier: string;
+      orderNumber: string;
+      testCode: string;
+      resultValue: string;
+      flag: Flag | null;
+      matchedBy: 'BARCODE' | 'ORDER_NUMBER';
+    }> = [];
+    const errors: Array<{
+      sampleIdentifier: string;
+      testCode: string;
+      message: string;
+    }> = [];
+    const criticalResults: Array<{
+      orderId: string;
+      orderDetailId: string;
+      resultValue: string;
+      testId: string;
+    }> = [];
+
+    await this.prisma.$transaction(async (tx) => {
+      const updatedOrderIds = new Set<string>();
+
+      for (const obs of parsed.observations) {
+        const testConfig = await tx.testMaster.findFirst({
+          where: { code: obs.testCode, isActive: true },
+        });
+
+        const validationError = this.validateRow(
+          {
+            orderNumber: obs.sampleIdentifier,
+            testCode: obs.testCode,
+            resultValue: obs.resultValue,
+          },
+          testConfig,
+        );
+        if (validationError) {
+          errors.push({
+            sampleIdentifier: obs.sampleIdentifier,
+            testCode: obs.testCode,
+            message: validationError.message,
+          });
+          continue;
+        }
+
+        // 1. Auto-match via Specimen.barcode first, fallback to Order.orderNumber
+        let matchedBy: 'BARCODE' | 'ORDER_NUMBER' = 'BARCODE';
+        const specimen = await tx.specimen.findUnique({
+          where: { barcode: obs.sampleIdentifier },
+          select: { orderId: true },
+        });
+
+        let orderDetail = specimen
+          ? await tx.orderDetail.findFirst({
+              where: {
+                orderId: specimen.orderId,
+                test: { code: obs.testCode },
+              },
+              include: {
+                order: { include: { patient: true } },
+              },
+            })
+          : null;
+
+        if (!orderDetail) {
+          matchedBy = 'ORDER_NUMBER';
+          orderDetail = await tx.orderDetail.findFirst({
+            where: {
+              order: { orderNumber: obs.sampleIdentifier },
+              test: { code: obs.testCode },
+            },
+            include: {
+              order: { include: { patient: true } },
+            },
+          });
+        }
+
+        if (!orderDetail) {
+          errors.push({
+            sampleIdentifier: obs.sampleIdentifier,
+            testCode: obs.testCode,
+            message: `Barcode/Order "${obs.sampleIdentifier}" dengan tes "${obs.testCode}" tidak ditemukan.`,
+          });
+          continue;
+        }
+
+        // 2. Apply auto-flagging
+        const flag = await this.applyAutoFlagging(
+          obs.resultValue,
+          orderDetail.testId,
+          orderDetail.order.patient.id,
+          tx,
+        );
+
+        // 3. Persist OrderDetail result
+        await tx.orderDetail.update({
+          where: { id: orderDetail.id },
+          data: {
+            resultValue: obs.resultValue,
+            flag,
+            resultEnteredAt: new Date(),
+            resultEnteredBy: userId,
+            status: OrderDetailStatus.RESULT_ENTERED,
+          },
+        });
+
+        if (
+          orderDetail.order.status === OrderStatus.SAMPLE_COLLECTED &&
+          !updatedOrderIds.has(orderDetail.order.id)
+        ) {
+          updatedOrderIds.add(orderDetail.order.id);
+          await tx.order.update({
+            where: { id: orderDetail.order.id },
+            data: { status: OrderStatus.IN_ANALYSIS },
+          });
+        }
+
+        if (flag === Flag.CRITICAL) {
+          criticalResults.push({
+            orderId: orderDetail.order.id,
+            orderDetailId: orderDetail.id,
+            resultValue: obs.resultValue,
+            testId: orderDetail.testId,
+          });
+        }
+
+        results.push({
+          sampleIdentifier: obs.sampleIdentifier,
+          orderNumber: orderDetail.order.orderNumber,
+          testCode: obs.testCode,
+          resultValue: obs.resultValue,
+          flag,
+          matchedBy,
+        });
+      }
+    });
+
+    for (const critical of criticalResults) {
+      await this.criticalValueService
+        .detectAndAlert(
+          critical.orderId,
+          critical.orderDetailId,
+          critical.resultValue,
+          critical.testId,
+        )
+        .catch((err) => {
+          this.logger.warn(
+            `Failed to trigger critical value alert for ${critical.orderDetailId}: ${err.message}`,
+          );
+        });
+    }
+
+    return {
+      protocol: parsed.protocol,
+      analyzerId: analyzerCode || parsed.analyzerId || null,
+      totalObservations: parsed.observations.length,
+      matchedCount: results.length,
+      errorCount: errors.length,
+      ackMessage:
+        parsed.protocol === 'HL7'
+          ? buildHl7Ack(parsed.messageControlId, analyzerCode || parsed.analyzerId)
+          : undefined,
+      results,
+      errors,
+    };
   }
 }
