@@ -87,6 +87,16 @@ npm ci
 cd "$APP_DIR/apps/api"
 npm install prisma@5.22.0 @prisma/client@5.22.0 --save-exact --install-strategy=nested
 
+# Ensure Linux x64 native binaries for lightningcss / @tailwindcss/oxide are present
+if [ "$(uname -s)" = "Linux" ] && [ "$(uname -m)" = "x86_64" ]; then
+  cd "$APP_DIR"
+  if [ ! -d "$APP_DIR/node_modules/lightningcss-linux-x64-gnu" ] || [ ! -d "$APP_DIR/node_modules/@tailwindcss/oxide-linux-x64-gnu" ]; then
+    LCSS_VER=$(node -p "require('./node_modules/lightningcss/package.json').version")
+    OXIDE_VER=$(node -p "require('./node_modules/@tailwindcss/oxide/package.json').version")
+    npm install --no-save --no-package-lock "lightningcss-linux-x64-gnu@${LCSS_VER}" "@tailwindcss/oxide-linux-x64-gnu@${OXIDE_VER}"
+  fi
+fi
+
 # --- Step 4: Generate Prisma Client ---
 echo ""
 echo "[4/8] Generating Prisma Client..."
