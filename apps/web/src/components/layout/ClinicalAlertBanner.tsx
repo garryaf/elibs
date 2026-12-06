@@ -41,7 +41,7 @@ export function ClinicalAlertBanner() {
     enabled: canSeeTat,
     refetchInterval: 30000,
     queryFn: async () => {
-      return apiClient.get<{ count: number }>("/api/v1/lab-workflow/tat-alerts");
+      return apiClient.get<{ count: number }>("/api/v1/lab/tat-alerts");
     },
   });
 
