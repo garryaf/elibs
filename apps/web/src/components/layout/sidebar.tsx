@@ -22,6 +22,8 @@ import {
   Bell,
   Receipt,
   ClipboardPlus,
+  RotateCcw,
+  Percent,
 } from "lucide-react";
 
 // ─── Role-based menu configuration ──────────────────────────────────────────
@@ -113,6 +115,18 @@ const menuGroups: MenuGroup[] = [
         href: "/dashboard/billing/batch-invoices",
         icon: Receipt,
         roles: ["SUPER_ADMIN", "ADMIN", "OWNER", "MANAGER", "KASIR"],
+      },
+      {
+        name: "Refund",
+        href: "/dashboard/billing/refunds",
+        icon: RotateCcw,
+        roles: ["SUPER_ADMIN", "ADMIN", "KASIR"],
+      },
+      {
+        name: "Approval Diskon",
+        href: "/dashboard/approvals/discount",
+        icon: Percent,
+        roles: ["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN", "KASIR", "CS"],
       },
     ],
   },

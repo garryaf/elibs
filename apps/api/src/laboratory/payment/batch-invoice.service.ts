@@ -54,7 +54,11 @@ export class BatchInvoiceService {
       createdAt: { gte: periodStart, lte: periodEnd },
       status: { not: OrderStatus.CANCELLED },
       batchInvoiceItems: {
-        none: {},
+        none: {
+          batchInvoice: {
+            status: { not: BatchInvoiceStatus.CANCELLED },
+          },
+        },
       },
     };
 
@@ -197,7 +201,11 @@ export class BatchInvoiceService {
       createdAt: { gte: periodStart, lte: periodEnd },
       status: { not: OrderStatus.CANCELLED },
       batchInvoiceItems: {
-        none: {},
+        none: {
+          batchInvoice: {
+            status: { not: BatchInvoiceStatus.CANCELLED },
+          },
+        },
       },
     };
 
