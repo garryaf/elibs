@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
 import type { Request } from 'express';
@@ -35,5 +35,33 @@ export class McuBatchController {
     @Req() req: Request,
   ) {
     return this.mcuBatchService.registerBatch(dto, user.id, req.ip);
+  }
+
+  @Get('company-summary')
+  @Roles(
+    Role.SUPER_ADMIN,
+    Role.ADMIN,
+    Role.OWNER,
+    Role.MANAGER,
+    Role.CS,
+    Role.MARKETING,
+    Role.DOKTER,
+    Role.KASIR,
+  )
+  @ApiOperation({
+    summary: 'Get corporate MCU health analytics summary for HRD',
+  })
+  async getCompanySummary(
+    @Query('companyName') companyName?: string,
+    @Query('insuranceId') insuranceId?: string,
+    @Query('dateFrom') dateFrom?: string,
+    @Query('dateTo') dateTo?: string,
+  ) {
+    return this.mcuBatchService.getCompanySummary({
+      companyName,
+      insuranceId,
+      dateFrom,
+      dateTo,
+    });
   }
 }

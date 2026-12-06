@@ -1,8 +1,24 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { apiClient } from "@/lib/api";
-import { ChevronDown, ChevronUp, AlertCircle, FlaskConical, RefreshCw } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronUp,
+  AlertCircle,
+  FlaskConical,
+  RefreshCw,
+  TrendingUp,
+} from "lucide-react";
+import {
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from "recharts";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -233,6 +249,132 @@ function OrderCard({ order }: { order: LabHistoryItem }) {
   );
 }
 
+function PatientLabTrends({ items }: { items: LabHistoryItem[] }) {
+  const seriesByTest = useMemo(() => {
+    const map = new Map<
+      string,
+      { dateLabel: string; value: number; flag: Flag; orderNumber: string; rawDate: number }[]
+    >();
+
+    for (const order of items) {
+      const ts = new Date(order.createdAt).getTime();
+      const dateLabel = new Date(order.createdAt).toLocaleDateString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        year: "2-digit",
+      });
+      for (const detail of order.orderDetails) {
+        if (!detail.testName || !detail.resultValue) continue;
+        const num = Number(String(detail.resultValue).replace(",", "."));
+        if (!Number.isFinite(num)) continue;
+        if (!map.has(detail.testName)) map.set(detail.testName, []);
+        map.get(detail.testName)!.push({
+          dateLabel,
+          value: num,
+          flag: detail.flag,
+          orderNumber: order.orderNumber,
+          rawDate: ts,
+        });
+      }
+    }
+
+    for (const pts of map.values()) {
+      pts.sort((a, b) => a.rawDate - b.rawDate);
+    }
+
+    return Array.from(map.entries()).sort((a, b) => b[1].length - a[1].length);
+  }, [items]);
+
+  const [selectedTest, setSelectedTest] = useState<string>("");
+
+  const activeTest =
+    selectedTest && seriesByTest.some(([name]) => name === selectedTest)
+      ? selectedTest
+      : seriesByTest[0]?.[0] ?? "";
+
+  const activePoints =
+    seriesByTest.find(([name]) => name === activeTest)?.[1] ?? [];
+
+  if (seriesByTest.length === 0) return null;
+
+  const latest = activePoints[activePoints.length - 1];
+  const prev = activePoints.length >= 2 ? activePoints[activePoints.length - 2] : null;
+  const deltaPct =
+    prev && prev.value !== 0
+      ? Math.round(((latest.value - prev.value) / prev.value) * 1000) / 10
+      : null;
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2">
+          <TrendingUp className="h-4 w-4 text-brand" />
+          <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+            Grafik Tren Parameter Lab (Longitudinal)
+          </h4>
+        </div>
+        <div className="flex items-center gap-2">
+          {deltaPct !== null && (
+            <span
+              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                deltaPct > 0
+                  ? "bg-amber-100 text-amber-800"
+                  : deltaPct < 0
+                    ? "bg-blue-100 text-blue-800"
+                    : "bg-slate-100 text-slate-700"
+              }`}
+            >
+              {deltaPct > 0 ? `+${deltaPct}%` : `${deltaPct}%`} vs sebelumnya
+            </span>
+          )}
+          <select
+            value={activeTest}
+            onChange={(e) => setSelectedTest(e.target.value)}
+            className="rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-medium"
+          >
+            {seriesByTest.map(([name, pts]) => (
+              <option key={name} value={name}>
+                {name} ({pts.length}x)
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {activePoints.length < 2 ? (
+        <p className="text-xs text-muted-foreground py-3">
+          Nilai terbaru {activeTest}: <strong>{latest?.value}</strong> ({latest?.orderNumber}). Minimal 2 kunjungan dengan parameter yang sama untuk menampilkan garis tren.
+        </p>
+      ) : (
+        <div className="h-52 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={activePoints}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="dateLabel" tick={{ fontSize: 11 }} />
+              <YAxis tick={{ fontSize: 11 }} width={45} />
+              <Tooltip
+                formatter={(val: any) => [val, activeTest]}
+                labelFormatter={(label, payload) => {
+                  const pt = payload?.[0]?.payload;
+                  return pt ? `${label} • ${pt.orderNumber}${pt.flag ? ` (${pt.flag})` : ""}` : label;
+                }}
+              />
+              <Line
+                type="monotone"
+                dataKey="value"
+                stroke="#0f766e"
+                strokeWidth={2}
+                dot={{ r: 4 }}
+                activeDot={{ r: 6 }}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export function PatientLabHistory({ patientId }: { patientId: string }) {
@@ -358,6 +500,8 @@ export function PatientLabHistory({ patientId }: { patientId: string }) {
           {refreshing ? "Memuat..." : "Refresh"}
         </button>
       </div>
+
+      <PatientLabTrends items={data.items} />
 
       <div className="space-y-2">
         {data.items.map((order) => (

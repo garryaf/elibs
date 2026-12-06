@@ -26,6 +26,7 @@ import {
   Percent,
   Scale,
   Building2,
+  ClipboardCheck,
 } from "lucide-react";
 
 // ─── Role-based menu configuration ──────────────────────────────────────────
@@ -165,6 +166,12 @@ const menuGroups: MenuGroup[] = [
         href: "/dashboard/reports",
         icon: BarChart3,
         roles: ["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN", "KASIR"],
+      },
+      {
+        name: "Rekap MCU Perusahaan",
+        href: "/dashboard/reports/mcu-summary",
+        icon: ClipboardCheck,
+        roles: ["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN", "MARKETING", "DOKTER", "CS"],
       },
       // NOTE: Notifikasi is not in USER-MANUAL Section 2.1 matrix.
       // Treated as sub-feature of administration (SUPER_ADMIN, OWNER, ADMIN only).

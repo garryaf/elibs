@@ -1,5 +1,11 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
-import { OrderPriority, PaymentMethod, VisitStatus } from '@prisma/client';
+import {
+  OrderPriority,
+  OrderStatus,
+  PaymentMethod,
+  Prisma,
+  VisitStatus,
+} from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { PatientService } from '../patient/patient.service';
 import { VisitService } from '../visit/visit.service';
@@ -160,6 +166,180 @@ export class McuBatchService {
       succeeded,
       failed,
       results,
+    };
+  }
+
+  async getCompanySummary(params: {
+    companyName?: string;
+    insuranceId?: string;
+    dateFrom?: string;
+    dateTo?: string;
+  }) {
+    const where: Prisma.OrderWhereInput = {
+      status: { not: OrderStatus.CANCELLED },
+    };
+
+    if (params.dateFrom || params.dateTo) {
+      where.createdAt = {};
+      if (params.dateFrom) where.createdAt.gte = new Date(params.dateFrom);
+      if (params.dateTo) {
+        const end = new Date(params.dateTo);
+        end.setHours(23, 59, 59, 999);
+        where.createdAt.lte = end;
+      }
+    }
+
+    if (params.insuranceId) {
+      where.insuranceId = params.insuranceId;
+    }
+
+    if (params.companyName?.trim()) {
+      where.notes = {
+        contains: params.companyName.trim(),
+        mode: 'insensitive',
+      };
+    } else if (!params.insuranceId) {
+      where.OR = [
+        { notes: { contains: 'MCU Massal', mode: 'insensitive' } },
+        { notes: { contains: 'Perusahaan:', mode: 'insensitive' } },
+      ];
+    }
+
+    const orders = await this.prisma.order.findMany({
+      where,
+      include: {
+        patient: { select: { id: true, name: true, mrn: true } },
+        insurance: { select: { id: true, name: true } },
+        orderDetails: {
+          include: { test: { select: { id: true, name: true, code: true } } },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 500,
+    });
+
+    const abnormalTestMap = new Map<
+      string,
+      { testName: string; total: number; abnormalCount: number; criticalCount: number }
+    >();
+    const deptMap = new Map<
+      string,
+      { department: string; total: number; fitCount: number; attentionCount: number }
+    >();
+
+    let completedOrders = 0;
+    let fitCount = 0;
+    let attentionCount = 0;
+
+    const participants = orders.map((order) => {
+      const notes = order.notes ?? '';
+      const deptMatch = notes.match(/Dept:\s*([^|]+)/i);
+      const empMatch = notes.match(/NIK Karyawan:\s*([^|]+)/i);
+      const compMatch = notes.match(/Perusahaan:\s*([^|]+)/i);
+
+      const department = deptMatch ? deptMatch[1].trim() : 'Umum';
+      const employeeId = empMatch ? empMatch[1].trim() : null;
+      const company =
+        compMatch?.[1]?.trim() || order.insurance?.name || 'MCU Perusahaan';
+
+      const isDone =
+        order.status === OrderStatus.APPROVED ||
+        order.status === OrderStatus.NOTIFIED;
+      if (isDone) completedOrders++;
+
+      const abnormalTests: string[] = [];
+      let hasCritical = false;
+
+      for (const detail of order.orderDetails) {
+        const testName = detail.test?.name ?? 'Unknown';
+        if (!abnormalTestMap.has(testName)) {
+          abnormalTestMap.set(testName, {
+            testName,
+            total: 0,
+            abnormalCount: 0,
+            criticalCount: 0,
+          });
+        }
+        const tStat = abnormalTestMap.get(testName)!;
+        tStat.total += 1;
+
+        if (detail.flag && detail.flag !== 'NORMAL') {
+          abnormalTests.push(`${testName} (${detail.flag})`);
+          tStat.abnormalCount += 1;
+          if (detail.flag === 'CRITICAL') {
+            tStat.criticalCount += 1;
+            hasCritical = true;
+          }
+        }
+      }
+
+      const fitStatus: 'FIT' | 'PERLU_EVALUASI' | 'PROSES' = !isDone
+        ? 'PROSES'
+        : abnormalTests.length === 0
+          ? 'FIT'
+          : 'PERLU_EVALUASI';
+
+      if (fitStatus === 'FIT') fitCount++;
+      if (fitStatus === 'PERLU_EVALUASI') attentionCount++;
+
+      if (!deptMap.has(department)) {
+        deptMap.set(department, {
+          department,
+          total: 0,
+          fitCount: 0,
+          attentionCount: 0,
+        });
+      }
+      const dStat = deptMap.get(department)!;
+      dStat.total += 1;
+      if (fitStatus === 'FIT') dStat.fitCount += 1;
+      if (fitStatus === 'PERLU_EVALUASI') dStat.attentionCount += 1;
+
+      return {
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        mrn: order.patient.mrn,
+        patientName: order.patient.name,
+        company,
+        department,
+        employeeId,
+        status: order.status,
+        fitStatus,
+        hasCritical,
+        abnormalTests,
+        createdAt: order.createdAt,
+      };
+    });
+
+    const topAbnormalTests = Array.from(abnormalTestMap.values())
+      .filter((t) => t.abnormalCount > 0)
+      .sort((a, b) => b.abnormalCount - a.abnormalCount)
+      .slice(0, 10)
+      .map((t) => ({
+        ...t,
+        abnormalRate:
+          t.total > 0 ? Math.round((t.abnormalCount / t.total) * 100) : 0,
+      }));
+
+    const departmentBreakdown = Array.from(deptMap.values()).sort(
+      (a, b) => b.total - a.total,
+    );
+
+    return {
+      summary: {
+        totalParticipants: orders.length,
+        completedOrders,
+        inProgressOrders: orders.length - completedOrders,
+        fitCount,
+        attentionCount,
+        fitRate:
+          completedOrders > 0
+            ? Math.round((fitCount / completedOrders) * 100)
+            : 0,
+      },
+      topAbnormalTests,
+      departmentBreakdown,
+      participants,
     };
   }
 }
