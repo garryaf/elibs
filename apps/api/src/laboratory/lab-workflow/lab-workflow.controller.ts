@@ -163,8 +163,10 @@ export class LabWorkflowController {
     Role.OWNER,
   )
   @ApiOperation({ summary: 'Get active TAT-escalated orders for dashboard alerts' })
-  async getTatAlerts(@Query('clinicId') clinicId?: string) {
-    return this.labWorkflowService.getTatOverdueAlerts(clinicId);
+  async getTatAlerts(@Query('clinicId') clinicId?: string, @Req() req?: any) {
+    return this.labWorkflowService.getTatOverdueAlerts(
+      req?.dataScope?.clinicId || clinicId,
+    );
   }
 
   @Get(':orderId/delta-check')

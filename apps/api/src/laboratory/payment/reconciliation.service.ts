@@ -33,8 +33,13 @@ export class ReconciliationService {
     paymentMethod?: PaymentMethod;
     status?: string;
     search?: string;
+    clinicId?: string;
   }) {
     const where: Prisma.PaymentComponentWhereInput = {};
+
+    if (params.clinicId) {
+      where.order = { clinicId: params.clinicId };
+    }
 
     if (params.dateFrom || params.dateTo) {
       where.paidAt = {};

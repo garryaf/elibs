@@ -16,6 +16,7 @@ import { NotificationService } from '../notification/notification.service';
 import { BpjsVerificationExpirationService } from '../order/bpjs-verification-expiration.service';
 import { CriticalValueService } from '../critical-value/critical-value.service';
 import { SatusehatService } from '../satusehat/satusehat.service';
+import { ReagentInventoryService } from '../reagent/reagent-inventory.service';
 import { buildClinicalInterpretationDraft } from './clinical-interpretation.helper';
 import { ConfirmSampleDto } from './dto/confirm-sample.dto';
 import { EnterResultsDto } from './dto/enter-results.dto';
@@ -36,6 +37,7 @@ export class LabWorkflowService {
     private readonly bpjsVerificationExpirationService: BpjsVerificationExpirationService,
     private readonly criticalValueService: CriticalValueService,
     @Optional() private readonly satusehatService?: SatusehatService,
+    @Optional() private readonly reagentInventory?: ReagentInventoryService,
   ) {}
 
   async confirmSample(orderId: string, dto: ConfirmSampleDto, userId: string) {
@@ -255,6 +257,8 @@ export class LabWorkflowService {
             );
           });
       }
+
+      this.reagentInventory?.deductForTest(orderDetail.testId).catch(() => {});
     }
 
     // Check if ALL OrderDetails now have resultValue

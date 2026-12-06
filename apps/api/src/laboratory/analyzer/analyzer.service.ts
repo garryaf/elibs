@@ -3,10 +3,12 @@ import {
   Logger,
   BadRequestException,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { Flag, OrderDetailStatus, OrderStatus, ResultType } from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { CriticalValueService } from '../critical-value/critical-value.service';
+import { ReagentInventoryService } from '../reagent/reagent-inventory.service';
 import { BatchImportResultDto } from './dto/batch-import-result.dto';
 import { CsvResultRowDto } from './dto/csv-result-row.dto';
 import { SingleResultDto } from './dto/single-result.dto';
@@ -30,6 +32,7 @@ export class AnalyzerService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly criticalValueService: CriticalValueService,
+    @Optional() private readonly reagentInventory?: ReagentInventoryService,
   ) {}
 
   /**
@@ -680,6 +683,8 @@ export class AnalyzerService {
             status: OrderDetailStatus.RESULT_ENTERED,
           },
         });
+
+        await this.reagentInventory?.deductForTest(orderDetail.testId, tx);
 
         if (
           orderDetail.order.status === OrderStatus.SAMPLE_COLLECTED &&

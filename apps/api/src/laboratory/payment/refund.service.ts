@@ -129,25 +129,31 @@ export class RefundService {
     limit?: number;
     status?: RefundStatus;
     search?: string;
+    clinicId?: string;
   }) {
     const page = Math.max(1, params.page || 1);
     const limit = Math.min(100, Math.max(1, params.limit || 20));
     const where = {
       ...(params.status ? { status: params.status } : {}),
-      ...(params.search
+      ...(params.clinicId || params.search
         ? {
             order: {
-              OR: [
-                { orderNumber: { contains: params.search, mode: 'insensitive' as const } },
-                {
-                  patient: {
+              ...(params.clinicId ? { clinicId: params.clinicId } : {}),
+              ...(params.search
+                ? {
                     OR: [
-                      { name: { contains: params.search, mode: 'insensitive' as const } },
-                      { mrn: { contains: params.search, mode: 'insensitive' as const } },
+                      { orderNumber: { contains: params.search, mode: 'insensitive' as const } },
+                      {
+                        patient: {
+                          OR: [
+                            { name: { contains: params.search, mode: 'insensitive' as const } },
+                            { mrn: { contains: params.search, mode: 'insensitive' as const } },
+                          ],
+                        },
+                      },
                     ],
-                  },
-                },
-              ],
+                  }
+                : {}),
             },
           }
         : {}),

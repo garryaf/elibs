@@ -1,0 +1,16 @@
+{
+  "name": "@elis/analyzer-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local TCP/MLLP, Serial & Watch-Folder bridge agent for eLIS lab analyzers (Sysmex/Mindray/Cobas)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "optionalDependencies": {
+    "serialport": "^12.0.0"
+  }
+}

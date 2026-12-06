@@ -28,6 +28,7 @@ import {
   Building2,
   ClipboardCheck,
   Share2,
+  Package,
 } from "lucide-react";
 
 // ─── Role-based menu configuration ──────────────────────────────────────────
@@ -119,6 +120,12 @@ const menuGroups: MenuGroup[] = [
         href: "/dashboard/laboratory/history",
         icon: FileText,
         roles: ["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN", "KASIR", "CS", "DOKTER"],
+      },
+      {
+        name: "Inventori Reagen",
+        href: "/dashboard/laboratory/reagents",
+        icon: Package,
+        roles: ["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN", "ANALIS", "DOKTER"],
       },
     ],
   },

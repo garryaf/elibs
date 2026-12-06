@@ -1,10 +1,11 @@
-import { Controller, Get, Post, Body, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { PaymentMethod, Role } from '@prisma/client';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { DataScopeInterceptor } from '../../common/interceptors/data-scope.interceptor';
 import { ReconciliationService } from './reconciliation.service';
 import { ReconcilePaymentsDto } from './dto/reconcile-payment.dto';
 
@@ -12,6 +13,7 @@ import { ReconcilePaymentsDto } from './dto/reconcile-payment.dto';
 @ApiBearerAuth()
 @Controller('api/v1/payments')
 @UseGuards(JwtAuthGuard, RolesGuard)
+@UseInterceptors(DataScopeInterceptor)
 export class ReconciliationController {
   constructor(private readonly reconciliationService: ReconciliationService) {}
 
@@ -24,6 +26,7 @@ export class ReconciliationController {
     @Query('paymentMethod') paymentMethod?: PaymentMethod,
     @Query('status') status?: string,
     @Query('search') search?: string,
+    @Req() req?: any,
   ) {
     return this.reconciliationService.getReconciliationComponents({
       dateFrom,
@@ -31,6 +34,7 @@ export class ReconciliationController {
       paymentMethod,
       status,
       search,
+      clinicId: req?.dataScope?.clinicId,
     });
   }
 

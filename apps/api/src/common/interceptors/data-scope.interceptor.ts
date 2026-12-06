@@ -31,7 +31,14 @@ export class DataScopeInterceptor implements NestInterceptor {
   private readonly STRICT_SCOPED_ROLES: Role[] = [Role.KLINIK_PARTNER];
 
   /** Roles that optionally use clinicId for filtering (not blocked if missing) */
-  private readonly SOFT_SCOPED_ROLES: Role[] = [Role.DOKTER];
+  private readonly SOFT_SCOPED_ROLES: Role[] = [
+    Role.DOKTER,
+    Role.KASIR,
+    Role.CS,
+    Role.SAMPLING,
+    Role.ANALIS,
+    Role.MANAGER,
+  ];
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const request = context.switchToHttp().getRequest();

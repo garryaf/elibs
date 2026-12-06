@@ -17,6 +17,7 @@ import { QCModule } from '../qc/qc.module';
 import { AuditModule } from '../audit/audit.module';
 import { CriticalValueModule } from '../critical-value/critical-value.module';
 import { SatusehatModule } from '../satusehat/satusehat.module';
+import { ReagentModule } from '../reagent/reagent.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { SatusehatModule } from '../satusehat/satusehat.module';
     QCModule,
     AuditModule,
     SatusehatModule,
+    ReagentModule,
     BullModule.registerQueue({ name: 'tat-escalation' }),
   ],
   controllers: [
