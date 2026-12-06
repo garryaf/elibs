@@ -8,6 +8,7 @@ import {
   XCircle,
   Loader2,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { apiClient } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -147,6 +148,21 @@ function ApprovalCard({
   const [showRejectDialog, setShowRejectDialog] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
+  const [draftLoading, setDraftLoading] = useState(false);
+
+  const handleGenerateDraft = async () => {
+    setDraftLoading(true);
+    try {
+      const res = await apiClient.get<{ draft: string }>(
+        `/lab-workflow/${order.id}/draft-interpretation`
+      );
+      if (res?.draft) {
+        setInterpretation(res.draft);
+      }
+    } finally {
+      setDraftLoading(false);
+    }
+  };
 
   const criticalCount = (order.orderDetails ?? []).filter((d) => d.flag === "CRITICAL").length;
   const abnormalCount = (order.orderDetails ?? []).filter(
@@ -255,19 +271,34 @@ function ApprovalCard({
 
         {/* Interpretation Text Field */}
         <div>
-          <label
-            htmlFor={`interp-${order.id}`}
-            className="block text-xs font-medium text-muted-foreground mb-1"
-          >
-            Interpretasi Klinis
-          </label>
+          <div className="mb-1 flex items-center justify-between">
+            <label
+              htmlFor={`interp-${order.id}`}
+              className="block text-xs font-medium text-muted-foreground"
+            >
+              Interpretasi Klinis
+            </label>
+            <button
+              type="button"
+              onClick={handleGenerateDraft}
+              disabled={draftLoading}
+              className="inline-flex items-center gap-1 rounded-md border border-primary/30 bg-primary/5 px-2 py-1 text-[11px] font-semibold text-primary hover:bg-primary/10 disabled:opacity-50"
+            >
+              {draftLoading ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : (
+                <Sparkles className="h-3 w-3" />
+              )}
+              {draftLoading ? "Menyusun..." : "Buat Draft Otomatis"}
+            </button>
+          </div>
           <textarea
             id={`interp-${order.id}`}
             value={interpretation}
             onChange={(e) => setInterpretation(e.target.value)}
-            placeholder="Tambahkan catatan interpretasi klinis..."
-            rows={3}
-            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus:border-primary resize-none"
+            placeholder="Tambahkan catatan interpretasi klinis atau klik 'Buat Draft Otomatis'..."
+            rows={4}
+            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus:border-primary resize-y"
           />
         </div>
 

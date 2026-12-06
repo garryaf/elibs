@@ -175,6 +175,16 @@ export class LabWorkflowController {
     return this.labWorkflowService.getDeltaCheck(orderId);
   }
 
+  @Get(':orderId/draft-interpretation')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.DOKTER, Role.ANALIS, Role.ADMIN, Role.SUPER_ADMIN)
+  @ApiOperation({
+    summary: 'Generate rule-based clinical interpretation draft from abnormal flags & delta check',
+  })
+  async getDraftInterpretation(@Param('orderId', ParseUUIDPipe) orderId: string) {
+    return this.labWorkflowService.generateDraftInterpretation(orderId);
+  }
+
   @Post(':orderId/verify')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ANALIS, Role.ADMIN, Role.SUPER_ADMIN)

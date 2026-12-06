@@ -16,6 +16,7 @@ import { NotificationService } from '../notification/notification.service';
 import { BpjsVerificationExpirationService } from '../order/bpjs-verification-expiration.service';
 import { CriticalValueService } from '../critical-value/critical-value.service';
 import { SatusehatService } from '../satusehat/satusehat.service';
+import { buildClinicalInterpretationDraft } from './clinical-interpretation.helper';
 import { ConfirmSampleDto } from './dto/confirm-sample.dto';
 import { EnterResultsDto } from './dto/enter-results.dto';
 import { VerifyResultsDto } from './dto/verify-results.dto';
@@ -1184,6 +1185,47 @@ export class LabWorkflowService {
     return {
       count: orders.length,
       items: orders,
+    };
+  }
+
+  async generateDraftInterpretation(orderId: string) {
+    const order = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      include: {
+        orderDetails: {
+          include: {
+            test: {
+              select: { code: true, name: true, unit: true },
+            },
+          },
+          orderBy: { createdAt: 'asc' },
+        },
+      },
+    });
+
+    if (!order) {
+      throw new NotFoundException({
+        errorCode: 'ERR_NOT_FOUND',
+        message: 'Order tidak ditemukan',
+      });
+    }
+
+    const deltas = await this.getDeltaCheck(orderId).catch(() => []);
+    const built = buildClinicalInterpretationDraft(
+      order.orderDetails.map((d) => ({
+        testCode: d.test.code,
+        testName: d.test.name,
+        resultValue: d.resultValue,
+        unit: d.test.unit,
+        flag: d.flag,
+      })),
+      deltas,
+    );
+
+    return {
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      ...built,
     };
   }
 }
