@@ -328,6 +328,7 @@ function SatusehatOrderSyncBar({ order }: { order: OrderApi }) {
 }
 
 function NextStepPanel({ order }: { order: OrderApi }) {
+  const { user } = useAuth();
   const status = order.status;
 
   // Don't show for terminal states or pre-payment
@@ -335,12 +336,13 @@ function NextStepPanel({ order }: { order: OrderApi }) {
     return null;
   }
 
-  const steps: Record<string, { title: string; description: string; action: string; href: string; icon: React.ElementType; color: string }> = {
+  const steps: Record<string, { title: string; description: string; action: string; href: string; allowedRoles: string[]; icon: React.ElementType; color: string }> = {
     PAID: {
       title: "Langkah Berikutnya: Pengambilan Sampel",
       description: "Order sudah lunas. Sampel pasien perlu diambil dan dikonfirmasi di menu Antrian Laboratorium.",
       action: "Buka Antrian Lab",
       href: "/dashboard/laboratory/queue",
+      allowedRoles: ["SUPER_ADMIN", "ADMIN", "SAMPLING", "ANALIS"],
       icon: FlaskConical,
       color: "border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-950/40",
     },
@@ -349,6 +351,7 @@ function NextStepPanel({ order }: { order: OrderApi }) {
       description: "Sampel sudah diterima. Analis dapat mulai menginput hasil pemeriksaan.",
       action: "Input Hasil",
       href: `/dashboard/laboratory/results/${order.id}`,
+      allowedRoles: ["SUPER_ADMIN", "ADMIN", "SAMPLING", "ANALIS", "DOKTER"],
       icon: FlaskConical,
       color: "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/40",
     },
@@ -357,6 +360,7 @@ function NextStepPanel({ order }: { order: OrderApi }) {
       description: "Hasil sedang diinput/diproses. Setelah semua parameter terisi, analis dapat memverifikasi.",
       action: "Lihat Hasil",
       href: `/dashboard/laboratory/results/${order.id}`,
+      allowedRoles: ["SUPER_ADMIN", "ADMIN", "SAMPLING", "ANALIS", "DOKTER"],
       icon: ShieldCheck,
       color: "border-purple-200 bg-purple-50 dark:border-purple-800 dark:bg-purple-950/40",
     },
@@ -365,6 +369,7 @@ function NextStepPanel({ order }: { order: OrderApi }) {
       description: "Hasil telah diverifikasi analis. Menunggu persetujuan dokter penanggung jawab.",
       action: "Buka Approval",
       href: "/dashboard/laboratory/approval",
+      allowedRoles: ["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN", "DOKTER"],
       icon: ShieldCheck,
       color: "border-indigo-200 bg-indigo-50 dark:border-indigo-800 dark:bg-indigo-950/40",
     },
@@ -373,6 +378,7 @@ function NextStepPanel({ order }: { order: OrderApi }) {
       description: "Hasil pemeriksaan telah disetujui. Laporan dapat dicetak atau dikirim ke pasien.",
       action: "Cetak Laporan",
       href: `/api/v1/orders/${order.id}/report/pdf`,
+      allowedRoles: ["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN", "KASIR", "CS", "DOKTER", "KLINIK_PARTNER"],
       icon: CheckCircle2,
       color: "border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40",
     },
@@ -382,6 +388,7 @@ function NextStepPanel({ order }: { order: OrderApi }) {
   if (!step) return null;
 
   const Icon = step.icon;
+  const canNavigate = Boolean(user?.role && step.allowedRoles.includes(user.role));
 
   return (
     <div className={cn("rounded-2xl border p-5 shadow-sm", step.color)}>
@@ -395,14 +402,20 @@ function NextStepPanel({ order }: { order: OrderApi }) {
             <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">{step.description}</p>
           </div>
         </div>
-        <a
-          href={step.href}
-          target={status === "APPROVED" ? "_blank" : undefined}
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md active:scale-[0.98]"
-        >
-          <Icon className="h-4 w-4" />
-          {step.action}
-        </a>
+        {canNavigate ? (
+          <a
+            href={step.href}
+            target={status === "APPROVED" ? "_blank" : undefined}
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md active:scale-[0.98]"
+          >
+            <Icon className="h-4 w-4" />
+            {step.action}
+          </a>
+        ) : (
+          <span className="inline-flex shrink-0 items-center rounded-xl border border-slate-300/80 bg-white/70 px-3 py-2 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300">
+            Diproses petugas terkait
+          </span>
+        )}
       </div>
       <SatusehatOrderSyncBar order={order} />
     </div>

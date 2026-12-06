@@ -197,7 +197,7 @@ export default function PriceListsPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["SUPER_ADMIN", "ADMIN", "MANAGER"]}>
+    <RoleGuard allowedRoles={["SUPER_ADMIN", "OWNER", "ADMIN", "MANAGER"]}>
       <div className="space-y-6">
         {/* Page Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

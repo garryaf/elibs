@@ -85,7 +85,7 @@ function genderBadgeClasses(gender: Gender): string {
 
 export default function ReferenceValuesPage() {
   return (
-    <RoleGuard allowedRoles={["SUPER_ADMIN", "ADMIN"]}>
+    <RoleGuard allowedRoles={["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN"]}>
       <ReferenceValuesContent />
     </RoleGuard>
   );

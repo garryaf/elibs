@@ -165,7 +165,7 @@ export default function CriticalValueDashboardPage() {
     const q = search.toLowerCase().trim();
     return alerts.filter(
       (a) =>
-        a.resultValue.toLowerCase().includes(q) ||
+        (a.resultValue ?? "").toLowerCase().includes(q) ||
         a.patient?.name?.toLowerCase().includes(q) ||
         a.patient?.mrn?.toLowerCase().includes(q) ||
         a.test?.name?.toLowerCase().includes(q) ||

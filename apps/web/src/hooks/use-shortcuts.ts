@@ -21,6 +21,7 @@ export function useShortcut(
 ) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (!e.key) return;
       // Check modifiers
       const ctrlCmdMatch = options.ctrlCmd ? (e.ctrlKey || e.metaKey) : !(e.ctrlKey || e.metaKey);
       const altMatch = options.alt ? e.altKey : !e.altKey;

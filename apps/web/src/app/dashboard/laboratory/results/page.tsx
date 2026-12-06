@@ -172,9 +172,9 @@ export default function LabResultsPage() {
     if (!search.trim()) return true;
     const q = search.toLowerCase();
     return (
-      o.orderNumber.toLowerCase().includes(q) ||
-      o.patientName.toLowerCase().includes(q) ||
-      o.patientMrn.toLowerCase().includes(q)
+      (o.orderNumber ?? "").toLowerCase().includes(q) ||
+      (o.patientName ?? "").toLowerCase().includes(q) ||
+      (o.patientMrn ?? "").toLowerCase().includes(q)
     );
   });
 

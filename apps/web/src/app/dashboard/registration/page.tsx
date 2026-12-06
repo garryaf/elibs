@@ -366,7 +366,7 @@ function RegistrationWorkflow() {
 //     components that call useSearchParams during SSR / static generation) ─────
 export default function RegistrationWorkflowPage() {
   return (
-    <RoleGuard allowedRoles={["SUPER_ADMIN", "ADMIN", "CS", "KASIR", "KLINIK_PARTNER"]}>
+    <RoleGuard allowedRoles={["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN", "CS", "KASIR", "KLINIK_PARTNER"]}>
       <Suspense
         fallback={
           <div className="space-y-6">
