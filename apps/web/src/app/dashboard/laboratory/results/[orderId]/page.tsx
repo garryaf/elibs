@@ -373,7 +373,18 @@ export default function ResultEntryPage() {
       return;
     }
     setVerifying(true);
+    setActionError(null);
     try {
+      // Save latest entered results first (also transitions SAMPLE_COLLECTED -> IN_ANALYSIS)
+      await apiClient.enterResults(
+        orderId,
+        results.map((r) => ({
+          orderDetailId: r.orderDetailId,
+          resultValue: r.resultValue,
+          comment: r.comment || undefined,
+        })) as Array<{ orderDetailId: string; resultValue: string }>
+      );
+
       const res = (await apiClient.verifyResults(orderId)) as any;
       const statusChange = res?.statusChange ?? res?.data?.statusChange;
       if (statusChange?.autoApproved) {
