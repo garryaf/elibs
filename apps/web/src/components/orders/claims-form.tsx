@@ -377,6 +377,23 @@ export function ClaimsForm({ orderId, orderTotal }: { orderId: string; orderTota
                 ) : (
                   <div>
                     <label htmlFor="claim-rejection-reason" className="text-xs font-medium text-slate-500 dark:text-slate-400">Alasan Penolakan</label>
+                    <div className="mt-1.5 mb-2 flex flex-wrap gap-1.5">
+                      {[
+                        "Polis tidak aktif / premi menunggak",
+                        "Tidak masuk cakupan manfaat (benefit) polis",
+                        "Plafon tahunan habis / masa tunggu (waiting period)",
+                        "Syarat rujukan / SEP BPJS tidak valid",
+                      ].map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setRejectionReason(preset)}
+                          className="rounded-lg border border-border bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                        >
+                          {preset}
+                        </button>
+                      ))}
+                    </div>
                     <textarea
                       id="claim-rejection-reason"
                       value={rejectionReason}

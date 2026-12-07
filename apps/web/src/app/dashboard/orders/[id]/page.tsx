@@ -810,7 +810,7 @@ export default function OrderDetailPage() {
             <ClaimsForm orderId={order.id} orderTotal={order.totalAmount} />
 
             {/* Fallback Payment – shown when at least one claim was rejected */}
-            {order.orderInsurances?.some((oi) => oi.claimStatus === "rejected") && (
+            {order.orderInsurances?.some((oi) => oi.claimStatus?.toUpperCase() === "REJECTED") && (
               <SplitPaymentForm
                 orderId={order.id}
                 orderTotal={order.totalAmount}
