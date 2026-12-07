@@ -1,5 +1,7 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import {
+  ClaimStatus,
+  CoverageType,
   OrderPriority,
   OrderStatus,
   PaymentMethod,
@@ -7,6 +9,7 @@ import {
   VisitStatus,
 } from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
+import { BarcodeService } from '../../common/barcode/barcode.service';
 import { PatientService } from '../patient/patient.service';
 import { VisitService } from '../visit/visit.service';
 import { OrderService } from './order.service';
@@ -31,6 +34,7 @@ export class McuBatchService {
     private readonly patientService: PatientService,
     private readonly visitService: VisitService,
     private readonly orderService: OrderService,
+    private readonly barcodeService: BarcodeService,
   ) {}
 
   async registerBatch(dto: McuBatchRegisterDto, userId: string, ip?: string) {
@@ -79,6 +83,23 @@ export class McuBatchService {
         } else {
           patientId = patient.id;
           patientMrn = patient.mrn;
+          if (dto.insuranceId) {
+            await this.prisma.patientInsurance.upsert({
+              where: {
+                patientId_insuranceId: {
+                  patientId,
+                  insuranceId: dto.insuranceId,
+                },
+              },
+              update: { isActive: true },
+              create: {
+                patientId,
+                insuranceId: dto.insuranceId,
+                priority: 1,
+                isActive: true,
+              },
+            });
+          }
         }
 
         // 2. Reuse active today visit if already registered today, otherwise create Visit
@@ -135,6 +156,49 @@ export class McuBatchService {
           },
           userId,
         );
+
+        // Corporate / Insurance MCU orders bypass cashier payment and enter Lab Queue directly
+        const effectivePaymentMethod = visit.paymentMethod;
+        if (
+          order.id &&
+          order.orderNumber &&
+          (effectivePaymentMethod === PaymentMethod.CORPORATE_DEFERRED ||
+            (effectivePaymentMethod === PaymentMethod.INSURANCE && dto.insuranceId))
+        ) {
+          const barcode = await this.barcodeService.generate(
+            order.id,
+            order.orderNumber,
+          );
+          await this.prisma.order.update({
+            where: { id: order.id },
+            data: {
+              status: OrderStatus.PAID,
+              paymentMethod: effectivePaymentMethod,
+              amountPaid: 0,
+              paidAt: new Date(),
+              paidBy: userId,
+              insuranceId: dto.insuranceId || undefined,
+              barcode: barcode.barcodeData,
+              barcodeImage: barcode.barcodeImage,
+              barcodeText: order.orderNumber,
+            },
+          });
+
+          if (dto.insuranceId) {
+            await this.prisma.orderInsurance.updateMany({
+              where: {
+                orderId: order.id,
+                insuranceId: dto.insuranceId,
+                coverageType: CoverageType.PRIMARY,
+              },
+              data: {
+                claimStatus: ClaimStatus.APPROVED,
+                approvedAt: new Date(),
+                coveredAmount: order.totalAmount,
+              },
+            });
+          }
+        }
 
         succeeded++;
         results.push({

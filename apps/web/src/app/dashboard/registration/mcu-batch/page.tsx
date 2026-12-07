@@ -516,12 +516,32 @@ function McuBatchContent() {
               Hasil Proses Batch: {batchResult.succeeded} Berhasil, {batchResult.failed} Gagal
               (Total {batchResult.total})
             </h3>
-            <Link
-              href="/dashboard/billing/batch-invoices"
-              className="text-xs font-semibold text-primary underline"
-            >
-              Lanjut ke Invoice Batch Korporat →
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/dashboard/laboratory/queue"
+                className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark"
+              >
+                Buka Antrian Lab →
+              </Link>
+              <Link
+                href="/dashboard/orders"
+                className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted"
+              >
+                Lihat Order &amp; Kasir
+              </Link>
+              <Link
+                href="/dashboard/patients"
+                className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted"
+              >
+                Daftar Pasien
+              </Link>
+              <Link
+                href="/dashboard/billing/batch-invoices"
+                className="text-xs font-semibold text-primary underline ml-1"
+              >
+                Invoice Batch →
+              </Link>
+            </div>
           </div>
           <div className="overflow-x-auto rounded-lg border">
             <table className="w-full text-left text-xs">
@@ -554,7 +574,18 @@ function McuBatchContent() {
                         </span>
                       )}
                     </td>
-                    <td className="p-2">{r.mrn ?? "-"}</td>
+                    <td className="p-2">
+                      {r.mrn ? (
+                        <Link
+                          href={`/dashboard/patients?search=${encodeURIComponent(r.mrn)}`}
+                          className="text-primary underline"
+                        >
+                          {r.mrn}
+                        </Link>
+                      ) : (
+                        "-"
+                      )}
+                    </td>
                     <td className="p-2">{r.visitNumber ?? "-"}</td>
                     <td className="p-2">
                       {r.orderId ? (
@@ -568,7 +599,9 @@ function McuBatchContent() {
                         "-"
                       )}
                     </td>
-                    <td className="p-2 text-red-600">{r.error ?? "Siap sampling"}</td>
+                    <td className={`p-2 ${r.error ? "text-red-600" : "text-emerald-700 font-medium"}`}>
+                      {r.error ?? "Siap sampling di Antrian Lab"}
+                    </td>
                   </tr>
                 ))}
               </tbody>

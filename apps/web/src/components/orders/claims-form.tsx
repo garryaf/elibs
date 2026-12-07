@@ -213,7 +213,7 @@ export function ClaimsForm({ orderId, orderTotal }: { orderId: string; orderTota
               <div key={claim.id} className="rounded-xl border border-border p-4" role="listitem">
                 <div className="flex justify-between items-start mb-2">
                   <div>
-                    <div className="font-semibold text-sm text-slate-900 dark:text-white">{claim.insuranceProvider?.name || "Asuransi"}</div>
+                    <div className="font-semibold text-sm text-slate-900 dark:text-white">{(claim as { insurance?: { name?: string } }).insurance?.name || claim.insuranceProvider?.name || "Asuransi"}</div>
                     <div className="text-xs text-slate-500">Ref: {claim.claimReference || "-"}</div>
                   </div>
                   <div>{getStatusBadge(claim.status)}</div>
