@@ -12,6 +12,7 @@ import {
 } from './dto/batch-invoice.dto';
 
 const MAX_ORDERS_PER_BATCH = 500;
+const BATCH_ELIGIBLE_INSURANCE_TYPES = new Set(['CORPORATE', 'SWASTA', 'BPJS']);
 
 @Injectable()
 export class BatchInvoiceService {
@@ -27,9 +28,9 @@ export class BatchInvoiceService {
       throw new NotFoundException('Insurance not found');
     }
 
-    if (insurance.type !== 'CORPORATE') {
+    if (!insurance.type || !BATCH_ELIGIBLE_INSURANCE_TYPES.has(insurance.type)) {
       throw new BadRequestException(
-        'Batch invoicing is only available for CORPORATE insurance type',
+        'Batch invoicing is only available for CORPORATE, SWASTA, or BPJS insurance types',
       );
     }
 
@@ -176,9 +177,9 @@ export class BatchInvoiceService {
       throw new NotFoundException('Insurance not found');
     }
 
-    if (insurance.type !== 'CORPORATE') {
+    if (!insurance.type || !BATCH_ELIGIBLE_INSURANCE_TYPES.has(insurance.type)) {
       throw new BadRequestException(
-        'Batch invoicing is only available for CORPORATE insurance type',
+        'Batch invoicing is only available for CORPORATE, SWASTA, or BPJS insurance types',
       );
     }
 

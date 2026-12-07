@@ -464,11 +464,28 @@ function CreateBatchInvoiceModal({
     return [];
   }, [insuranceData]);
 
-  // Filter to only CORPORATE type insurances
-  const corporateInsurances = useMemo(
-    () => insurances.filter((ins) => ins.type === "CORPORATE"),
+  // Allow CORPORATE, SWASTA, and BPJS payers for periodic batch invoicing
+  const eligibleInsurances = useMemo(
+    () =>
+      insurances
+        .filter((ins) => ["CORPORATE", "SWASTA", "BPJS"].includes(ins.type ?? ""))
+        .sort((a, b) => (a.type ?? "").localeCompare(b.type ?? "") || a.name.localeCompare(b.name)),
     [insurances]
   );
+
+  const applyPeriodPreset = (preset: "7d" | "14d" | "month") => {
+    const end = new Date();
+    const start = new Date();
+    if (preset === "7d") {
+      start.setDate(end.getDate() - 7);
+    } else if (preset === "14d") {
+      start.setDate(end.getDate() - 14);
+    } else {
+      start.setDate(1);
+    }
+    setPeriodStart(start.toISOString().slice(0, 10));
+    setPeriodEnd(end.toISOString().slice(0, 10));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -537,7 +554,7 @@ function CreateBatchInvoiceModal({
               htmlFor="insuranceId"
               className="block text-sm font-medium text-foreground mb-1.5"
             >
-              Asuransi Korporat <span className="text-red-500">*</span>
+              Penjamin / Asuransi (Korporat, Swasta, BPJS) <span className="text-red-500">*</span>
             </label>
             <select
               id="insuranceId"
@@ -546,18 +563,44 @@ function CreateBatchInvoiceModal({
               className="h-10 w-full appearance-none rounded-xl border border-border bg-card px-3 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 text-foreground"
               required
             >
-              <option value="">Pilih asuransi...</option>
-              {corporateInsurances.map((ins) => (
+              <option value="">Pilih penjamin / asuransi...</option>
+              {eligibleInsurances.map((ins) => (
                 <option key={ins.id} value={ins.id}>
-                  {ins.name} ({ins.code})
+                  {ins.name} [{ins.type}] ({ins.code})
                 </option>
               ))}
             </select>
-            {insurances.length > 0 && corporateInsurances.length === 0 && (
+            {insurances.length > 0 && eligibleInsurances.length === 0 && (
               <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
-                Tidak ada asuransi bertipe CORPORATE.
+                Tidak ada asuransi bertipe CORPORATE, SWASTA, atau BPJS.
               </p>
             )}
+          </div>
+
+          {/* Quick Period Presets */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs text-muted-foreground mr-1">Preset periode:</span>
+            <button
+              type="button"
+              onClick={() => applyPeriodPreset("7d")}
+              className="rounded-lg border border-border px-2 py-1 text-[11px] font-medium hover:bg-muted"
+            >
+              Mingguan (7 Hari)
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPeriodPreset("14d")}
+              className="rounded-lg border border-border px-2 py-1 text-[11px] font-medium hover:bg-muted"
+            >
+              2 Mingguan (14 Hari)
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPeriodPreset("month")}
+              className="rounded-lg border border-border px-2 py-1 text-[11px] font-medium hover:bg-muted"
+            >
+              Bulan Ini
+            </button>
           </div>
 
           {/* Period */}
