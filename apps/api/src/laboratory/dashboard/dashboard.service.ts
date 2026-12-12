@@ -3,6 +3,15 @@ import { PrismaService } from '../../common/prisma/prisma.service';
 import { Flag, OrderStatus } from '@prisma/client';
 import { RegionDistributionQueryDto } from './dto/region-distribution-query.dto';
 
+// WIB (Asia/Jakarta) is a fixed UTC+7 offset with no DST.
+const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** YYYY-MM-DD calendar date of `date` in WIB. */
+function toWibDateKey(date: Date): string {
+  return new Date(date.getTime() + WIB_OFFSET_MS).toISOString().slice(0, 10);
+}
+
 @Injectable()
 export class DashboardService {
   constructor(private readonly prisma: PrismaService) {}
@@ -206,31 +215,34 @@ export class DashboardService {
   }
 
   async getLabVolume(days: number = 30) {
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() - days);
-    startDate.setHours(0, 0, 0, 0);
+    // `days` WIB calendar days ending today (inclusive): 7 -> today-6 .. today.
+    const todayStart = new Date(
+      `${toWibDateKey(new Date())}T00:00:00.000+07:00`,
+    );
+    const startDate = new Date(todayStart.getTime() - (days - 1) * DAY_MS);
 
     const orders = await this.prisma.order.findMany({
       where: {
         createdAt: { gte: startDate },
       },
       select: { createdAt: true },
-      orderBy: { createdAt: 'asc' },
     });
 
-    // Group by date
+    // Pre-fill every day with 0 so days without orders still appear.
     const volumeMap = new Map<string, number>();
+    for (let i = 0; i < days; i++) {
+      volumeMap.set(
+        toWibDateKey(new Date(startDate.getTime() + i * DAY_MS)),
+        0,
+      );
+    }
     for (const order of orders) {
-      const dateKey = order.createdAt.toISOString().split('T')[0];
-      volumeMap.set(dateKey, (volumeMap.get(dateKey) || 0) + 1);
+      const dateKey = toWibDateKey(order.createdAt);
+      const count = volumeMap.get(dateKey);
+      if (count !== undefined) volumeMap.set(dateKey, count + 1);
     }
 
-    const volume: { date: string; count: number }[] = [];
-    for (const [date, count] of volumeMap) {
-      volume.push({ date, count });
-    }
-
-    return volume;
+    return Array.from(volumeMap, ([date, count]) => ({ date, count }));
   }
 
   async getExecutiveSummary() {

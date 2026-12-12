@@ -296,7 +296,8 @@ function RevenueLineChart({ data }: { data: RevenuePoint[] }) {
 }
 
 function VolumeBarChart({ data }: { data: VolumePoint[] }) {
-  if (data.length === 0) {
+  // API now zero-fills empty days; keep the empty state when nothing was ordered.
+  if (data.every((d) => d.count === 0)) {
     return (
       <div className="flex h-48 items-center justify-center text-sm text-slate-400 dark:text-slate-500">
         Belum ada data volume untuk periode ini
