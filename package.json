@@ -18,6 +18,12 @@
     "multer": "2.5.0",
     "joi": "18.3.2",
     "handlebars": "4.7.10",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "exceljs": {
+      "unzipper": "0.12.5"
+    },
+    "archiver-utils": {
+      "glob": "15.0.3"
+    }
   }
 }
