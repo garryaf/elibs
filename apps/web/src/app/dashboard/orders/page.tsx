@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import type { SortField, SortDir } from "@/components/orders/OrderTable";
 import Link from "next/link";
 import { Search, Plus, TrendingUp, FlaskConical, ChevronLeft, ChevronRight, AlertCircle, CalendarDays, X, Download, Printer, BellRing } from "lucide-react";
@@ -34,12 +35,12 @@ interface OrderStats {
   completed: number;
 }
 
-export default function OrdersPage() {
+function OrdersContent({ urlSearch }: { urlSearch: string }) {
   const { user } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [search, setSearch] = useState(urlSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState(urlSearch);
   const [statusFilter, setStatusFilter] = useState<OrderStatus | "ALL">("ALL");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -648,6 +649,20 @@ export default function OrdersPage() {
       )}
     </div>
     </RoleGuard>
+  );
+}
+
+function OrdersWithUrlSearch() {
+  // Header global search navigates here with ?search=; key remounts so a new query applies.
+  const urlSearch = useSearchParams().get("search") ?? "";
+  return <OrdersContent key={urlSearch} urlSearch={urlSearch} />;
+}
+
+export default function OrdersPage() {
+  return (
+    <Suspense fallback={null}>
+      <OrdersWithUrlSearch />
+    </Suspense>
   );
 }
 
