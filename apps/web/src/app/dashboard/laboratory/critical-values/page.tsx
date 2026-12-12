@@ -15,6 +15,7 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import {
   CriticalValueBadge,
@@ -578,10 +579,13 @@ function AcknowledgeModal({
   isLoading,
   error,
 }: AcknowledgeModalProps) {
+  const trapRef = useFocusTrap(isOpen, onCancel);
+
   if (!isOpen) return null;
 
   return (
     <div
+      ref={trapRef}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
       onClick={onCancel}
       role="dialog"

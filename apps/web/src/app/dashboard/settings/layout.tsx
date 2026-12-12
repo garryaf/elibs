@@ -11,11 +11,10 @@ import {
   Palette,
   Shield,
 } from "lucide-react";
-import { Breadcrumb } from "@/components/breadcrumb";
 
 const settingsNav = [
   {
-    label: "General",
+    label: "Umum",
     href: "/dashboard/settings/general",
     icon: Building2,
     description: "Konfigurasi sistem umum",
@@ -27,13 +26,13 @@ const settingsNav = [
     description: "Konfigurasi email server",
   },
   {
-    label: "Notifications",
+    label: "Notifikasi",
     href: "/dashboard/settings/notifications",
     icon: Bell,
     description: "Preferensi notifikasi",
   },
   {
-    label: "Laboratory",
+    label: "Laboratorium",
     href: "/dashboard/settings/laboratory",
     icon: FlaskConical,
     description: "Pengaturan laboratorium",
@@ -45,7 +44,7 @@ const settingsNav = [
     description: "Integrasi WhatsApp",
   },
   {
-    label: "Appearance",
+    label: "Tampilan",
     href: "/dashboard/settings/appearance",
     icon: Palette,
     description: "Tema & tampilan",
@@ -58,32 +57,15 @@ const settingsNav = [
   },
 ];
 
-function getActiveSection(pathname: string): string | null {
-  const match = settingsNav.find(
-    (item) => pathname === item.href || pathname.startsWith(item.href + "/")
-  );
-  return match?.label ?? null;
-}
-
 export default function SettingsLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const activeSection = getActiveSection(pathname);
-
-  const breadcrumbItems = [
-    { label: "Dashboard", href: "/dashboard" },
-    { label: "Pengaturan", href: "/dashboard/settings" },
-    ...(activeSection ? [{ label: activeSection }] : []),
-  ];
 
   return (
     <div className="space-y-6">
-      {/* Breadcrumb */}
-      <Breadcrumb items={breadcrumbItems} />
-
       {/* Page Header */}
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
@@ -96,7 +78,7 @@ export default function SettingsLayout({
 
       <div className="flex flex-col gap-6 lg:flex-row">
         {/* Sidebar Navigation */}
-        <nav className="w-full shrink-0 lg:w-60">
+        <nav className="w-full shrink-0 self-start rounded-xl border border-border bg-card p-1 shadow-sm lg:w-60">
           <ul className="space-y-1">
             {settingsNav.map((item) => {
               const Icon = item.icon;
@@ -106,19 +88,19 @@ export default function SettingsLayout({
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
+                    className={`flex items-center gap-3 rounded-lg border-2 px-3 py-2.5 text-sm transition-colors ${
                       isActive
-                        ? "bg-brand/10 text-brand dark:bg-brand-light dark:text-brand"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                        ? "border-border bg-brand text-brand-foreground"
+                        : "border-transparent text-slate-600 hover:bg-brand/10 hover:text-brand dark:text-slate-400 dark:hover:text-brand"
                     }`}
                   >
                     <Icon className="h-4 w-4 shrink-0 mt-0.5" />
                     <div className="min-w-0">
-                      <span className="block font-medium">{item.label}</span>
+                      <span className="block font-semibold">{item.label}</span>
                       <span className={`block text-xs truncate ${
                         isActive
-                          ? "text-brand/70"
-                          : "text-slate-400 dark:text-slate-500"
+                          ? "text-brand-foreground"
+                          : "text-slate-500"
                       }`}>
                         {item.description}
                       </span>

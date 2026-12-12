@@ -45,19 +45,29 @@ interface FormInputProps {
   icon: React.ElementType;
   error?: string;
   required?: boolean;
+  /** Caption for a group of controls: renders `<span id="{id}-label">` for aria-labelledby instead of a label. */
+  group?: boolean;
   children: React.ReactNode;
 }
 
-function FormField({ label, id, icon: Icon, error, required, children }: FormInputProps) {
+function FormField({ label, id, icon: Icon, error, required, group, children }: FormInputProps) {
+  const captionClass = "mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300";
+  const caption = (
+    <>
+      <Icon className="h-3.5 w-3.5 text-slate-400" />
+      {label}
+      {required && <span className="text-red-500">*</span>}
+    </>
+  );
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
-        <Icon className="h-3.5 w-3.5 text-slate-400" />
-        {label}
-        {required && <span className="text-red-500">*</span>}
-      </label>
+      {group ? (
+        <span id={`${id}-label`} className={captionClass}>{caption}</span>
+      ) : (
+        <label htmlFor={id} className={captionClass}>{caption}</label>
+      )}
       {children}
-      {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
+      {error && <p id={`${id}-error`} className="mt-1 text-xs text-red-500">{error}</p>}
     </div>
   );
 }
@@ -220,9 +230,9 @@ export function PatientFormModal({ isOpen, onClose, onSubmit, editData }: Patien
     >
       <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={guardedClose} />
 
-      <div ref={focusTrapRef} className="relative z-10 w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl shadow-slate-900/10 animate-in fade-in zoom-in-95 duration-200">
+      <div ref={focusTrapRef} className="relative z-10 w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border-3 border-border bg-card shadow-xl animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-card/95 backdrop-blur-sm px-6 py-4 dark:border-slate-800/95">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-card px-6 py-4 dark:border-slate-800/95">
           <div>
             <h2 id="patient-modal-title" className="text-lg font-bold text-slate-900 dark:text-white">
               {editData ? "Edit Data Pasien" : "Daftarkan Pasien Baru"}
@@ -264,6 +274,8 @@ export function PatientFormModal({ isOpen, onClose, onSubmit, editData }: Patien
                     placeholder="16 digit NIK"
                     value={form.nik}
                     onChange={(e) => { setForm({ ...form, nik: e.target.value.replace(/\D/g, "") }); setDirty(); }}
+                    aria-invalid={!!errors.nik}
+                    aria-describedby={errors.nik ? "patient-nik-error" : undefined}
                     className={cn(inputClass, errors.nik && "border-red-400 focus:border-red-400 focus:ring-red-400/20")}
                   />
                 </FormField>
@@ -275,6 +287,8 @@ export function PatientFormModal({ isOpen, onClose, onSubmit, editData }: Patien
                     placeholder="Nama lengkap sesuai KTP"
                     value={form.name}
                     onChange={(e) => { setForm({ ...form, name: e.target.value }); setDirty(); }}
+                    aria-invalid={!!errors.name}
+                    aria-describedby={errors.name ? "patient-name-error" : undefined}
                     className={cn(inputClass, errors.name && "border-red-400 focus:border-red-400 focus:ring-red-400/20")}
                   />
                 </FormField>
@@ -286,12 +300,14 @@ export function PatientFormModal({ isOpen, onClose, onSubmit, editData }: Patien
                     value={form.dob}
                     max={new Date().toISOString().split("T")[0]}
                     onChange={(e) => { setForm({ ...form, dob: e.target.value }); setDirty(); }}
+                    aria-invalid={!!errors.dob}
+                    aria-describedby={errors.dob ? "patient-dob-error" : undefined}
                     className={cn(inputClass, errors.dob && "border-red-400 focus:border-red-400 focus:ring-red-400/20")}
                   />
                 </FormField>
 
-                <FormField label="Jenis Kelamin" id="patient-gender" icon={User} required>
-                  <div className="mt-0 flex gap-3">
+                <FormField label="Jenis Kelamin" id="patient-gender" icon={User} required group>
+                  <div role="radiogroup" aria-labelledby="patient-gender-label" className="mt-0 flex gap-3">
                     {(["MALE", "FEMALE"] as Gender[]).map((g) => (
                       <label
                         key={g}
@@ -323,6 +339,8 @@ export function PatientFormModal({ isOpen, onClose, onSubmit, editData }: Patien
                     placeholder="08xxxxxxxxxx atau +62xxxxxxxxxx"
                     value={form.phone}
                     onChange={(e) => { setForm({ ...form, phone: e.target.value.replace(/(?!^\+)[^\d]/g, "") }); setDirty(); }}
+                    aria-invalid={!!errors.phone}
+                    aria-describedby={errors.phone ? "patient-phone-error" : undefined}
                     className={cn(inputClass, errors.phone && "border-red-400 focus:border-red-400 focus:ring-red-400/20")}
                   />
                 </FormField>
@@ -334,6 +352,8 @@ export function PatientFormModal({ isOpen, onClose, onSubmit, editData }: Patien
                     placeholder="email@contoh.com (opsional)"
                     value={form.email ?? ""}
                     onChange={(e) => { setForm({ ...form, email: e.target.value }); setDirty(); }}
+                    aria-invalid={!!errors.email}
+                    aria-describedby={errors.email ? "patient-email-error" : undefined}
                     className={cn(inputClass, errors.email && "border-red-400 focus:border-red-400 focus:ring-red-400/20")}
                   />
                 </FormField>
@@ -372,6 +392,8 @@ export function PatientFormModal({ isOpen, onClose, onSubmit, editData }: Patien
                     id="patient-address"
                     rows={2}
                     placeholder="Jl. nama jalan, No. RT/RW"
+                    aria-invalid={!!errors.address}
+                    aria-describedby={errors.address ? "patient-address-error" : undefined}
                     value={form.address}
                     onChange={(e) => { setForm({ ...form, address: e.target.value }); setDirty(); }}
                     className={cn(
@@ -382,18 +404,18 @@ export function PatientFormModal({ isOpen, onClose, onSubmit, editData }: Patien
                 </FormField>
 
                 {/* Cascading Region Selector */}
-                <div>
-                  <label className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
+                <div role="group" aria-labelledby="patient-region-label" aria-describedby={errors.region ? "patient-region-error" : undefined}>
+                  <span id="patient-region-label" className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
                     <Building className="h-3.5 w-3.5 text-slate-400" />
                     Wilayah Administratif
                     <span className="text-xs text-slate-400 font-normal">(opsional)</span>
-                  </label>
+                  </span>
                   <CascadingRegionSelector
                     value={regionValue}
                     onChange={handleRegionChange}
                   />
                   {errors.region && (
-                    <p className="mt-2 text-xs text-red-500">{errors.region}</p>
+                    <p id="patient-region-error" className="mt-2 text-xs text-red-500">{errors.region}</p>
                   )}
                 </div>
 
@@ -448,7 +470,7 @@ export function PatientFormModal({ isOpen, onClose, onSubmit, editData }: Patien
           </div>
 
           {/* Footer */}
-          <div className="sticky bottom-0 flex justify-end gap-3 border-t border-slate-100 bg-card/95 backdrop-blur-sm px-6 py-4 dark:border-slate-800/95">
+          <div className="sticky bottom-0 flex justify-end gap-3 border-t border-slate-100 bg-card px-6 py-4 dark:border-slate-800/95">
             <button
               type="button"
               id="patient-modal-cancel"
@@ -461,7 +483,7 @@ export function PatientFormModal({ isOpen, onClose, onSubmit, editData }: Patien
               type="submit"
               id="patient-modal-submit"
               disabled={isSubmitting || !isFormValid}
-              className="flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand/20 transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting ? (
                 <>

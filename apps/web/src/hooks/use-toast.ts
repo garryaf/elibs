@@ -11,7 +11,7 @@ export interface Toast {
 }
 
 interface UseToastOptions {
-  /** Duration in ms before toast auto-dismisses. Default: 5000 */
+  /** Duration in ms before success/warning/info toasts auto-dismiss; error toasts stay until dismissed. Default: 5000 */
   duration?: number;
 }
 
@@ -38,7 +38,7 @@ export function useToast(options: UseToastOptions = {}) {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       setToasts((prev) => [...prev, { id, message, variant }]);
 
-      if (duration > 0) {
+      if (duration > 0 && variant !== "error") {
         const timer = setTimeout(() => {
           dismiss(id);
         }, duration);

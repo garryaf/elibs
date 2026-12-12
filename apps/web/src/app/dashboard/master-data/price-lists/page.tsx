@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatRupiah } from "@/lib/format";
+import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import {
   usePriceLists,
@@ -115,8 +116,8 @@ function StatusBadge({ isActive, effectiveTo }: { isActive: boolean; effectiveTo
 
   if (isExpired) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 bg-orange-50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 ring-orange-200 dark:ring-orange-700/50">
-        <span className="h-1.5 w-1.5 rounded-full bg-orange-400" />
+      <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 ring-amber-200 dark:ring-amber-700/50">
+        <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
         Kedaluwarsa
       </span>
     );
@@ -448,6 +449,7 @@ interface CreatePriceListModalProps {
 }
 
 function CreatePriceListModal({ onClose, onSuccess }: CreatePriceListModalProps) {
+  const trapRef = useFocusTrap(true, onClose);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [type, setType] = useState<PriceListType>("CORPORATE");
@@ -492,6 +494,7 @@ function CreatePriceListModal({ onClose, onSuccess }: CreatePriceListModalProps)
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={onClose} />
       <div
+        ref={trapRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-pricelist-title"
@@ -640,6 +643,7 @@ interface EditPriceListModalProps {
 }
 
 function EditPriceListModal({ priceListId, onClose, onSuccess }: EditPriceListModalProps) {
+  const trapRef = useFocusTrap(true, onClose);
   const { data: rawDetail, isLoading: loadingDetail } = usePriceList(priceListId);
   const updateMutation = useUpdatePriceList();
 
@@ -708,6 +712,7 @@ function EditPriceListModal({ priceListId, onClose, onSuccess }: EditPriceListMo
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={onClose} />
       <div
+        ref={trapRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-pricelist-title"
@@ -874,6 +879,7 @@ interface PriceListItemsModalProps {
 }
 
 function PriceListItemsModal({ priceListId, onClose }: PriceListItemsModalProps) {
+  const trapRef = useFocusTrap(true, onClose);
   const { data: rawDetail, isLoading, refetch } = usePriceList(priceListId);
   const addItemMutation = useAddPriceListItem();
 
@@ -921,6 +927,8 @@ function PriceListItemsModal({ priceListId, onClose }: PriceListItemsModalProps)
     setTestResults([]);
   };
 
+  const showTestResults = testSearch.length >= 2 && (testResults.length > 0 || searchLoading);
+
   const handleAddItem = async (e: React.FormEvent) => {
     e.preventDefault();
     setItemError(null);
@@ -965,6 +973,7 @@ function PriceListItemsModal({ priceListId, onClose }: PriceListItemsModalProps)
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={onClose} />
       <div
+        ref={trapRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="items-pricelist-title"
@@ -1015,7 +1024,7 @@ function PriceListItemsModal({ priceListId, onClose }: PriceListItemsModalProps)
 
                 {/* Test Search */}
                 <div>
-                  <label className="block text-xs font-medium text-foreground mb-1">
+                  <label htmlFor="price-item-test" className="block text-xs font-medium text-foreground mb-1">
                     Pemeriksaan <span className="text-red-500">*</span>
                   </label>
                   {selectedTest ? (
@@ -1025,21 +1034,32 @@ function PriceListItemsModal({ priceListId, onClose }: PriceListItemsModalProps)
                       </span>
                       <button
                         onClick={() => setSelectedTest(null)}
-                        className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+                        className="relative touch-target rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   ) : (
-                    <div className="relative">
+                    <div
+                      className="relative"
+                      onKeyDownCapture={(e) => {
+                        // Capture phase runs before the dialog's useFocusTrap listener, so Escape closes only the result list
+                        if (e.key !== "Escape" || !showTestResults) return;
+                        e.stopPropagation();
+                        e.currentTarget.querySelector("input")?.focus();
+                        setTestSearch("");
+                        setTestResults([]);
+                      }}
+                    >
                       <input
+                        id="price-item-test"
                         type="text"
                         value={testSearch}
                         onChange={(e) => handleTestSearch(e.target.value)}
                         className="h-9 w-full rounded-lg border border-border bg-card px-3 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 text-foreground"
                         placeholder="Cari nama atau kode pemeriksaan..."
                       />
-                      {testSearch.length >= 2 && (testResults.length > 0 || searchLoading) && (
+                      {showTestResults && (
                         <div className="absolute z-10 mt-1 w-full rounded-xl border border-border bg-card shadow-lg max-h-40 overflow-y-auto">
                           {searchLoading ? (
                             <div className="px-4 py-2 text-xs text-muted-foreground">Mencari...</div>
@@ -1064,10 +1084,11 @@ function PriceListItemsModal({ priceListId, onClose }: PriceListItemsModalProps)
                 {/* Price & Discount */}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-foreground mb-1">
+                    <label htmlFor="price-item-price" className="block text-xs font-medium text-foreground mb-1">
                       Harga (Rp) <span className="text-red-500">*</span>
                     </label>
                     <input
+                      id="price-item-price"
                       type="number"
                       step="any"
                       value={itemPrice}
@@ -1077,10 +1098,11 @@ function PriceListItemsModal({ priceListId, onClose }: PriceListItemsModalProps)
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-foreground mb-1">
+                    <label htmlFor="price-item-discount" className="block text-xs font-medium text-foreground mb-1">
                       Diskon (%)
                     </label>
                     <input
+                      id="price-item-discount"
                       type="number"
                       step="any"
                       min="0"

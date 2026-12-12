@@ -190,7 +190,7 @@ export function MultiEntityAutocomplete({
                 <button
                   type="button"
                   onClick={() => handleRemove(entity.id)}
-                  className="ml-0.5 rounded-full p-0.5 hover:bg-brand/20"
+                  className="relative touch-target ml-0.5 rounded-full p-0.5 hover:bg-brand/20"
                   aria-label={`Hapus ${entity.name}`}
                 >
                   <X className="h-3 w-3" />

@@ -8,6 +8,10 @@ import { useEffect, useRef } from "react";
  * - Focus wraps from last to first and vice versa
  * - Initial focus on first focusable element (only once on open)
  * - Escape key calls onEscape callback
+ * - The container becomes focusable (tabindex -1), so a click on non-focusable content keeps focus and Escape inside
+ *
+ * The listener sits on the container, so a nested popup (listbox, result list) that should close on Escape
+ * must handle it in onKeyDownCapture and call stopPropagation(), or the whole dialog closes.
  */
 export function useFocusTrap(isActive: boolean, onEscape?: () => void) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -24,6 +28,15 @@ export function useFocusTrap(isActive: boolean, onEscape?: () => void) {
     if (!isActive) {
       hasInitialFocusRef.current = false;
     }
+  }, [isActive]);
+
+  // Return focus to the control that opened the dialog
+  useEffect(() => {
+    if (!isActive) return;
+    const opener = document.activeElement as HTMLElement | null;
+    return () => {
+      if (opener?.isConnected) opener.focus();
+    };
   }, [isActive]);
 
   // Set initial focus only once when modal opens
@@ -46,6 +59,7 @@ export function useFocusTrap(isActive: boolean, onEscape?: () => void) {
     if (!isActive || !containerRef.current) return;
 
     const container = containerRef.current;
+    if (!container.hasAttribute("tabindex")) container.tabIndex = -1;
     const focusableSelector =
       'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -65,7 +79,7 @@ export function useFocusTrap(isActive: boolean, onEscape?: () => void) {
       const lastEl = focusableElements[focusableElements.length - 1];
 
       if (e.shiftKey) {
-        if (document.activeElement === firstEl) {
+        if (document.activeElement === firstEl || document.activeElement === container) {
           e.preventDefault();
           lastEl.focus();
         }

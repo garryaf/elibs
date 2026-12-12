@@ -5,6 +5,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { TrendingUp, TrendingDown, AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { apiClient } from "@/lib/api";
+import { useFocusTrap } from "@/hooks/use-focus-trap";
 
 interface BulkAdjustPreview {
   testId: string;
@@ -98,6 +99,8 @@ export function BulkPriceAdjustDialog({ isOpen, onClose, onSuccess }: Props) {
     onClose();
   };
 
+  const trapRef = useFocusTrap(isOpen, handleClose);
+
   if (!isOpen) return null;
 
   const totalIncrease = preview?.reduce((sum, p) => sum + p.difference, 0) ?? 0;
@@ -105,15 +108,21 @@ export function BulkPriceAdjustDialog({ isOpen, onClose, onSuccess }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={handleClose} />
-      <div className="relative z-10 w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-2xl">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">Penyesuaian Harga Massal</h2>
+      <div
+        ref={trapRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bulk-price-title"
+        className="relative z-10 w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border-3 border-border bg-card p-6 shadow-xl"
+      >
+        <h2 id="bulk-price-title" className="text-xl font-bold text-slate-900 dark:text-white">Penyesuaian Harga Massal</h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Naikkan atau turunkan harga semua pemeriksaan sekaligus
         </p>
 
         {applied ? (
           <div className="mt-6 flex flex-col items-center gap-3 py-8">
-            <CheckCircle2 className="h-12 w-12 text-green-500" />
+            <CheckCircle2 className="h-12 w-12 text-green-700 dark:text-green-500" />
             <h3 className="text-lg font-bold text-slate-900 dark:text-white">
               {approvalId ? "Proposal Terkirim" : "Berhasil Diterapkan"}
             </h3>
@@ -131,8 +140,8 @@ export function BulkPriceAdjustDialog({ isOpen, onClose, onSuccess }: Props) {
             {/* Configuration */}
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="text-xs font-bold uppercase tracking-wide text-slate-500">Jenis Penyesuaian</label>
-                <div className="mt-1.5 flex gap-2">
+                <span id="bulk-price-type-label" className="text-xs font-bold uppercase tracking-wide text-slate-500">Jenis Penyesuaian</span>
+                <div className="mt-1.5 flex gap-2" role="group" aria-labelledby="bulk-price-type-label">
                   <button
                     onClick={() => setAdjustmentType("PERCENTAGE")}
                     className={cn("flex-1 rounded-xl border px-3 py-2.5 text-sm font-medium transition", adjustmentType === "PERCENTAGE" ? "border-brand bg-brand/10 text-brand" : "border-border text-slate-700 hover:bg-slate-50 dark:text-slate-300")}
@@ -149,10 +158,11 @@ export function BulkPriceAdjustDialog({ isOpen, onClose, onSuccess }: Props) {
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                <label htmlFor="bulk-price-value" className="text-xs font-bold uppercase tracking-wide text-slate-500">
                   Nilai {adjustmentType === "PERCENTAGE" ? "(misal: 10 = +10%, -5 = -5%)" : "(misal: 5000 = +5rb, -2000 = -2rb)"}
                 </label>
                 <input
+                  id="bulk-price-value"
                   type="number"
                   value={adjustmentValue}
                   onChange={(e) => setAdjustmentValue(Number(e.target.value))}
@@ -161,8 +171,9 @@ export function BulkPriceAdjustDialog({ isOpen, onClose, onSuccess }: Props) {
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase tracking-wide text-slate-500">Filter Kategori (Opsional)</label>
+                <label htmlFor="bulk-price-category" className="text-xs font-bold uppercase tracking-wide text-slate-500">Filter Kategori (Opsional)</label>
                 <select
+                  id="bulk-price-category"
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
                   className="mt-1.5 h-10 w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus:border-brand dark:text-white"
@@ -175,8 +186,9 @@ export function BulkPriceAdjustDialog({ isOpen, onClose, onSuccess }: Props) {
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase tracking-wide text-slate-500">Alasan Perubahan</label>
+                <label htmlFor="bulk-price-reason" className="text-xs font-bold uppercase tracking-wide text-slate-500">Alasan Perubahan</label>
                 <input
+                  id="bulk-price-reason"
                   type="text"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
@@ -224,7 +236,7 @@ export function BulkPriceAdjustDialog({ isOpen, onClose, onSuccess }: Props) {
                   </span>
                 </div>
 
-                <div className="max-h-60 overflow-y-auto rounded-xl border border-border">
+                <div className="max-h-60 overflow-auto rounded-xl border border-border">
                   <table className="w-full text-sm">
                     <thead className="bg-slate-50 dark:bg-slate-800 sticky top-0">
                       <tr>

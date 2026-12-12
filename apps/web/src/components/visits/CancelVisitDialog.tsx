@@ -82,7 +82,7 @@ export function CancelVisitDialog({
       {/* Dialog */}
       <div
         ref={focusTrapRef}
-        className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl"
+        className="relative z-10 w-full max-w-md rounded-2xl border-3 border-border bg-card p-6 shadow-xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="cancel-visit-dialog-title"

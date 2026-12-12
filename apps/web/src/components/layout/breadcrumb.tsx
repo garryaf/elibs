@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Home } from "lucide-react";
+import { Breadcrumb as BreadcrumbTrail, type BreadcrumbItem } from "@/components/breadcrumb";
 
 // Map path segments to Indonesian labels
 const SEGMENT_LABELS: Record<string, string> = {
@@ -23,7 +22,59 @@ const SEGMENT_LABELS: Record<string, string> = {
   notifications: "Notifikasi",
   "reference-values": "Nilai Rujukan",
   new: "Baru",
+  analyzer: "Impor Hasil Alat",
+  appearance: "Tampilan",
+  approval: "Validasi Dokter",
+  approvals: "Persetujuan",
+  audit: "Audit",
+  "batch-invoices": "Invoice Batch",
+  billing: "Billing",
+  "critical-values": "Nilai Kritis",
+  discount: "Diskon",
+  edit: "Ubah",
+  general: "Umum",
+  history: "Riwayat & Cetak",
+  insurance: "Asuransi",
+  "lab-dashboard": "Dashboard Lab",
+  "mcu-batch": "MCU Massal",
+  "mcu-summary": "Rekap MCU Perusahaan",
+  partner: "Portal Partner B2B",
+  "price-lists": "Daftar Harga",
+  qc: "QC",
+  queue: "Antrian",
+  reagents: "Inventori Reagen",
+  reconciliation: "Rekonsiliasi Kasir",
+  refunds: "Refund",
+  report: "Laporan Hasil",
+  results: "Hasil",
+  roles: "Matriks Role & Akses",
+  satusehat: "SATUSEHAT FHIR",
+  smtp: "SMTP",
+  specimens: "Spesimen",
+  verification: "Verifikasi",
+  visits: "Kunjungan",
+  whatsapp: "WhatsApp",
+  // Master data entity slugs (app/dashboard/master-data/[entity])
+  satuan: "Satuan",
+  "jenis-sampel": "Jenis Sampel",
+  "kategori-pemeriksaan": "Kategori Pemeriksaan",
+  "pemeriksaan-lab": "Pemeriksaan Lab",
+  panel: "Panel",
+  dokter: "Dokter",
+  klinik: "Klinik",
+  asuransi: "Asuransi",
+  alat: "Alat",
+  reagen: "Reagen",
+  metode: "Metode Pemeriksaan",
+  tarif: "Tarif",
 };
+
+function segmentLabel(segment: string): string {
+  const label = SEGMENT_LABELS[segment];
+  if (label) return label;
+  // Long unlabeled segments with a digit are generated ids (UUIDs etc.)
+  return segment.length > 16 && /\d/.test(segment) ? `${segment.slice(0, 8)}…` : segment;
+}
 
 export function Breadcrumb() {
   const pathname = usePathname();
@@ -32,36 +83,10 @@ export function Breadcrumb() {
   // Don't show breadcrumb on root dashboard
   if (segments.length <= 1) return null;
 
-  const breadcrumbs = segments.map((segment, index) => {
-    const href = "/" + segments.slice(0, index + 1).join("/");
-    const label = SEGMENT_LABELS[segment] || segment;
-    const isLast = index === segments.length - 1;
+  const items: BreadcrumbItem[] = segments.map((segment, index) => ({
+    label: segmentLabel(segment),
+    href: index < segments.length - 1 ? "/" + segments.slice(0, index + 1).join("/") : undefined,
+  }));
 
-    return { href, label, isLast };
-  });
-
-  return (
-    <nav aria-label="Breadcrumb" className="mb-4">
-      <ol className="flex items-center gap-1.5 text-sm text-slate-500">
-        {breadcrumbs.map((crumb, i) => (
-          <li key={crumb.href} className="flex items-center gap-1.5">
-            {i === 0 && <Home className="h-3.5 w-3.5" />}
-            {i > 0 && <ChevronRight className="h-3.5 w-3.5 text-slate-300" />}
-            {crumb.isLast ? (
-              <span className="font-medium text-slate-700 dark:text-slate-200">
-                {crumb.label}
-              </span>
-            ) : (
-              <Link
-                href={crumb.href}
-                className="hover:text-brand transition-colors"
-              >
-                {crumb.label}
-              </Link>
-            )}
-          </li>
-        ))}
-      </ol>
-    </nav>
-  );
+  return <BreadcrumbTrail items={items} />;
 }

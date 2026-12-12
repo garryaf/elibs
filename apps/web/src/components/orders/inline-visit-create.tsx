@@ -269,15 +269,15 @@ export function InlineVisitCreate({ isOpen, onClose, onCreated, preselectedPatie
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Patient Selection */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+          <div className="space-y-1.5" role="group" aria-labelledby="inline-visit-patient-label">
+            <span id="inline-visit-patient-label" className="text-sm font-medium text-slate-700 dark:text-slate-300">
               Pasien <span className="text-red-500">*</span>
-            </label>
+            </span>
 
             {loadingPreselected ? (
               <div className="flex items-center justify-center rounded-xl border border-border px-3.5 py-3">
                 <div className="inline-flex items-center gap-2 text-sm text-slate-500">
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-brand" />
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-brand/20 border-t-brand" />
                   Memuat data pasien...
                 </div>
               </div>
@@ -297,7 +297,7 @@ export function InlineVisitCreate({ isOpen, onClose, onCreated, preselectedPatie
                 <button
                   type="button"
                   onClick={handlePatientClear}
-                  className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+                  className="relative touch-target rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -316,7 +316,7 @@ export function InlineVisitCreate({ isOpen, onClose, onCreated, preselectedPatie
                   />
                   {patientLoading && (
                     <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-brand" />
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-brand/20 border-t-brand" />
                     </div>
                   )}
                 </div>
@@ -357,10 +357,11 @@ export function InlineVisitCreate({ isOpen, onClose, onCreated, preselectedPatie
 
           {/* Payment Method */}
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label htmlFor="inline-visit-paymentMethod" className="text-sm font-medium text-slate-700 dark:text-slate-300">
               Metode Pembayaran <span className="text-red-500">*</span>
             </label>
             <select
+              id="inline-visit-paymentMethod"
               value={paymentMethod}
               onChange={(e) => { setPaymentMethod(e.target.value as PaymentMethod); setDirty(); }}
               className="h-11 w-full rounded-xl border border-border bg-card px-3.5 text-sm text-slate-900 outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/20 dark:text-slate-100"

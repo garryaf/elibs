@@ -106,7 +106,7 @@ export default function AuditSettingsPage() {
           <div
             className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm ${
               saveMessage.type === "success"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-400"
+                ? "border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400"
                 : "border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400"
             }`}
           >
@@ -137,11 +137,12 @@ export default function AuditSettingsPage() {
 
           <div className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label htmlFor="audit-retentionDays" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 Periode Retensi (hari)
               </label>
               <div className="flex items-center gap-3">
                 <input
+                  id="audit-retentionDays"
                   type="number"
                   min={30}
                   max={3650}
@@ -170,7 +171,7 @@ export default function AuditSettingsPage() {
         <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
           <div className="flex items-start gap-3 mb-6">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-900/20">
-              <Clock className="h-5 w-5 text-blue-500 dark:text-blue-400" />
+              <Clock className="h-5 w-5 text-blue-700 dark:text-blue-400" />
             </div>
             <div>
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -184,10 +185,11 @@ export default function AuditSettingsPage() {
 
           <div className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label htmlFor="audit-archivalCron" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 Jadwal Cron
               </label>
               <select
+                id="audit-archivalCron"
                 value={settings.archivalCron}
                 onChange={(e) =>
                   setSettings((prev) => ({
@@ -234,7 +236,7 @@ export default function AuditSettingsPage() {
         {/* Info Box */}
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-900/10">
           <div className="flex items-start gap-3">
-            <AlertCircle className="h-5 w-5 shrink-0 text-amber-500 dark:text-amber-400 mt-0.5" />
+            <AlertCircle className="h-5 w-5 shrink-0 text-amber-700 dark:text-amber-400 mt-0.5" />
             <div className="text-sm text-amber-700 dark:text-amber-300">
               <p className="font-medium mb-1">Catatan Penting</p>
               <ul className="list-disc list-inside space-y-1 text-xs text-amber-600 dark:text-amber-400">

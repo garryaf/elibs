@@ -9,33 +9,27 @@ interface ConditionConfig {
 const CONDITION_MAP: Record<SampleCondition, ConditionConfig> = {
   ACCEPTABLE: {
     label: "Diterima",
-    className:
-      "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
+    className: "bg-green-400 text-neutral-950",
   },
   HEMOLYZED: {
     label: "Hemolisis",
-    className:
-      "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
+    className: "bg-red-600 text-white",
   },
   LIPEMIC: {
     label: "Lipemik",
-    className:
-      "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
+    className: "bg-amber-400 text-neutral-950",
   },
   CLOTTED: {
     label: "Beku",
-    className:
-      "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300",
+    className: "bg-purple-300 text-neutral-950",
   },
   INSUFFICIENT: {
     label: "Tidak Cukup",
-    className:
-      "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
+    className: "bg-orange-400 text-neutral-950",
   },
   OTHER: {
     label: "Lainnya",
-    className:
-      "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300",
+    className: "bg-gray-200 text-neutral-950",
   },
 };
 
@@ -53,7 +47,7 @@ export function SpecimenConditionBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold",
+        "inline-flex items-center rounded-md border-2 border-border px-2 py-0.5 text-xs font-semibold",
         config.className,
         className
       )}

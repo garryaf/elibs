@@ -279,7 +279,7 @@ function RevenueLineChart({ data }: { data: RevenuePoint[] }) {
               className="group relative flex-1"
             >
               <div className="pointer-events-none absolute -top-1 left-1/2 hidden -translate-x-1/2 group-hover:flex flex-col items-center z-10">
-                <span className="whitespace-nowrap rounded bg-slate-800 px-2 py-1 text-[10px] text-white dark:bg-slate-200 dark:text-slate-900">
+                <span className="whitespace-nowrap rounded bg-slate-800 px-2 py-1 text-xs text-white dark:bg-slate-200 dark:text-slate-900">
                   {formatDateShort(p.date)}: {formatShortCurrency(p.revenue)}
                 </span>
               </div>
@@ -287,7 +287,7 @@ function RevenueLineChart({ data }: { data: RevenuePoint[] }) {
           ))}
         </div>
       </div>
-      <div className="flex justify-between text-[10px] text-slate-400 dark:text-slate-500">
+      <div className="flex justify-between text-xs text-slate-400 dark:text-slate-500">
         <span>{formatDateShort(data[0].date)}</span>
         <span>{formatDateShort(data[data.length - 1].date)}</span>
       </div>
@@ -327,7 +327,7 @@ function VolumeBarChart({ data }: { data: VolumePoint[] }) {
             >
               {/* Tooltip */}
               <div className="pointer-events-none absolute -top-8 hidden group-hover:flex flex-col items-center z-10">
-                <span className="whitespace-nowrap rounded bg-slate-800 px-2 py-0.5 text-[10px] text-white dark:bg-slate-200 dark:text-slate-900">
+                <span className="whitespace-nowrap rounded bg-slate-800 px-2 py-0.5 text-xs text-white dark:bg-slate-200 dark:text-slate-900">
                   {formatDateShort(point.date)}: {point.count}
                 </span>
               </div>
@@ -339,7 +339,7 @@ function VolumeBarChart({ data }: { data: VolumePoint[] }) {
           );
         })}
       </div>
-      <div className="flex justify-between text-[10px] text-slate-400 dark:text-slate-500">
+      <div className="flex justify-between text-xs text-slate-400 dark:text-slate-500">
         <span>{formatDateShort(data[0].date)}</span>
         <span>{formatDateShort(data[data.length - 1].date)}</span>
       </div>
@@ -816,10 +816,10 @@ export default function DashboardPage() {
                 key={preset.value}
                 onClick={() => setDateRange(preset.value)}
                 className={cn(
-                  "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                  "rounded-md border-2 px-3 py-1.5 text-xs font-medium transition-colors",
                   dateRange === preset.value
-                    ? "bg-card text-slate-900 shadow-sm dark:text-white"
-                    : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                    ? "border-border bg-card font-semibold text-slate-900 dark:text-white"
+                    : "border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
                 )}
               >
                 {preset.label}
@@ -950,7 +950,7 @@ export default function DashboardPage() {
               <p className="text-2xl font-bold text-slate-900 dark:text-white">
                 {String(phasedTat.slaCompliance ?? 0)}%
               </p>
-              <p className="text-[10px] text-slate-400">Target: {String(phasedTat.slaTargetMinutes ?? 120)} menit</p>
+              <p className="text-xs text-slate-400">Target: {String(phasedTat.slaTargetMinutes ?? 120)} menit</p>
             </div>
             <div className="flex-1 text-right">
               <span className="text-xs text-green-600 dark:text-green-400">✓ {String(phasedTat.ordersWithinSla ?? 0)} dalam SLA</span>
@@ -1012,7 +1012,7 @@ export default function DashboardPage() {
               );
             })}
           </div>
-          <p className="mt-3 text-[10px] text-slate-400 dark:text-slate-500">
+          <p className="mt-3 text-xs text-slate-400 dark:text-slate-500">
             {String(revBreakdown.outstandingOrderCount ?? 0)} order belum dibayar
           </p>
         </div>

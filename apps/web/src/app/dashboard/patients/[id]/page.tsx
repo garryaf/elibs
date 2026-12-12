@@ -320,7 +320,7 @@ export default function PatientProfilePage() {
             <span className="flex-1">{updateError}</span>
             <button
               onClick={() => setUpdateError(null)}
-              className="rounded-lg p-1 text-red-600 hover:bg-red-100 dark:text-red-400 dark:hover:bg-red-800/50"
+              className="relative touch-target rounded-lg p-1 text-red-600 hover:bg-red-100 dark:text-red-400 dark:hover:bg-red-800/50"
               aria-label="Tutup pesan error"
             >
               <X className="h-4 w-4" />

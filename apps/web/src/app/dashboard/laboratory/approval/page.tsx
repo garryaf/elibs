@@ -123,7 +123,7 @@ function FlagBadge({ flag }: { flag?: string | null }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold uppercase",
+        "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold uppercase",
         style.bg,
         style.text
       )}
@@ -222,17 +222,17 @@ function ApprovalCard({
           </div>
           <div className="flex items-center gap-2">
             {criticalCount > 0 && (
-              <span className="flex items-center gap-1 rounded-md bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700 dark:bg-red-900/30 dark:text-red-300">
+              <span className="flex items-center gap-1 rounded-md bg-red-100 px-2 py-0.5 text-xs font-bold text-red-700 dark:bg-red-900/30 dark:text-red-300">
                 <AlertTriangle className="h-3 w-3" />
                 {criticalCount} Critical
               </span>
             )}
             {abnormalCount > 0 && (
-              <span className="flex items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+              <span className="flex items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
                 {abnormalCount} Abnormal
               </span>
             )}
-            <span className="inline-flex items-center rounded-md bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+            <span className="inline-flex items-center rounded-md bg-blue-100 px-2 py-0.5 text-xs font-bold text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
               VERIFIED
             </span>
           </div>
@@ -292,7 +292,7 @@ function ApprovalCard({
                 Interpretasi Klinis
               </label>
               {draftSource && (
-                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
                   {draftSource.provider === "GROQ_LLM"
                     ? `Groq AI (${draftSource.model})`
                     : draftSource.provider === "OPENROUTER_FREE"
@@ -308,7 +308,7 @@ function ApprovalCard({
               type="button"
               onClick={handleGenerateDraft}
               disabled={draftLoading}
-              className="inline-flex items-center gap-1 rounded-md border border-primary/30 bg-primary/5 px-2 py-1 text-[11px] font-semibold text-primary hover:bg-primary/10 disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-md border border-primary/30 bg-primary/5 px-2 py-1 text-xs font-semibold text-primary hover:bg-primary/10 disabled:opacity-50"
             >
               {draftLoading ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -561,9 +561,9 @@ export default function LabApprovalPage() {
           </div>
         ) : orders.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 px-4 text-center">
-            <div className="relative mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-              <ShieldCheck className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
-              <div className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
+            <div className="relative mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-green-500/10 text-green-600 dark:text-green-400">
+              <ShieldCheck className="h-8 w-8 text-green-600 dark:text-green-400" />
+              <div className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-green-500/20 text-green-600 dark:text-green-400">
                 <CheckCircle2 className="h-3.5 w-3.5" />
               </div>
             </div>

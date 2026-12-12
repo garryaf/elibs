@@ -98,23 +98,23 @@ export function PriceHistoryPanel({ testId, className }: Props) {
                     Rp {entry.previousPrice.toLocaleString("id-ID")} → Rp {entry.newPrice.toLocaleString("id-ID")}
                   </span>
                   <span className={cn(
-                    "text-[10px] font-bold px-1.5 py-0.5 rounded",
+                    "text-xs font-bold px-1.5 py-0.5 rounded",
                     isIncrease ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300" :
                     isDecrease ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300" :
                     "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
                   )}>
                     {diff >= 0 ? "+" : ""}{diff.toLocaleString("id-ID")}
                   </span>
-                  <span className="text-[10px] rounded bg-brand/10 px-1.5 py-0.5 font-medium text-brand">
+                  <span className="text-xs rounded bg-brand/10 px-1.5 py-0.5 font-medium text-brand">
                     {entry.changeType === "BULK_ADJUST" ? "Massal" : entry.changeType === "APPROVAL" ? "Approval" : "Manual"}
                   </span>
                 </div>
 
                 {entry.changeReason && (
-                  <p className="mt-0.5 text-[11px] text-muted-foreground truncate">{entry.changeReason}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground truncate">{entry.changeReason}</p>
                 )}
 
-                <div className="mt-1 flex items-center gap-3 text-[10px] text-muted-foreground">
+                <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
                   {entry.changedByName && (
                     <span className="flex items-center gap-1">
                       <User className="h-2.5 w-2.5" /> {entry.changedByName}

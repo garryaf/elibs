@@ -56,7 +56,7 @@ export function AiExecutiveInsightCard() {
   };
 
   return (
-    <div className="rounded-xl border border-primary/25 bg-card p-5 shadow-sm space-y-3">
+    <div className="rounded-xl border border-border bg-card p-5 shadow-sm space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -68,7 +68,7 @@ export function AiExecutiveInsightCard() {
                 Executive Insight &amp; Anomaly Summary (AI)
               </h2>
               {data && (
-                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
                   {providerLabel(data.provider, data.model)} • UU PDP Guarded
                 </span>
               )}
@@ -103,9 +103,9 @@ export function AiExecutiveInsightCard() {
           <div className="rounded-lg bg-muted/40 p-3 space-y-1">
             <div className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
               {data.anomalies.some((a) => a.severity === "HIGH") ? (
-                <AlertTriangle className="h-4 w-4 text-amber-500" />
+                <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-500" />
               ) : (
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                <CheckCircle2 className="h-4 w-4 text-green-700 dark:text-green-500" />
               )}
               {data.headline}
             </div>
@@ -132,7 +132,7 @@ export function AiExecutiveInsightCard() {
                     </span>
                     <span
                       className={cn(
-                        "rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                        "rounded-full px-2 py-0.5 text-xs font-semibold",
                         item.severity === "HIGH"
                           ? "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"
                           : item.severity === "MEDIUM"

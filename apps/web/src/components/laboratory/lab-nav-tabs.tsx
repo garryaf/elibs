@@ -57,14 +57,14 @@ const LAB_TABS: LabTab[] = [
   },
   {
     id: "analyzer",
-    label: "Analyzer",
+    label: "Impor Hasil Alat",
     href: "/dashboard/laboratory/analyzer",
     icon: Upload,
     allowedRoles: ["ADMIN", "SUPER_ADMIN", "ANALIS"],
   },
   {
     id: "critical-values",
-    label: "Critical Values",
+    label: "Nilai Kritis",
     href: "/dashboard/laboratory/critical-values",
     icon: AlertTriangle,
     allowedRoles: ["ADMIN", "SUPER_ADMIN", "DOKTER", "ANALIS"],
@@ -85,7 +85,7 @@ const LAB_TABS: LabTab[] = [
   },
   {
     id: "approval",
-    label: "Approval",
+    label: "Validasi Dokter",
     href: "/dashboard/laboratory/approval",
     icon: ShieldCheck,
     allowedRoles: ["ADMIN", "SUPER_ADMIN", "DOKTER"],
@@ -113,8 +113,8 @@ export function LabNavTabs({ userRole = "ADMIN" }: LabNavTabsProps) {
 
   return (
     <nav
-      aria-label="Laboratory navigation"
-      className="flex items-center gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1"
+      aria-label="Navigasi laboratorium"
+      className="flex items-center gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1 shadow-sm"
     >
       {visibleTabs.map((tab) => {
         const Icon = tab.icon;
@@ -126,10 +126,10 @@ export function LabNavTabs({ userRole = "ADMIN" }: LabNavTabsProps) {
             key={tab.id}
             href={tab.href}
             className={cn(
-              "flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-colors",
+              "flex items-center gap-2 whitespace-nowrap rounded-lg border-2 px-4 py-2 text-sm font-medium transition-colors",
               isActive
-                ? "bg-brand text-white shadow-sm"
-                : "text-muted-foreground hover:bg-brand/10 hover:text-brand"
+                ? "border-border bg-brand font-semibold text-brand-foreground"
+                : "border-transparent text-muted-foreground hover:bg-brand/10 hover:text-brand"
             )}
             aria-current={isActive ? "page" : undefined}
           >

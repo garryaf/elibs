@@ -284,10 +284,11 @@ function PartnerPortalContent() {
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="partner-nik" className="mb-1 block text-xs font-medium text-muted-foreground">
                 NIK Pasien (16 digit) *
               </label>
               <input
+                id="partner-nik"
                 value={nik}
                 onChange={(e) => setNik(e.target.value)}
                 placeholder="3174..."
@@ -295,10 +296,11 @@ function PartnerPortalContent() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="partner-name" className="mb-1 block text-xs font-medium text-muted-foreground">
                 Nama Lengkap *
               </label>
               <input
+                id="partner-name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Nama pasien"
@@ -306,10 +308,11 @@ function PartnerPortalContent() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="partner-dateOfBirth" className="mb-1 block text-xs font-medium text-muted-foreground">
                 Tanggal Lahir *
               </label>
               <input
+                id="partner-dateOfBirth"
                 type="date"
                 value={dateOfBirth}
                 onChange={(e) => setDateOfBirth(e.target.value)}
@@ -317,10 +320,11 @@ function PartnerPortalContent() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="partner-gender" className="mb-1 block text-xs font-medium text-muted-foreground">
                 Gender
               </label>
               <select
+                id="partner-gender"
                 value={gender}
                 onChange={(e) => setGender(e.target.value as "MALE" | "FEMALE")}
                 className="w-full rounded-lg border bg-background px-3 py-2 text-sm"
@@ -330,10 +334,11 @@ function PartnerPortalContent() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="partner-phone" className="mb-1 block text-xs font-medium text-muted-foreground">
                 No. HP (Opsional)
               </label>
               <input
+                id="partner-phone"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="08..."
@@ -342,10 +347,11 @@ function PartnerPortalContent() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                <label htmlFor="partner-priority" className="mb-1 block text-xs font-medium text-muted-foreground">
                   Prioritas
                 </label>
                 <select
+                  id="partner-priority"
                   value={priority}
                   onChange={(e) =>
                     setPriority(e.target.value as "ROUTINE" | "URGENT" | "CITO")
@@ -358,10 +364,11 @@ function PartnerPortalContent() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                <label htmlFor="partner-paymentMethod" className="mb-1 block text-xs font-medium text-muted-foreground">
                   Penagihan
                 </label>
                 <select
+                  id="partner-paymentMethod"
                   value={paymentMethod}
                   onChange={(e) =>
                     setPaymentMethod(
@@ -419,7 +426,7 @@ function PartnerPortalContent() {
                       type="button"
                       onClick={() => toggleTest(t.id)}
                       className={cn(
-                        "rounded border px-2 py-1 text-[11px]",
+                        "rounded border px-2 py-1 text-xs",
                         active
                           ? "border-primary bg-primary/10 font-semibold text-primary"
                           : "hover:bg-muted"
@@ -434,10 +441,11 @@ function PartnerPortalContent() {
           )}
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">
+            <label htmlFor="partner-notes" className="mb-1 block text-xs font-medium text-muted-foreground">
               Catatan Klinis / Pengirim
             </label>
             <input
+              id="partner-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Dokter pengirim / catatan sampel..."

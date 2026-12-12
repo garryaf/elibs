@@ -169,10 +169,11 @@ function SatusehatContent() {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">
+            <label htmlFor="satusehat-env" className="mb-1 block text-xs font-medium text-muted-foreground">
               Environment
             </label>
             <select
+              id="satusehat-env"
               value={env}
               onChange={(e) => setEnv(e.target.value as "SANDBOX" | "PRODUCTION")}
               className="w-full rounded-lg border bg-background px-3 py-2 text-sm"
@@ -182,10 +183,11 @@ function SatusehatContent() {
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">
+            <label htmlFor="satusehat-orgId" className="mb-1 block text-xs font-medium text-muted-foreground">
               Organization ID
             </label>
             <input
+              id="satusehat-orgId"
               type="text"
               value={orgId}
               onChange={(e) => setOrgId(e.target.value)}
@@ -194,10 +196,11 @@ function SatusehatContent() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">
+            <label htmlFor="satusehat-clientId" className="mb-1 block text-xs font-medium text-muted-foreground">
               Client ID
             </label>
             <input
+              id="satusehat-clientId"
               type="text"
               value={clientId}
               onChange={(e) => setClientId(e.target.value)}
@@ -206,10 +209,11 @@ function SatusehatContent() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">
+            <label htmlFor="satusehat-clientSecret" className="mb-1 block text-xs font-medium text-muted-foreground">
               Client Secret {config?.hasClientSecret ? "(Tersimpan)" : ""}
             </label>
             <input
+              id="satusehat-clientSecret"
               type="password"
               value={clientSecret}
               onChange={(e) => setClientSecret(e.target.value)}

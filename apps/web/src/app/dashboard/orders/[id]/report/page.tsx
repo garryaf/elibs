@@ -94,9 +94,9 @@ interface SendWhatsAppResponse {
 function getFlagLabel(flag?: string | null): { text: string; color: string } | null {
   switch (flag) {
     case "HIGH":
-      return { text: "H", color: "text-orange-600 bg-orange-50 border-orange-200" };
+      return { text: "H", color: "text-amber-700 bg-amber-50 border-amber-200" };
     case "LOW":
-      return { text: "L", color: "text-blue-600 bg-blue-50 border-blue-200" };
+      return { text: "L", color: "text-amber-700 bg-amber-50 border-amber-200" };
     case "CRITICAL":
       return { text: "C!", color: "text-red-700 bg-red-50 border-red-200 font-bold" };
     default:
@@ -136,6 +136,7 @@ export default function ReportPreviewPage() {
   const [order, setOrder] = useState<OrderApi | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [waSending, setWaSending] = useState(false);
   const [waStatus, setWaStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [downloading, setDownloading] = useState(false);
@@ -162,7 +163,7 @@ export default function ReportPreviewPage() {
         setError(err?.message || "Gagal memuat data order");
       })
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, reloadKey]);
 
   // ─── Handlers ───────────────────────────────────────────────────────────────
 
@@ -318,6 +319,11 @@ export default function ReportPreviewPage() {
     return (
       <div className="p-8 text-center text-slate-500">
         {error || "Order tidak ditemukan."}{" "}
+        {error && (
+          <>
+            <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="text-brand font-semibold hover:underline">Coba Lagi</button>{" "}
+          </>
+        )}
         <button onClick={() => router.back()} className="text-brand hover:underline">Kembali</button>
       </div>
     );
@@ -488,7 +494,7 @@ export default function ReportPreviewPage() {
           </div>
 
           {/* FE-2 & FE-3: Results Table with Reference Range and Flag columns */}
-          <div className="mt-10">
+          <div className="mt-10 overflow-x-auto print:overflow-visible">
             <table className="w-full text-sm text-left">
               <thead>
                 <tr className="border-b-2 border-slate-300">
@@ -510,7 +516,7 @@ export default function ReportPreviewPage() {
                       <td className="py-3">
                         <span className={cn(
                           isAbnormal ? "font-bold" : "text-slate-700",
-                          d.flag === "CRITICAL" ? "text-red-700" : d.flag === "HIGH" ? "text-orange-700" : d.flag === "LOW" ? "text-blue-700" : ""
+                          d.flag === "CRITICAL" ? "text-red-700" : d.flag === "HIGH" ? "text-amber-700" : d.flag === "LOW" ? "text-amber-700" : ""
                         )}>
                           {d.resultValue ?? "-"}
                         </span>
@@ -537,11 +543,11 @@ export default function ReportPreviewPage() {
           {/* Flag Legend */}
           <div className="mt-4 flex items-center gap-4 text-[10px] text-slate-400">
             <span className="flex items-center gap-1">
-              <span className="inline-flex h-4 w-4 items-center justify-center rounded border border-orange-200 bg-orange-50 text-[9px] font-bold text-orange-600">H</span>
+              <span className="inline-flex h-4 w-4 items-center justify-center rounded border border-amber-200 bg-amber-50 text-[9px] font-bold text-amber-700">H</span>
               Tinggi
             </span>
             <span className="flex items-center gap-1">
-              <span className="inline-flex h-4 w-4 items-center justify-center rounded border border-blue-200 bg-blue-50 text-[9px] font-bold text-blue-600">L</span>
+              <span className="inline-flex h-4 w-4 items-center justify-center rounded border border-amber-200 bg-amber-50 text-[9px] font-bold text-amber-700">L</span>
               Rendah
             </span>
             <span className="flex items-center gap-1">

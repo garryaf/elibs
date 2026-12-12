@@ -237,7 +237,7 @@ export default function ReportsPage() {
             className={cn(
               "flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] active:scale-[0.98]",
               isPdfSupported
-                ? "bg-brand text-white shadow-brand/20 hover:bg-brand-dark"
+                ? "bg-brand text-white hover:bg-brand-dark"
                 : "cursor-not-allowed bg-slate-200 text-slate-400 dark:bg-slate-800 dark:text-slate-500"
             )}>
             <Download className="h-4 w-4" />
@@ -474,7 +474,7 @@ function MiniDonutChart({ data }: { data: { label: string; value: number; color:
           offset += strokeLen;
           return segment;
         })}
-        <text x="50" y="50" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-white text-[11px] font-bold">
+        <text x="50" y="50" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-white text-xs font-bold">
           {total}
         </text>
       </svg>

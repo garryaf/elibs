@@ -16,6 +16,7 @@ import {
 import { apiClient } from "@/lib/api";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import { SearchableDropdown, type DropdownOption } from "@/components/visits/SearchableDropdown";
+import { useFocusTrap } from "@/hooks/use-focus-trap";
 import {
   usePatientInsurances,
   useAddPatientInsurance,
@@ -203,7 +204,7 @@ export default function PatientInsurancePage() {
             <span className="flex-1">{formError}</span>
             <button
               onClick={() => setFormError(null)}
-              className="ml-2 shrink-0 rounded-lg p-1 text-red-600 hover:bg-red-100 dark:text-red-400 dark:hover:bg-red-800/50"
+              className="relative touch-target ml-2 shrink-0 rounded-lg p-1 text-red-600 hover:bg-red-100 dark:text-red-400 dark:hover:bg-red-800/50"
               aria-label="Tutup pesan error"
             >
               <X className="h-3.5 w-3.5" />
@@ -218,7 +219,7 @@ export default function PatientInsurancePage() {
           </p>
           <button
             onClick={handleAdd}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand/20 transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md active:scale-[0.98]"
           >
             <Plus className="h-4 w-4" />
             Tambah Asuransi
@@ -458,6 +459,7 @@ function InsuranceFormModal({
   isSubmitting: boolean;
   error: string | null;
 }) {
+  const trapRef = useFocusTrap(true, onClose);
   const isEditing = !!editingRecord;
 
   const [selectedInsurance, setSelectedInsurance] = useState<DropdownOption | null>(
@@ -535,6 +537,7 @@ function InsuranceFormModal({
         onClick={onClose}
       />
       <div
+        ref={trapRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="insurance-form-title"
@@ -573,9 +576,9 @@ function InsuranceFormModal({
 
           {isEditing && editingRecord?.insurance && (
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 Penyedia Asuransi
-              </label>
+              </span>
               <div className="flex h-11 items-center rounded-xl border border-border bg-slate-50 px-3.5 text-sm text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                 {editingRecord.insurance.name}
               </div>
@@ -584,10 +587,11 @@ function InsuranceFormModal({
 
           {/* Member Number */}
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label htmlFor="insurance-memberNumber" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
               No. Anggota
             </label>
             <input
+              id="insurance-memberNumber"
               type="text"
               value={memberNumber}
               onChange={(e) => setMemberNumber(e.target.value)}
@@ -599,10 +603,11 @@ function InsuranceFormModal({
 
           {/* Policy Number */}
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label htmlFor="insurance-policyNumber" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
               No. Polis
             </label>
             <input
+              id="insurance-policyNumber"
               type="text"
               value={policyNumber}
               onChange={(e) => setPolicyNumber(e.target.value)}
@@ -614,10 +619,11 @@ function InsuranceFormModal({
 
           {/* Priority (Coverage Type) */}
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label htmlFor="insurance-priority" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
               Prioritas Cakupan <span className="text-red-500">*</span>
             </label>
             <select
+              id="insurance-priority"
               value={priority}
               onChange={(e) => setPriority(Number(e.target.value))}
               className="h-11 w-full rounded-xl border border-border bg-card px-3.5 text-sm text-slate-900 outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/20 dark:text-slate-100"
@@ -632,10 +638,11 @@ function InsuranceFormModal({
 
           {/* Insurance Type */}
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label htmlFor="insurance-type" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
               Tipe Asuransi
             </label>
             <select
+              id="insurance-type"
               value={insuranceType}
               onChange={(e) => setInsuranceType(e.target.value as InsuranceType | "")}
               className="h-11 w-full rounded-xl border border-border bg-card px-3.5 text-sm text-slate-900 outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/20 dark:text-slate-100"
@@ -650,10 +657,11 @@ function InsuranceFormModal({
           {/* BPJS Class Level (shown only when type is BPJS) */}
           {insuranceType === "BPJS" && (
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label htmlFor="insurance-bpjsClass" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 Kelas BPJS
               </label>
               <select
+                id="insurance-bpjsClass"
                 value={bpjsClassLevel}
                 onChange={(e) => setBpjsClassLevel(e.target.value ? Number(e.target.value) : "")}
                 className="h-11 w-full rounded-xl border border-border bg-card px-3.5 text-sm text-slate-900 outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/20 dark:text-slate-100"
@@ -669,10 +677,11 @@ function InsuranceFormModal({
           {/* Validity Period */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label htmlFor="insurance-validFrom" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 Berlaku Dari
               </label>
               <input
+                id="insurance-validFrom"
                 type="date"
                 value={validFrom}
                 onChange={(e) => setValidFrom(e.target.value)}
@@ -680,10 +689,11 @@ function InsuranceFormModal({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label htmlFor="insurance-validUntil" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 Berlaku Sampai
               </label>
               <input
+                id="insurance-validUntil"
                 type="date"
                 value={validUntil}
                 onChange={(e) => setValidUntil(e.target.value)}
@@ -702,7 +712,7 @@ function InsuranceFormModal({
                   onChange={(e) => setIsActive(e.target.checked)}
                   className="peer sr-only"
                 />
-                <div className="h-6 w-11 rounded-full bg-slate-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-[color,background-color,border-color,box-shadow,transform,opacity] after:content-[''] peer-checked:bg-brand peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:ring-2 peer-focus:ring-brand/20 dark:bg-slate-700" />
+                <div className="h-6 w-11 rounded-full border-2 border-border bg-slate-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border-2 after:border-border after:bg-card after:transition-[color,background-color,border-color,box-shadow,transform,opacity] after:content-[''] peer-checked:bg-brand peer-checked:after:translate-x-full peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring dark:bg-slate-700 dark:peer-checked:bg-brand" />
               </label>
               <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
                 {isActive ? "Aktif" : "Nonaktif"}
@@ -712,10 +722,11 @@ function InsuranceFormModal({
 
           {/* Notes */}
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label htmlFor="insurance-notes" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
               Catatan
             </label>
             <textarea
+              id="insurance-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Catatan tambahan (opsional)"
@@ -770,6 +781,9 @@ function DeleteConfirmDialog({
   onCancel: () => void;
   isDeleting: boolean;
 }) {
+  const trapRef = useFocusTrap(true, () => {
+    if (!isDeleting) onCancel();
+  });
   const insuranceName = record.insurance?.name ?? "Asuransi";
 
   return (
@@ -779,14 +793,16 @@ function DeleteConfirmDialog({
         onClick={() => !isDeleting && onCancel()}
       />
       <div
+        ref={trapRef}
         role="dialog"
         aria-modal="true"
+        aria-labelledby="delete-insurance-title"
         className="relative z-10 w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200"
       >
         <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
           <AlertCircle className="h-6 w-6 text-red-600 dark:text-red-400" />
         </div>
-        <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+        <h3 id="delete-insurance-title" className="text-lg font-bold text-slate-900 dark:text-white">
           Hapus Asuransi?
         </h3>
         <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">

@@ -326,7 +326,7 @@ function JsonDiff({
                 {formatFieldValue(oldVal)}
               </span>
               <span
-                className="text-emerald-600 dark:text-emerald-400 truncate"
+                className="text-green-600 dark:text-green-400 truncate"
                 title={newVal !== undefined && newVal !== null ? String(newVal) : ""}
               >
                 {formatFieldValue(newVal)}
@@ -762,10 +762,11 @@ export default function AuditTrailPage() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
             {/* Entity Filter */}
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+              <label htmlFor="audit-trail-entityName" className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
                 Entitas
               </label>
               <select
+                id="audit-trail-entityName"
                 value={filters.entityName}
                 onChange={(e) =>
                   handleFilterChange("entityName", e.target.value)
@@ -783,10 +784,11 @@ export default function AuditTrailPage() {
 
             {/* Action Filter — AT-FN-06: Dynamic action options */}
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+              <label htmlFor="audit-trail-action" className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
                 Aksi
               </label>
               <select
+                id="audit-trail-action"
                 value={filters.action}
                 onChange={(e) => handleFilterChange("action", e.target.value)}
                 className="h-9 w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 text-foreground"
@@ -802,10 +804,11 @@ export default function AuditTrailPage() {
 
             {/* User Filter */}
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+              <label htmlFor="audit-trail-userId" className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
                 User
               </label>
               <select
+                id="audit-trail-userId"
                 value={filters.userId}
                 onChange={(e) => handleFilterChange("userId", e.target.value)}
                 className="h-9 w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 text-foreground"
@@ -821,10 +824,11 @@ export default function AuditTrailPage() {
 
             {/* Date From */}
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+              <label htmlFor="audit-trail-dateFrom" className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
                 Dari Tanggal
               </label>
               <input
+                id="audit-trail-dateFrom"
                 type="date"
                 value={filters.dateFrom}
                 onChange={(e) => handleFilterChange("dateFrom", e.target.value)}
@@ -834,10 +838,11 @@ export default function AuditTrailPage() {
 
             {/* Date To */}
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+              <label htmlFor="audit-trail-dateTo" className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
                 Sampai Tanggal
               </label>
               <input
+                id="audit-trail-dateTo"
                 type="date"
                 value={filters.dateTo}
                 onChange={(e) => handleFilterChange("dateTo", e.target.value)}
@@ -847,12 +852,13 @@ export default function AuditTrailPage() {
 
             {/* Entity ID Search — Debounced (AT-UI-06) */}
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+              <label htmlFor="audit-trail-entityId" className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
                 ID Entitas
               </label>
               <div className="relative">
                 <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <input
+                  id="audit-trail-entityId"
                   type="text"
                   placeholder="Cari ID..."
                   value={entityIdInput}

@@ -49,11 +49,11 @@ function getEventColor(type: TimelineEvent["type"], condition?: string) {
   }
   switch (type) {
     case "handoff":
-      return "text-blue-500 bg-blue-50 dark:bg-blue-900/20";
+      return "text-blue-700 dark:text-blue-500 bg-blue-50 dark:bg-blue-900/20";
     case "collection":
-      return "text-green-500 bg-green-50 dark:bg-green-900/20";
+      return "text-green-700 dark:text-green-500 bg-green-50 dark:bg-green-900/20";
     case "condition_change":
-      return "text-amber-500 bg-amber-50 dark:bg-amber-900/20";
+      return "text-amber-700 dark:text-amber-500 bg-amber-50 dark:bg-amber-900/20";
     default:
       return "text-muted-foreground bg-muted";
   }

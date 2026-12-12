@@ -323,7 +323,8 @@ export default function RegionsPage() {
       {/* Error state */}
       {error && (
         <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
-          {error}
+          {error}{" "}
+          <button type="button" onClick={() => loadData()} className="text-xs text-brand font-semibold hover:underline">Coba Lagi</button>
         </div>
       )}
 
@@ -353,7 +354,7 @@ export default function RegionsPage() {
       {/* Loading state */}
       {loading && (
         <div className="flex items-center justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-brand" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand/20 border-t-brand" />
           <span className="ml-3 text-sm text-slate-500">
             Memuat data {currentTabConfig.label.toLowerCase()}...
           </span>

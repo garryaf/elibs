@@ -5,6 +5,7 @@ import { UserPlus, Search, Trash2, Pencil, ChevronLeft, ChevronRight, X } from "
 import { apiClient } from "@/lib/api";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { RoleGuard } from "@/components/guards/RoleGuard";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 const ROLES = [
   { value: "SUPER_ADMIN", label: "Super Admin" },
@@ -42,6 +43,7 @@ export default function UsersPage() {
   const [formData, setFormData] = useState({ email: "", name: "", password: "", role: "KASIR" });
   const [formError, setFormError] = useState("");
   const [deleteError, setDeleteError] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const PAGE_SIZE = 20;
@@ -139,8 +141,10 @@ export default function UsersPage() {
     setShowForm(true);
   };
 
-  const handleDelete = async (user: User) => {
-    if (!confirm(`Hapus user ${user.name || user.email}?`)) return;
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    const user = deleteTarget;
+    setDeleteTarget(null);
     setDeleteError("");
     try {
       await apiClient.delete(`/api/v1/users/${user.id}`);
@@ -172,7 +176,7 @@ export default function UsersPage() {
         </div>
         <button
           onClick={openCreate}
-          className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand/20 transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md active:scale-[0.98]"
+          className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md active:scale-[0.98]"
         >
           <UserPlus className="h-4 w-4" />
           Tambah User
@@ -207,14 +211,14 @@ export default function UsersPage() {
       {deleteError && (
         <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400 flex items-center justify-between">
           <span>{deleteError}</span>
-          <button onClick={() => setDeleteError("")} className="ml-4 text-red-400 hover:text-red-600 font-medium p-1 rounded-lg hover:bg-red-100 dark:hover:bg-red-800/50">
+          <button onClick={() => setDeleteError("")} className="relative touch-target ml-4 text-red-400 hover:text-red-600 font-medium p-1 rounded-lg hover:bg-red-100 dark:hover:bg-red-800/50">
             <X className="h-4 w-4" />
           </button>
         </div>
       )}
 
       {/* Table */}
-      <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
+      <div className="rounded-2xl border border-border bg-card shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 dark:bg-slate-900">
             <tr>
@@ -241,7 +245,7 @@ export default function UsersPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`inline-flex rounded-lg px-2 py-0.5 text-xs font-medium ${user.deletedAt ? "bg-red-50 text-red-600" : "bg-emerald-50 text-emerald-600"}`}>
+                    <span className={`inline-flex rounded-lg px-2 py-0.5 text-xs font-medium ${user.deletedAt ? "bg-red-50 text-red-600" : "bg-green-50 text-green-600"}`}>
                       {user.deletedAt ? "Nonaktif" : "Aktif"}
                     </span>
                   </td>
@@ -249,7 +253,7 @@ export default function UsersPage() {
                     <button onClick={() => handleEdit(user)} className="mr-2 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
                       <Pencil className="h-4 w-4" />
                     </button>
-                    <button onClick={() => handleDelete(user)} className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600">
+                    <button onClick={() => setDeleteTarget(user)} className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </td>
@@ -312,8 +316,9 @@ export default function UsersPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Email *</label>
+                <label htmlFor="users-email" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Email *</label>
                 <input
+                  id="users-email"
                   type="email"
                   required
                   disabled={!!editingUser}
@@ -323,8 +328,9 @@ export default function UsersPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Nama</label>
+                <label htmlFor="users-name" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Nama</label>
                 <input
+                  id="users-name"
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
@@ -332,10 +338,11 @@ export default function UsersPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <label htmlFor="users-password" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Password {editingUser ? "(kosongkan jika tidak diubah)" : "*"}
                 </label>
                 <input
+                  id="users-password"
                   type="password"
                   required={!editingUser}
                   value={formData.password}
@@ -344,8 +351,9 @@ export default function UsersPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Role *</label>
+                <label htmlFor="users-role" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Role *</label>
                 <select
+                  id="users-role"
                   required
                   value={formData.role}
                   onChange={(e) => setFormData((p) => ({ ...p, role: e.target.value }))}
@@ -377,6 +385,14 @@ export default function UsersPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        title="Hapus User"
+        description={`Hapus user ${deleteTarget?.name || deleteTarget?.email}?`}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
     </RoleGuard>
   );

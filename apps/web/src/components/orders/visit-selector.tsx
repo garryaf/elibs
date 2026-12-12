@@ -253,7 +253,7 @@ export function VisitSelector({
           />
           {loading && (
             <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
-              <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-brand" />
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-brand/20 border-t-brand" />
             </div>
           )}
         </div>
@@ -285,7 +285,7 @@ export function VisitSelector({
                         {visit.visitNumber}
                       </span>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                        className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                           visit.status === "REGISTERED"
                             ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
                             : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
@@ -343,7 +343,7 @@ export function VisitSelector({
               {patientFallbackLoading && (
                 <div className="border-t border-border p-4 text-center">
                   <div className="inline-flex items-center gap-2 text-sm text-slate-500">
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-brand" />
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-brand/20 border-t-brand" />
                     Mencari pasien...
                   </div>
                 </div>

@@ -164,12 +164,13 @@ function McuSummaryContent() {
       {/* Filters */}
       <div className="grid grid-cols-1 gap-3 rounded-xl border bg-card p-4 md:grid-cols-4">
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="mcu-summary-companyName" className="mb-1 block text-xs font-medium text-muted-foreground">
             Nama Perusahaan
           </label>
           <div className="relative">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
             <input
+              id="mcu-summary-companyName"
               type="text"
               placeholder="Cari nama PT / instansi..."
               value={companyName}
@@ -179,10 +180,11 @@ function McuSummaryContent() {
           </div>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="mcu-summary-insuranceId" className="mb-1 block text-xs font-medium text-muted-foreground">
             Penjamin Korporat
           </label>
           <select
+            id="mcu-summary-insuranceId"
             value={insuranceId}
             onChange={(e) => setInsuranceId(e.target.value)}
             className="w-full rounded-lg border bg-background px-3 py-2 text-sm"
@@ -196,10 +198,11 @@ function McuSummaryContent() {
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="mcu-summary-dateFrom" className="mb-1 block text-xs font-medium text-muted-foreground">
             Dari Tanggal
           </label>
           <input
+            id="mcu-summary-dateFrom"
             type="date"
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
@@ -207,10 +210,11 @@ function McuSummaryContent() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="mcu-summary-dateTo" className="mb-1 block text-xs font-medium text-muted-foreground">
             Sampai Tanggal
           </label>
           <input
+            id="mcu-summary-dateTo"
             type="date"
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}

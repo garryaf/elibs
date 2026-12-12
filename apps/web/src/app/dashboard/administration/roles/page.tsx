@@ -144,7 +144,7 @@ function RolesMatrixContent() {
                   <div className="font-mono font-semibold text-foreground">
                     {perm.code}
                   </div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-xs text-muted-foreground">
                     {perm.name} ({perm.resource})
                   </div>
                 </td>

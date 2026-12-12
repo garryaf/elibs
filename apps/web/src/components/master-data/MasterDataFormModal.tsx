@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { parseApiErrors } from "@/lib/api";
+import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { EntityAutocomplete } from "./EntityAutocomplete";
 import { MultiEntityAutocomplete } from "./MultiEntityAutocomplete";
 
@@ -55,7 +56,6 @@ export function MasterDataFormModal({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [globalError, setGlobalError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const modalRef = useRef<HTMLDivElement>(null);
   const firstInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null>(null);
 
   const isEditMode = !!initialData;
@@ -77,49 +77,16 @@ export function MasterDataFormModal({
   }, [initialData, fields]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  // Focus trap and Escape key handler
+  const focusTrapRef = useFocusTrap(isOpen, onClose);
+
+  // Must stay after useFocusTrap: both wait 50ms, so this timer fires last and the first field wins over the close button
   useEffect(() => {
     if (!isOpen) return;
-
-    // Focus first input on open
     const timer = setTimeout(() => {
       firstInputRef.current?.focus();
     }, 50);
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-        return;
-      }
-
-      // Focus trap
-      if (e.key === "Tab" && modalRef.current) {
-        const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        const firstFocusable = focusableElements[0];
-        const lastFocusable = focusableElements[focusableElements.length - 1];
-
-        if (e.shiftKey) {
-          if (document.activeElement === firstFocusable) {
-            e.preventDefault();
-            lastFocusable?.focus();
-          }
-        } else {
-          if (document.activeElement === lastFocusable) {
-            e.preventDefault();
-            firstFocusable?.focus();
-          }
-        }
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+    return () => clearTimeout(timer);
+  }, [isOpen]);
 
   const handleChange = useCallback((name: string, value: unknown) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -225,11 +192,11 @@ export function MasterDataFormModal({
 
       {/* Modal Content */}
       <div
-        ref={modalRef}
-        className="relative z-10 w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl shadow-slate-900/10 animate-in fade-in zoom-in-95 duration-200"
+        ref={focusTrapRef}
+        className="relative z-10 w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-2xl border-3 border-border bg-card shadow-xl animate-in fade-in zoom-in-95 duration-200"
       >
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-card/95 backdrop-blur-sm px-6 py-4 dark:border-slate-800/95">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-card px-6 py-4 dark:border-slate-800/95">
           <h2
             id="master-data-modal-title"
             className="text-lg font-bold text-slate-900 dark:text-white"
@@ -376,7 +343,7 @@ export function MasterDataFormModal({
           </div>
 
           {/* Footer */}
-          <div className="sticky bottom-0 flex justify-end gap-3 border-t border-slate-100 bg-card/95 backdrop-blur-sm px-6 py-4 dark:border-slate-800/95">
+          <div className="sticky bottom-0 flex justify-end gap-3 border-t border-slate-100 bg-card px-6 py-4 dark:border-slate-800/95">
             <Button
               type="button"
               variant="outline"
@@ -389,7 +356,7 @@ export function MasterDataFormModal({
             <Button
               type="submit"
               disabled={isLoading || isSubmitting || !isFormValid}
-              className="rounded-xl bg-brand px-5 py-2.5 text-white shadow-sm shadow-brand/20 hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-xl bg-brand px-5 py-2.5 text-white shadow-sm hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
             >
               {(isLoading || isSubmitting) ? (
                 <span className="flex items-center gap-2">

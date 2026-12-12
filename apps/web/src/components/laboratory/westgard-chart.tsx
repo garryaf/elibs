@@ -123,7 +123,7 @@ export function WestgardChart({
         <h3 className="mb-2 text-sm font-semibold text-foreground">{title}</h3>
       )}
       {/* Legend */}
-      <div className="mb-2 flex flex-wrap items-center gap-4 text-[11px]">
+      <div className="mb-2 flex flex-wrap items-center gap-4 text-xs">
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-0.5 w-4 bg-blue-500" /> Mean
         </span>

@@ -337,7 +337,7 @@ function ReferenceValuesContent() {
 
       {/* Info Banner */}
       <div className="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/20">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-700 dark:text-blue-500" />
         <div className="text-sm text-blue-700 dark:text-blue-300">
           <p className="font-medium">Cara Pengisian:</p>
           <ol className="mt-1 list-inside list-decimal space-y-0.5 text-blue-600 dark:text-blue-400">
@@ -353,7 +353,7 @@ function ReferenceValuesContent() {
       {successMessage && (
         <div
           role="status"
-          className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-400"
+          className="flex items-center gap-3 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400"
         >
           <FlaskConical className="h-4 w-4 shrink-0" />
           <span>{successMessage}</span>
@@ -379,10 +379,10 @@ function ReferenceValuesContent() {
       )}
 
       {/* Test Selection */}
-      <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-        <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+      <div className="rounded-2xl border border-border bg-card p-5 shadow-sm" role="group" aria-labelledby="refval-test-label">
+        <span id="refval-test-label" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
           1. Pilih Pemeriksaan
-        </label>
+        </span>
         {selectedTest ? (
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-2 rounded-xl bg-brand/10 px-4 py-2 text-sm font-medium text-brand">
@@ -465,7 +465,7 @@ function ReferenceValuesContent() {
             </h2>
             <button
               onClick={handleOpenCreateForm}
-              className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand/20 transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md active:scale-[0.98]"
+              className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md active:scale-[0.98]"
             >
               <Plus className="h-4 w-4" />
               Tambah
@@ -505,14 +505,14 @@ function ReferenceValuesContent() {
             </div>
           )}
 
-          <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
+          <div className="rounded-2xl border border-border bg-card shadow-sm overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-slate-50 dark:bg-slate-900">
                 <tr>
                   <th className="px-4 py-3 text-left font-medium text-slate-600 dark:text-slate-400">Gender</th>
                   <th className="px-4 py-3 text-left font-medium text-slate-600 dark:text-slate-400">Usia</th>
                   <th className="px-4 py-3 text-center font-medium text-slate-600 dark:text-slate-400">
-                    <span className="text-emerald-600">Rentang Normal</span>
+                    <span className="text-green-600">Rentang Normal</span>
                   </th>
                   <th className="px-4 py-3 text-center font-medium text-slate-600 dark:text-slate-400">
                     <span className="text-red-500">Batas Kritis</span>
@@ -553,7 +553,7 @@ function ReferenceValuesContent() {
                         {rv.minAge ?? 0} – {rv.maxAge ?? 150} thn
                       </td>
                       <td className="px-4 py-3 text-center">
-                        <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400">
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-green-50 px-3 py-1 text-sm font-semibold text-green-700 dark:bg-green-900/20 dark:text-green-400">
                           {rv.minRef} – {rv.maxRef}
                         </span>
                         {selectedTest.unit && (
@@ -643,10 +643,10 @@ function ReferenceValuesContent() {
             <form onSubmit={handleSubmitForm} className="space-y-5">
               {/* Gender — big toggle buttons */}
               <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                <span id="refval-gender-label" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                   Jenis Kelamin
-                </label>
-                <div className="grid grid-cols-2 gap-2">
+                </span>
+                <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby="refval-gender-label">
                   <button
                     type="button"
                     onClick={() => setFormData((p) => ({ ...p, gender: "MALE" }))}
@@ -676,12 +676,13 @@ function ReferenceValuesContent() {
 
               {/* Age range */}
               <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                <span id="refval-age-label" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                   Rentang Usia (tahun)
-                </label>
-                <div className="grid grid-cols-2 gap-3">
+                </span>
+                <div className="grid grid-cols-2 gap-3" role="group" aria-labelledby="refval-age-label">
                   <div>
                     <input
+                      aria-labelledby="refval-age-label refval-minAge-hint"
                       type="number"
                       min="0"
                       max="150"
@@ -690,10 +691,11 @@ function ReferenceValuesContent() {
                       className="w-full rounded-xl border border-border px-3 py-2.5 text-sm dark:bg-slate-800 dark:text-white"
                       placeholder="0"
                     />
-                    <span className="mt-1 block text-xs text-slate-400">Dari (default: 0)</span>
+                    <span id="refval-minAge-hint" className="mt-1 block text-xs text-slate-400">Dari (default: 0)</span>
                   </div>
                   <div>
                     <input
+                      aria-labelledby="refval-age-label refval-maxAge-hint"
                       type="number"
                       min="0"
                       max="150"
@@ -702,57 +704,60 @@ function ReferenceValuesContent() {
                       className="w-full rounded-xl border border-border px-3 py-2.5 text-sm dark:bg-slate-800 dark:text-white"
                       placeholder="150"
                     />
-                    <span className="mt-1 block text-xs text-slate-400">Sampai (default: 150 = semua)</span>
+                    <span id="refval-maxAge-hint" className="mt-1 block text-xs text-slate-400">Sampai (default: 150 = semua)</span>
                   </div>
                 </div>
               </div>
 
               {/* Normal range */}
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-800 dark:bg-emerald-900/10">
-                <label className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
-                  <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500" aria-hidden="true" />
+              <div className="rounded-xl border border-green-200 bg-green-50/50 p-4 dark:border-green-800 dark:bg-green-900/10">
+                <span id="refval-normal-label" className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-green-700 dark:text-green-400">
+                  <span className="inline-block h-2.5 w-2.5 rounded-full bg-green-500" aria-hidden="true" />
                   Rentang Normal (wajib)
-                </label>
-                <div className="grid grid-cols-2 gap-3">
+                </span>
+                <div className="grid grid-cols-2 gap-3" role="group" aria-labelledby="refval-normal-label">
                   <div>
                     <input
+                      aria-labelledby="refval-normal-label refval-minRef-hint"
                       type="number"
                       step="any"
                       required
                       value={formData.minRef}
                       onChange={(e) => setFormData((p) => ({ ...p, minRef: e.target.value }))}
-                      className="w-full rounded-xl border border-emerald-200 bg-card px-3 py-2.5 text-sm dark:border-emerald-700 dark:text-white"
+                      className="w-full rounded-xl border border-green-200 bg-card px-3 py-2.5 text-sm dark:border-green-700 dark:text-white"
                       placeholder="Contoh: 13.0"
                     />
-                    <span className="mt-1 block text-xs text-emerald-600 dark:text-emerald-500">Batas bawah normal</span>
+                    <span id="refval-minRef-hint" className="mt-1 block text-xs text-green-600 dark:text-green-500">Batas bawah normal</span>
                   </div>
                   <div>
                     <input
+                      aria-labelledby="refval-normal-label refval-maxRef-hint"
                       type="number"
                       step="any"
                       required
                       value={formData.maxRef}
                       onChange={(e) => setFormData((p) => ({ ...p, maxRef: e.target.value }))}
-                      className="w-full rounded-xl border border-emerald-200 bg-card px-3 py-2.5 text-sm dark:border-emerald-700 dark:text-white"
+                      className="w-full rounded-xl border border-green-200 bg-card px-3 py-2.5 text-sm dark:border-green-700 dark:text-white"
                       placeholder="Contoh: 17.0"
                     />
-                    <span className="mt-1 block text-xs text-emerald-600 dark:text-emerald-500">Batas atas normal</span>
+                    <span id="refval-maxRef-hint" className="mt-1 block text-xs text-green-600 dark:text-green-500">Batas atas normal</span>
                   </div>
                 </div>
               </div>
 
               {/* Critical range */}
               <div className="rounded-xl border border-red-200 bg-red-50/50 p-4 dark:border-red-800 dark:bg-red-900/10">
-                <label className="mb-1 flex items-center gap-1.5 text-sm font-semibold text-red-600 dark:text-red-400">
+                <span id="refval-critical-label" className="mb-1 flex items-center gap-1.5 text-sm font-semibold text-red-600 dark:text-red-400">
                   <span className="inline-block h-2.5 w-2.5 rounded-full bg-red-500" aria-hidden="true" />
                   Batas Kritis (opsional — untuk alert)
-                </label>
+                </span>
                 <p className="mb-3 text-xs text-red-500 dark:text-red-400/70">
                   Jika hasil melampaui batas ini, sistem akan memicu Critical Value Alert.
                 </p>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-3" role="group" aria-labelledby="refval-critical-label">
                   <div>
                     <input
+                      aria-labelledby="refval-critical-label refval-criticalMin-hint"
                       type="number"
                       step="any"
                       value={formData.criticalMin}
@@ -760,10 +765,11 @@ function ReferenceValuesContent() {
                       className="w-full rounded-xl border border-red-200 bg-card px-3 py-2.5 text-sm dark:border-red-700 dark:text-white"
                       placeholder="Contoh: 7.0"
                     />
-                    <span className="mt-1 block text-xs text-red-500">Kritis bawah (hasil &lt; ini = CRITICAL)</span>
+                    <span id="refval-criticalMin-hint" className="mt-1 block text-xs text-red-500">Kritis bawah (hasil &lt; ini = CRITICAL)</span>
                   </div>
                   <div>
                     <input
+                      aria-labelledby="refval-critical-label refval-criticalMax-hint"
                       type="number"
                       step="any"
                       value={formData.criticalMax}
@@ -771,7 +777,7 @@ function ReferenceValuesContent() {
                       className="w-full rounded-xl border border-red-200 bg-card px-3 py-2.5 text-sm dark:border-red-700 dark:text-white"
                       placeholder="Contoh: 20.0"
                     />
-                    <span className="mt-1 block text-xs text-red-500">Kritis atas (hasil &gt; ini = CRITICAL)</span>
+                    <span id="refval-criticalMax-hint" className="mt-1 block text-xs text-red-500">Kritis atas (hasil &gt; ini = CRITICAL)</span>
                   </div>
                 </div>
               </div>
@@ -916,7 +922,7 @@ function QualitativeReferenceSection({ testId, testName }: { testId: string; tes
 
   const flagColors: Record<string, string> = {
     NORMAL: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
-    LOW: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
+    LOW: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
     HIGH: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
     CRITICAL: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300",
   };
@@ -935,7 +941,7 @@ function QualitativeReferenceSection({ testId, testName }: { testId: string; tes
       ) : (
         <>
           {items.length > 0 && (
-            <div className="mb-4 overflow-hidden rounded-xl border border-border">
+            <div className="mb-4 overflow-x-auto rounded-xl border border-border">
               <table className="w-full text-sm">
                 <thead className="bg-slate-50 dark:bg-slate-900">
                   <tr>
@@ -1003,8 +1009,9 @@ function QualitativeReferenceSection({ testId, testName }: { testId: string; tes
           {/* Add form */}
           <div className="flex items-end gap-3">
             <div className="flex-1">
-              <label className="text-xs font-medium text-slate-600 dark:text-slate-400">Opsi Hasil</label>
+              <label htmlFor="refval-newOption" className="text-xs font-medium text-slate-600 dark:text-slate-400">Opsi Hasil</label>
               <input
+                id="refval-newOption"
                 type="text"
                 value={newOption}
                 onChange={(e) => setNewOption(e.target.value)}
@@ -1013,8 +1020,9 @@ function QualitativeReferenceSection({ testId, testName }: { testId: string; tes
               />
             </div>
             <div className="w-32">
-              <label className="text-xs font-medium text-slate-600 dark:text-slate-400">Flag</label>
+              <label htmlFor="refval-newFlag" className="text-xs font-medium text-slate-600 dark:text-slate-400">Flag</label>
               <select
+                id="refval-newFlag"
                 value={newFlag}
                 onChange={(e) => setNewFlag(e.target.value)}
                 className="mt-1 h-9 w-full rounded-lg border border-border bg-card px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus:border-brand dark:text-white"

@@ -64,7 +64,7 @@ function StepIndicator({ current }: { current: Step }) {
               <div
                 className={cn(
                   "flex h-9 w-9 items-center justify-center rounded-xl transition-colors",
-                  active ? "bg-brand text-white shadow-sm shadow-brand/30"
+                  active ? "bg-brand text-white shadow-sm"
                     : done ? "bg-brand/10 text-brand dark:bg-brand/20 dark:text-brand"
                     : "bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500"
                 )}
@@ -173,7 +173,7 @@ function VisitStep({
 
       {!selectedVisit && (
         <div className="flex items-start gap-3 rounded-xl bg-amber-50 p-4 dark:bg-amber-900/20">
-          <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+          <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-500" />
           <p className="text-sm text-amber-700 dark:text-amber-300">
             Pilih kunjungan terlebih dahulu untuk melanjutkan. Pasien akan otomatis terisi dari data kunjungan.
           </p>
@@ -381,7 +381,7 @@ function TestStep({
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
                             <span className={cn(
-                              "rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold",
+                              "rounded-md px-1.5 py-0.5 font-mono text-xs font-semibold",
                               selected ? "bg-brand/10 text-brand dark:bg-brand/20 dark:text-brand" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
                             )}>
                               {test.code}
@@ -459,12 +459,12 @@ function TestStep({
                     {panel.panelTests && panel.panelTests.length > 0 && (
                       <div className="mt-2 flex flex-wrap gap-1 pl-6">
                         {panel.panelTests.slice(0, 5).map((pt) => (
-                          <span key={pt.testId} className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                          <span key={pt.testId} className="rounded-md bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                             {pt.test?.code || pt.testId.slice(0, 6)}
                           </span>
                         ))}
                         {panel.panelTests.length > 5 && (
-                          <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                          <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                             +{panel.panelTests.length - 5} lainnya
                           </span>
                         )}
@@ -531,15 +531,15 @@ function ConfirmStep({
   const getResolutionBadge = (resolution: string) => {
     switch (resolution) {
       case "SPECIFIC":
-        return <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">Tarif Khusus</span>;
+        return <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-bold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">Tarif Khusus</span>;
       case "CLINIC_ONLY":
-        return <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[9px] font-bold text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">Tarif Klinik</span>;
+        return <span className="rounded bg-blue-100 px-1.5 py-0.5 text-xs font-bold text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">Tarif Klinik</span>;
       case "INSURANCE_ONLY":
-        return <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[9px] font-bold text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">Tarif Asuransi</span>;
+        return <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-xs font-bold text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">Tarif Asuransi</span>;
       case "DEFAULT":
-        return <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">Tarif Default</span>;
+        return <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">Tarif Default</span>;
       case "FALLBACK":
-        return <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">Harga Dasar</span>;
+        return <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">Harga Dasar</span>;
       default:
         return null;
     }
@@ -597,7 +597,7 @@ function ConfirmStep({
               <div className="flex items-center gap-2">
                 <Package className="h-3.5 w-3.5 text-brand" />
                 <span className="text-sm font-medium text-slate-800 dark:text-slate-200">{p.name}</span>
-                <span className="rounded bg-brand/10 px-1.5 py-0.5 text-[10px] font-medium text-brand">
+                <span className="rounded bg-brand/10 px-1.5 py-0.5 text-xs font-medium text-brand">
                   {p.panelTests?.length ?? 0} parameter
                 </span>
               </div>
@@ -612,7 +612,7 @@ function ConfirmStep({
             return (
             <div key={t.id} className="flex items-center justify-between px-4 py-3">
               <div className="flex items-center gap-2">
-                <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:bg-slate-800 dark:text-slate-400">{t.code}</span>
+                <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-400">{t.code}</span>
                 <span className="text-sm text-slate-800 dark:text-slate-200">{t.name}</span>
                 {serverItem && getResolutionBadge(serverItem.resolution)}
               </div>
@@ -907,24 +907,24 @@ function NewOrderPageInner() {
             </div>
             <div className="flex flex-wrap gap-1.5 max-w-xs justify-end">
               {selectedPanels.slice(0, 2).map((p) => (
-                <span key={p.id} className="flex items-center gap-1 rounded-full bg-brand/10 pl-2 pr-1 py-0.5 text-[11px] font-semibold text-brand dark:bg-brand/20 dark:text-brand">
+                <span key={p.id} className="flex items-center gap-1 rounded-full bg-brand/10 pl-2 pr-1 py-0.5 text-xs font-semibold text-brand dark:bg-brand/20 dark:text-brand">
                   <Package className="h-2.5 w-2.5" />
                   {p.name.length > 12 ? p.name.slice(0, 12) + "…" : p.name}
-                  <button onClick={() => togglePanel(p)} className="rounded-full hover:bg-brand/20 dark:hover:bg-brand/20 p-0.5">
+                  <button onClick={() => togglePanel(p)} className="relative touch-target rounded-full hover:bg-brand/20 dark:hover:bg-brand/20 p-0.5">
                     <X className="h-2.5 w-2.5" />
                   </button>
                 </span>
               ))}
               {selectedTests.slice(0, 3).map((t) => (
-                <span key={t.id} className="flex items-center gap-1 rounded-full bg-brand/10 pl-2 pr-1 py-0.5 text-[11px] font-semibold text-brand dark:bg-brand/20 dark:text-brand">
+                <span key={t.id} className="flex items-center gap-1 rounded-full bg-brand/10 pl-2 pr-1 py-0.5 text-xs font-semibold text-brand dark:bg-brand/20 dark:text-brand">
                   {t.code}
-                  <button onClick={() => toggleTest(t)} className="rounded-full hover:bg-brand/20 dark:hover:bg-brand/20 p-0.5">
+                  <button onClick={() => toggleTest(t)} className="relative touch-target rounded-full hover:bg-brand/20 dark:hover:bg-brand/20 p-0.5">
                     <X className="h-2.5 w-2.5" />
                   </button>
                 </span>
               ))}
               {(selectedTests.length + selectedPanels.length) > 5 && (
-                <span className="rounded-full bg-brand/20 px-2 py-0.5 text-[11px] font-semibold text-brand dark:bg-brand/20 dark:text-brand">
+                <span className="rounded-full bg-brand/20 px-2 py-0.5 text-xs font-semibold text-brand dark:bg-brand/20 dark:text-brand">
                   +{selectedTests.length + selectedPanels.length - 5}
                 </span>
               )}
@@ -951,7 +951,7 @@ function NewOrderPageInner() {
           </div>
           <button
             onClick={() => setErrorMessage(null)}
-            className="rounded-lg p-1 text-red-400 transition-colors hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-800"
+            className="relative touch-target rounded-lg p-1 text-red-400 transition-colors hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-800"
           >
             <X className="h-4 w-4" />
           </button>

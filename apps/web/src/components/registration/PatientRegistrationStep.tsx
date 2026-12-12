@@ -7,6 +7,7 @@ import { apiClient, parseApiErrors } from "@/lib/api";
 import type { Gender } from "@/types/patient";
 import { CascadingRegionSelector, type RegionValue } from "@/components/regions/CascadingRegionSelector";
 import type { PatientOption } from "@/types/visit";
+import { useFocusTrap } from "@/hooks/use-focus-trap";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -66,22 +67,29 @@ interface FormFieldProps {
   icon: React.ElementType;
   error?: string;
   required?: boolean;
+  /** Caption for a group of controls: renders `<span id="{id}-label">` for aria-labelledby instead of a label. */
+  group?: boolean;
   children: React.ReactNode;
 }
 
-function FormField({ label, id, icon: Icon, error, required, children }: FormFieldProps) {
+function FormField({ label, id, icon: Icon, error, required, group, children }: FormFieldProps) {
+  const captionClass = "mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300";
+  const caption = (
+    <>
+      <Icon className="h-3.5 w-3.5 text-slate-400" />
+      {label}
+      {required && <span className="text-red-500">*</span>}
+    </>
+  );
   return (
     <div>
-      <label
-        htmlFor={id}
-        className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300"
-      >
-        <Icon className="h-3.5 w-3.5 text-slate-400" />
-        {label}
-        {required && <span className="text-red-500">*</span>}
-      </label>
+      {group ? (
+        <span id={`${id}-label`} className={captionClass}>{caption}</span>
+      ) : (
+        <label htmlFor={id} className={captionClass}>{caption}</label>
+      )}
       {children}
-      {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
+      {error && <p id={`${id}-error`} className="mt-1 text-xs text-red-500">{error}</p>}
     </div>
   );
 }
@@ -112,6 +120,7 @@ export function PatientRegistrationStep({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
   const [showPreview, setShowPreview] = useState(false);
+  const previewTrapRef = useFocusTrap(showPreview, () => setShowPreview(false));
 
   // UX-REG-05: Check NIK duplicate when user finishes typing (16 digits)
   useEffect(() => {
@@ -344,6 +353,8 @@ export function PatientRegistrationStep({
                     setForm({ ...form, nik: digits });
                     if (errors.nik) setErrors((prev) => ({ ...prev, nik: undefined }));
                   }}
+                  aria-invalid={!!errors.nik}
+                  aria-describedby={errors.nik ? "reg-nik-error" : undefined}
                   className={cn(inputClass, errors.nik && "border-red-400 focus:border-red-400 focus:ring-red-400/20")}
                 />
               </FormField>
@@ -360,6 +371,8 @@ export function PatientRegistrationStep({
                     setForm({ ...form, name: e.target.value });
                     if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
                   }}
+                  aria-invalid={!!errors.name}
+                  aria-describedby={errors.name ? "reg-name-error" : undefined}
                   className={cn(inputClass, errors.name && "border-red-400 focus:border-red-400 focus:ring-red-400/20")}
                 />
               </FormField>
@@ -375,13 +388,20 @@ export function PatientRegistrationStep({
                     setForm({ ...form, dob: e.target.value });
                     if (errors.dob) setErrors((prev) => ({ ...prev, dob: undefined }));
                   }}
+                  aria-invalid={!!errors.dob}
+                  aria-describedby={errors.dob ? "reg-dob-error" : undefined}
                   className={cn(inputClass, errors.dob && "border-red-400 focus:border-red-400 focus:ring-red-400/20")}
                 />
               </FormField>
 
               {/* Gender */}
-              <FormField label="Jenis Kelamin" id="reg-gender" icon={User} error={errors.gender} required>
-                <div className="mt-0 flex gap-3">
+              <FormField label="Jenis Kelamin" id="reg-gender" icon={User} error={errors.gender} required group>
+                <div
+                  role="radiogroup"
+                  aria-labelledby="reg-gender-label"
+                  aria-invalid={!!errors.gender}
+                  className="mt-0 flex gap-3"
+                >
                   {(["MALE", "FEMALE"] as Gender[]).map((g) => (
                     <label
                       key={g}
@@ -398,6 +418,7 @@ export function PatientRegistrationStep({
                         value={g}
                         checked={form.gender === g}
                         onChange={() => setForm({ ...form, gender: g })}
+                        aria-describedby={errors.gender ? "reg-gender-error" : undefined}
                         className="sr-only"
                       />
                       {g === "MALE" ? "♂ Laki-laki" : "♀ Perempuan"}
@@ -424,6 +445,8 @@ export function PatientRegistrationStep({
                   placeholder="08xxxxxxxxxx"
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, "") })}
+                  aria-invalid={!!errors.phone}
+                  aria-describedby={errors.phone ? "reg-phone-error" : undefined}
                   className={cn(inputClass, errors.phone && "border-red-400 focus:border-red-400 focus:ring-red-400/20")}
                 />
               </FormField>
@@ -436,6 +459,8 @@ export function PatientRegistrationStep({
                   placeholder="email@contoh.com"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  aria-invalid={!!errors.email}
+                  aria-describedby={errors.email ? "reg-email-error" : undefined}
                   className={cn(inputClass, errors.email && "border-red-400 focus:border-red-400 focus:ring-red-400/20")}
                 />
               </FormField>
@@ -456,6 +481,8 @@ export function PatientRegistrationStep({
                   id="reg-address"
                   rows={2}
                   placeholder="Jl. nama jalan, No. RT/RW"
+                  aria-invalid={!!errors.address}
+                  aria-describedby={errors.address ? "reg-address-error" : undefined}
                   value={form.address}
                   onChange={(e) => setForm({ ...form, address: e.target.value })}
                   className={cn(
@@ -466,18 +493,18 @@ export function PatientRegistrationStep({
               </FormField>
 
               {/* Cascading Region Selector */}
-              <div>
-                <label className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
+              <div role="group" aria-labelledby="reg-region-label" aria-describedby={errors.region ? "reg-region-error" : undefined}>
+                <span id="reg-region-label" className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
                   <Building className="h-3.5 w-3.5 text-slate-400" />
                   Wilayah Administratif
                   <span className="text-xs text-slate-400 font-normal">(opsional)</span>
-                </label>
+                </span>
                 <CascadingRegionSelector
                   value={regionValue}
                   onChange={handleRegionChange}
                 />
                 {errors.region && (
-                  <p className="mt-2 text-xs text-red-500">{errors.region}</p>
+                  <p id="reg-region-error" className="mt-2 text-xs text-red-500">{errors.region}</p>
                 )}
               </div>
             </div>
@@ -584,7 +611,7 @@ export function PatientRegistrationStep({
             type="button"
             onClick={() => { if (validate()) setShowPreview(true); }}
             disabled={isSubmitting || !isFormValid}
-            className="flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand/20 transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? (
               <>
@@ -602,8 +629,14 @@ export function PatientRegistrationStep({
       {showPreview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setShowPreview(false)} />
-          <div className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Konfirmasi Data Pasien</h3>
+          <div
+            ref={previewTrapRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="patient-preview-title"
+            className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200"
+          >
+            <h3 id="patient-preview-title" className="text-lg font-bold text-slate-900 dark:text-white">Konfirmasi Data Pasien</h3>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Periksa kembali data sebelum mendaftarkan</p>
 
             <div className="mt-4 space-y-3 rounded-xl bg-slate-50 p-4 text-sm dark:bg-slate-800">

@@ -104,12 +104,12 @@ export function AiPreQcPanel({ orderId, draftResults }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={cn(
-                "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold",
+                "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold",
                 data.overallStatus === "HOLD"
                   ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
                   : data.overallStatus === "REVIEW"
                     ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
-                    : "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
+                    : "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
               )}
             >
               {data.overallStatus === "PASS" ? (
@@ -123,7 +123,7 @@ export function AiPreQcPanel({ orderId, draftResults }: Props) {
                   ? "PERLU REVIEW ANALIS"
                   : "LOLOS PRE-QC"}
             </span>
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
               {providerLabel(data.provider, data.model)} • UU PDP Guarded
             </span>
           </div>
@@ -149,7 +149,7 @@ export function AiPreQcPanel({ orderId, draftResults }: Props) {
                       {alert.testCode} — {alert.testName}
                     </span>
                     {alert.shouldRepeatTest && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-700 dark:bg-red-900/40 dark:text-red-300">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-900/40 dark:text-red-300">
                         <RotateCcw className="h-2.5 w-2.5" />
                         Saran Repeat Test
                       </span>

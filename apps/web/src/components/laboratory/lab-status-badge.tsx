@@ -16,44 +16,43 @@ interface StatusConfig {
   className: string;
 }
 
+// Neo-brutalism: flat saturated fills, identical in light and dark mode.
 const STATUS_MAP: Record<OrderStatus, StatusConfig> = {
   PENDING_PAYMENT: {
     label: "Menunggu Bayar",
-    className: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
+    className: "bg-amber-400 text-neutral-950",
   },
   PAYMENT_OVERDUE: {
     label: "Jatuh Tempo",
-    className: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
+    className: "bg-orange-400 text-neutral-950",
   },
   PAID: {
     label: "Terbayar",
-    className: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
+    className: "bg-blue-400 text-neutral-950",
   },
   SAMPLE_COLLECTED: {
     label: "Sampel Diterima",
-    className: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300",
+    className: "bg-indigo-300 text-neutral-950",
   },
   IN_ANALYSIS: {
     label: "Proses Analisa",
-    className:
-      "bg-brand/10 text-brand dark:bg-brand/20 dark:text-brand-text-dark",
+    className: "bg-brand text-brand-foreground",
   },
   VERIFIED: {
     label: "Terverifikasi",
-    className:
-      "bg-verified/10 text-verified-foreground dark:bg-verified/20 dark:text-verified-foreground-dark",
+    className: "bg-verified text-white",
   },
   APPROVED: {
     label: "Disetujui",
-    className: "bg-brand/10 text-brand dark:bg-brand-light dark:text-brand",
+    className: "bg-brand text-brand-foreground",
   },
   NOTIFIED: {
     label: "Terkirim",
-    className: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
+    className: "bg-green-400 text-neutral-950",
   },
   CANCELLED: {
     label: "Dibatalkan",
-    className: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
+    className: "bg-red-600 text-white",
   },
 };
 
@@ -72,7 +71,7 @@ export function LabStatusBadge({ status, className }: LabStatusBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold",
+        "inline-flex items-center rounded-md border-2 border-border px-2 py-0.5 text-xs font-semibold",
         config.className,
         className
       )}

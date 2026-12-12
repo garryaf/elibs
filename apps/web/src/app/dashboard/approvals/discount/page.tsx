@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useId } from "react";
 import {
   Percent,
   Plus,
@@ -52,6 +52,7 @@ function DecisionDialog({
 }) {
   const [comment, setComment] = useState("");
   const focusTrapRef = useFocusTrap(open, onCancel);
+  const commentId = useId();
 
   if (!open) return null;
 
@@ -66,10 +67,11 @@ function DecisionDialog({
         <h3 className="text-lg font-bold text-foreground">{title}</h3>
         <p className="mt-2 text-sm text-muted-foreground">{description}</p>
         <div className="mt-4">
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor={commentId} className="mb-1 block text-xs font-medium text-muted-foreground">
             Komentar
           </label>
           <textarea
+            id={commentId}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder="Tambahkan komentar (opsional)..."
@@ -142,10 +144,11 @@ function DiscountRequestForm({ onClose }: { onClose: () => void }) {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="discount-orderId" className="mb-1 block text-xs font-medium text-muted-foreground">
             Order ID *
           </label>
           <input
+            id="discount-orderId"
             type="text"
             required
             value={form.orderId}
@@ -155,10 +158,11 @@ function DiscountRequestForm({ onClose }: { onClose: () => void }) {
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="discount-discountPercent" className="mb-1 block text-xs font-medium text-muted-foreground">
             Persentase Diskon (%) *
           </label>
           <input
+            id="discount-discountPercent"
             type="number"
             required
             min="0.01"
@@ -171,10 +175,11 @@ function DiscountRequestForm({ onClose }: { onClose: () => void }) {
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="discount-discountAmount" className="mb-1 block text-xs font-medium text-muted-foreground">
             Jumlah Diskon (Rp) *
           </label>
           <input
+            id="discount-discountAmount"
             type="number"
             required
             min="0.01"
@@ -186,10 +191,11 @@ function DiscountRequestForm({ onClose }: { onClose: () => void }) {
           />
         </div>
         <div className="sm:col-span-2">
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="discount-discountReason" className="mb-1 block text-xs font-medium text-muted-foreground">
             Alasan Diskon *
           </label>
           <textarea
+            id="discount-discountReason"
             required
             value={form.discountReason}
             onChange={(e) => setForm({ ...form, discountReason: e.target.value })}
@@ -516,9 +522,9 @@ export default function DiscountApprovalPage() {
             </h3>
             {pendingItems.length === 0 ? (
               <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 px-4 text-center">
-                <div className="relative mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                  <ShieldCheck className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
-                  <div className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
+                <div className="relative mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-green-500/10 text-green-600 dark:text-green-400">
+                  <ShieldCheck className="h-8 w-8 text-green-600 dark:text-green-400" />
+                  <div className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-green-500/20 text-green-600 dark:text-green-400">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                   </div>
                 </div>

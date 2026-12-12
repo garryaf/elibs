@@ -78,7 +78,7 @@ export function ColumnToggle({ columns, visibility, onChange, className }: Colum
         <Columns className="h-3.5 w-3.5" />
         <span>Kolom</span>
         {hiddenCount > 0 && (
-          <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-white">
+          <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-xs font-bold text-white">
             {hiddenCount}
           </span>
         )}
@@ -140,11 +140,11 @@ export function ColumnToggle({ columns, visibility, onChange, className }: Colum
                           : "border-slate-300 bg-card dark:border-slate-600"
                       )}
                     >
-                      {isVisible && <Check className="h-2.5 w-2.5 text-white" />}
+                      {isVisible && <Check className="h-2.5 w-2.5 text-brand-foreground" />}
                     </span>
                     <span className="flex-1 text-left">{col.label}</span>
                     {col.required && (
-                      <span className="text-[10px] text-slate-300 dark:text-slate-600">Wajib</span>
+                      <span className="text-xs text-slate-300 dark:text-slate-600">Wajib</span>
                     )}
                   </button>
                 </li>

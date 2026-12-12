@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { QueryProvider } from "@/providers/query-provider";
+import { ThemeSync } from "@/providers/theme-sync";
 
 const plusJakarta = localFont({
   src: "../fonts/PlusJakartaSans-Variable.ttf",
   variable: "--font-sans",
-  weight: "400 700",
+  weight: "400 800",
   display: "swap",
 });
 
@@ -23,10 +25,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`h-full antialiased ${plusJakarta.variable}`}>
+    <html lang="id" className={`h-full antialiased ${plusJakarta.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col font-sans">
         <QueryProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <ThemeSync />
+            {children}
+          </AuthProvider>
         </QueryProvider>
       </body>
     </html>

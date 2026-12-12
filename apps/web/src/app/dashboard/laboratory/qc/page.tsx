@@ -136,7 +136,7 @@ function TestStatusTable({ statuses }: { statuses: QCTestStatus[] }) {
               <td className="px-4 py-3">
                 <QCStatusBadge passed={status.passed} />
                 {!status.passed && status.violatedRule && (
-                  <span className="ml-2 text-[11px] text-red-500">
+                  <span className="ml-2 text-xs text-red-500">
                     ({status.violatedRule})
                   </span>
                 )}
@@ -281,10 +281,11 @@ function RegisterSampleForm({ onClose }: { onClose: () => void }) {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="qc-name" className="mb-1 block text-xs font-medium text-muted-foreground">
             Nama Sample *
           </label>
           <input
+            id="qc-name"
             type="text"
             required
             value={form.name}
@@ -294,10 +295,11 @@ function RegisterSampleForm({ onClose }: { onClose: () => void }) {
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="qc-lotNumber" className="mb-1 block text-xs font-medium text-muted-foreground">
             Lot Number *
           </label>
           <input
+            id="qc-lotNumber"
             type="text"
             required
             value={form.lotNumber}
@@ -307,10 +309,11 @@ function RegisterSampleForm({ onClose }: { onClose: () => void }) {
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="qc-manufacturer" className="mb-1 block text-xs font-medium text-muted-foreground">
             Manufacturer
           </label>
           <input
+            id="qc-manufacturer"
             type="text"
             value={form.manufacturer}
             onChange={(e) => setForm({ ...form, manufacturer: e.target.value })}
@@ -319,10 +322,11 @@ function RegisterSampleForm({ onClose }: { onClose: () => void }) {
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="qc-level" className="mb-1 block text-xs font-medium text-muted-foreground">
             Level *
           </label>
           <select
+            id="qc-level"
             value={form.level}
             onChange={(e) =>
               setForm({ ...form, level: Number(e.target.value) })
@@ -335,10 +339,11 @@ function RegisterSampleForm({ onClose }: { onClose: () => void }) {
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="qc-expiryDate" className="mb-1 block text-xs font-medium text-muted-foreground">
             Tanggal Expired *
           </label>
           <input
+            id="qc-expiryDate"
             type="date"
             required
             value={form.expiryDate}
@@ -418,10 +423,11 @@ function LeveyJenningsSection({
     <div className="space-y-4">
       {/* Sample Selector */}
       <div className="flex items-center gap-3">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label htmlFor="qc-sample-select" className="text-xs font-medium text-muted-foreground">
           QC Sample:
         </label>
         <select
+          id="qc-sample-select"
           value={selectedSampleId}
           onChange={(e) => setSelectedSampleId(e.target.value)}
           className="h-9 rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"

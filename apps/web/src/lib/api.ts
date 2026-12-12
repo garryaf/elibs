@@ -25,6 +25,13 @@ export const STORAGE_KEYS = {
   USER: "elis_user",
 } as const;
 
+export const NETWORK_ERROR_MESSAGE = "Server tidak dapat dihubungi. Coba lagi.";
+
+// Same shape as `{ status, ...data }` from the backend envelope, so parseApiErrors and callers keep working.
+function unreachableError(status: number, errorCode: "NETWORK_ERROR" | "INVALID_RESPONSE") {
+  return { status, success: false, message: NETWORK_ERROR_MESSAGE, errorCode, errors: [] };
+}
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface ApiResponse<T = unknown> {
@@ -166,6 +173,23 @@ class ApiClient {
     }
   }
 
+  private async send(endpoint: string, init: RequestInit): Promise<Response> {
+    try {
+      return await fetch(`${this.baseUrl}${endpoint}`, init);
+    } catch {
+      throw unreachableError(0, "NETWORK_ERROR");
+    }
+  }
+
+  // The Next proxy answers plain text "Internal Server Error" when the API is down.
+  private async readJson(response: Response) {
+    try {
+      return await response.json();
+    } catch {
+      throw unreachableError(response.status, "INVALID_RESPONSE");
+    }
+  }
+
   private async request<T>(
     endpoint: string,
     options: RequestInit = {}
@@ -181,7 +205,7 @@ class ApiClient {
       headers["Authorization"] = `Bearer ${token}`;
     }
 
-    const response = await fetch(`${this.baseUrl}${endpoint}`, {
+    const response = await this.send(endpoint, {
       ...options,
       credentials: "include",
       headers,
@@ -202,12 +226,12 @@ class ApiClient {
 
       if (refreshed) {
         // Retry original request — updated HttpOnly cookie is sent automatically
-        const retryResponse = await fetch(`${this.baseUrl}${endpoint}`, {
+        const retryResponse = await this.send(endpoint, {
           ...options,
           credentials: "include",
           headers,
         });
-        const retryData = await retryResponse.json();
+        const retryData = await this.readJson(retryResponse);
         if (!retryResponse.ok) {
           throw { status: retryResponse.status, ...retryData };
         }
@@ -223,7 +247,7 @@ class ApiClient {
       }
     }
 
-    const data = await response.json();
+    const data = await this.readJson(response);
 
     if (!response.ok) {
       throw { status: response.status, ...data };

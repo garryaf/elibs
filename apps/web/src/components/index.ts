@@ -1,5 +1,4 @@
-export { Button } from "./button";
-export type { ButtonProps } from "./button";
+export { Button, buttonVariants } from "./ui/button";
 export { Skeleton, TableSkeleton, CardSkeleton, StatsCardSkeleton, StatsCardsSkeleton } from "./skeleton";
 export { PatientAvatar } from "./patients/PatientAvatar";
 export type { PatientAvatarProps } from "./patients/PatientAvatar";

@@ -5,6 +5,7 @@ import { Search, Edit, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TableSkeleton } from "@/components/skeleton";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { cn } from "@/lib/utils";
 
 export interface Column {
@@ -181,7 +182,7 @@ function MasterDataTableRow({
             {col.render ? col.render(row[col.key], row) : renderCellValue(row[col.key])}
             {col.key === "name" && isDuplicate && (
               <span
-                className="ml-2 inline-flex items-center rounded bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
+                className="ml-2 inline-flex items-center rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
                 title="Nama duplikat dengan tes lain"
               >
                 DUPLIKAT
@@ -299,7 +300,7 @@ function Pagination({ currentPage, totalPages, onPageChange }: PaginationProps) 
               className={cn(
                 "flex h-7 w-7 items-center justify-center rounded-lg text-sm font-medium transition-colors",
                 currentPage === item
-                  ? "bg-brand text-white shadow-sm shadow-brand/30"
+                  ? "border-2 border-border bg-brand text-white shadow-sm"
                   : "border border-border bg-card text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800"
               )}
               aria-label={`Halaman ${item}`}
@@ -340,11 +341,13 @@ export function MasterDataTable({
   const [expandedRowId, setExpandedRowId] = useState<string | number | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [prevData, setPrevData] = useState(data);
+  const [confirmBulkOpen, setConfirmBulkOpen] = useState(false);
 
   // Reset selection when data changes without triggering cascading effect renders
   if (prevData !== data) {
     setPrevData(data);
     setSelectedIds(new Set());
+    setConfirmBulkOpen(false);
   }
 
   // Debounced search
@@ -373,10 +376,7 @@ export function MasterDataTable({
 
   const handleBulkDeleteConfirm = () => {
     if (!onBulkDelete || selectedIds.size === 0) return;
-    if (confirm(`Hapus ${selectedIds.size} data yang dipilih?`)) {
-      onBulkDelete(Array.from(selectedIds));
-      setSelectedIds(new Set());
-    }
+    setConfirmBulkOpen(true);
   };
 
   const totalPages = meta?.totalPages ?? (meta ? Math.ceil(meta.total / meta.limit) : 1);
@@ -387,7 +387,8 @@ export function MasterDataTable({
   if (isLoading) {
     return (
       <div className="space-y-4">
-        {onSearch && <SearchInput disabled />}
+        {/* Same position as the loaded SearchInput: passing value keeps the Base UI Input controlled across the switch */}
+        {onSearch && <SearchInput value={searchValue} disabled />}
         <TableSkeleton rows={5} cols={columns.length + 1} />
       </div>
     );
@@ -411,6 +412,18 @@ export function MasterDataTable({
           onCancel={() => setSelectedIds(new Set())}
         />
       )}
+
+      <ConfirmDialog
+        open={confirmBulkOpen}
+        title="Hapus Data Terpilih"
+        description={`Hapus ${selectedIds.size} data yang dipilih?`}
+        onConfirm={() => {
+          onBulkDelete?.(Array.from(selectedIds));
+          setSelectedIds(new Set());
+          setConfirmBulkOpen(false);
+        }}
+        onCancel={() => setConfirmBulkOpen(false)}
+      />
 
       {/* Table */}
       <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">

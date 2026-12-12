@@ -41,7 +41,7 @@ function FlagBadge({ flag }: { flag: string | null }) {
 
   const colorMap: Record<string, string> = {
     HIGH: "bg-amber-100 text-amber-800",
-    LOW: "bg-blue-100 text-blue-800",
+    LOW: "bg-amber-100 text-amber-800",
     CRITICAL: "bg-red-100 text-red-800",
   };
 

@@ -62,7 +62,7 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen bg-muted flex flex-col items-center justify-center p-4">
+    <main className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-primary tracking-tight">
@@ -73,19 +73,19 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <Card className="shadow-lg border-none bg-background">
-          <form onSubmit={handleSubmit}>
+        <Card className="border-3 border-border bg-card shadow-xl">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <CardHeader>
-              <CardTitle className="text-2xl font-semibold">Sign In</CardTitle>
+              <CardTitle className="text-2xl font-bold">Masuk</CardTitle>
               <CardDescription>
-                Enter your email and password to access the portal.
+                Masukkan email dan password untuk mengakses portal.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {error && (
                 <div
                   role="alert"
-                  className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+                  className="rounded-lg border-2 border-border bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
                 >
                   {error}
                 </div>
@@ -124,14 +124,14 @@ export default function LoginPage() {
             <CardFooter className="flex flex-col gap-4">
               <Button
                 type="submit"
-                className="w-full h-11 text-base font-medium"
+                className="w-full h-11 text-base"
                 disabled={isLoading}
               >
-                {isLoading ? "Signing in..." : "Log In to eLIS"}
+                {isLoading ? "Memproses..." : "Masuk ke eLIS"}
               </Button>
               <p className="text-xs text-center text-muted-foreground">
-                By logging in, you agree to our Terms of Service and Privacy
-                Policy.
+                Dengan masuk, Anda menyetujui Ketentuan Layanan dan Kebijakan
+                Privasi kami.
               </p>
             </CardFooter>
           </form>

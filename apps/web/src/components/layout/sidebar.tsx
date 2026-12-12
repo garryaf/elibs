@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth-context";
+import { useFocusTrap } from "@/hooks/use-focus-trap";
 import {
   LayoutDashboard,
   Users,
@@ -235,6 +236,7 @@ export function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
   const pathname = usePathname();
   const { user } = useAuth();
   const userRole = (user?.role || "KASIR") as RoleKey;
+  const drawerRef = useFocusTrap(!!mobileOpen, onMobileClose);
 
   // Track which groups are open
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
@@ -264,7 +266,7 @@ export function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
     );
   };
 
-  const sidebarContent = (
+  const renderSidebarContent = (idPrefix: string) => (
     <>
       <nav aria-label="Menu Utama" className="flex h-full flex-col overflow-y-auto px-4 py-6">
         {menuGroups.map((group) => {
@@ -272,12 +274,15 @@ export function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
           if (visibleItems.length === 0) return null;
 
           const isOpen = openGroups[group.label] || isGroupActive(group);
+          const groupId = `${idPrefix}-nav-${group.label.toLowerCase()}`;
 
           return (
             <div key={group.label} className="mb-3">
               <button
                 onClick={() => toggleGroup(group.label)}
-                className="flex w-full items-center justify-between px-2 py-1.5 text-xs font-bold tracking-wider text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 transition-colors"
+                aria-expanded={isOpen}
+                aria-controls={groupId}
+                className="flex w-full items-center justify-between px-2 py-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
               >
                 <span>{group.label}</span>
                 <ChevronDown
@@ -289,7 +294,7 @@ export function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
               </button>
 
               {isOpen && (
-                <ul className="mt-1 space-y-0.5 font-medium">
+                <ul id={groupId} className="mt-1 space-y-0.5 font-medium">
                   {visibleItems.map((item) => {
                     const isActive =
                       pathname === item.href ||
@@ -301,16 +306,17 @@ export function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
                         <Link
                           href={item.href}
                           onClick={onMobileClose}
+                          aria-current={isActive ? "page" : undefined}
                           className={cn(
-                            "group flex items-center rounded-xl px-3 py-2.5 text-slate-600 hover:bg-white hover:text-brand hover:shadow-sm dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-brand transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-200 ease-in-out",
+                            "group flex items-center rounded-lg border-2 border-transparent px-3 py-2.5 text-foreground/80 hover:border-border hover:bg-muted hover:text-foreground transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-150 ease-in-out",
                             isActive &&
-                              "bg-card text-brand shadow-sm ring-1 ring-brand/20 dark:text-brand dark:ring-brand/30"
+                              "border-border bg-brand font-semibold text-brand-foreground shadow-xs hover:bg-brand-dark hover:text-brand-foreground"
                           )}
                         >
                           <Icon
                             className={cn(
-                              "h-5 w-5 text-slate-400 transition-colors duration-200 group-hover:text-brand dark:text-slate-500 dark:group-hover:text-brand",
-                              isActive && "text-brand"
+                              "h-5 w-5 text-muted-foreground transition-colors duration-150 group-hover:text-foreground",
+                              isActive && "text-brand-foreground group-hover:text-brand-foreground"
                             )}
                           />
                           <span className="ml-3 text-sm">{item.name}</span>
@@ -325,7 +331,7 @@ export function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
         })}
       </nav>
       <div className="p-4 border-t border-border text-center">
-        <p className="text-[10px] font-medium tracking-wider text-slate-400">eLIS ENTERPRISE v1.0</p>
+        <p className="text-xs font-medium tracking-wider text-slate-400">eLIS ENTERPRISE v1.0</p>
       </div>
     </>
   );
@@ -334,21 +340,29 @@ export function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
     <>
       {/* Desktop sidebar - always visible on lg+ */}
       <aside className="fixed left-0 top-0 z-40 hidden h-screen w-64 flex-col border-r border-border bg-slate-50 pt-16 transition-colors duration-300 dark:bg-slate-950 lg:flex">
-        {sidebarContent}
+        {renderSidebarContent("desktop")}
       </aside>
 
       {/* Mobile sidebar overlay - visible when mobileOpen is true on <lg */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        // Dialog semantics sit on this wrapper because role="dialog" is not an allowed role on <aside>
+        <div
+          ref={drawerRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="mobile-sidebar-title"
+          className="fixed inset-0 z-50 lg:hidden"
+        >
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/50"
             onClick={onMobileClose}
             aria-hidden="true"
           />
           {/* Drawer */}
           <aside className="fixed inset-y-0 left-0 z-50 w-64 flex-col border-r border-border bg-card shadow-xl overflow-y-auto">
-            {sidebarContent}
+            <h2 id="mobile-sidebar-title" className="sr-only">Menu navigasi</h2>
+            {renderSidebarContent("mobile")}
           </aside>
         </div>
       )}

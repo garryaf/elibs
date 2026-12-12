@@ -91,7 +91,7 @@ export default function SystemSettingsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-brand" />
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand/20 border-t-brand" />
         <span className="ml-3 text-sm text-slate-500">Memuat pengaturan...</span>
       </div>
     );
@@ -142,10 +142,11 @@ export default function SystemSettingsPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {/* Host */}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label htmlFor="system-host" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 SMTP Host
               </label>
               <input
+                id="system-host"
                 type="text"
                 value={settings.host}
                 onChange={(e) => updateField("host", e.target.value)}
@@ -156,10 +157,11 @@ export default function SystemSettingsPage() {
 
             {/* Port */}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label htmlFor="system-port" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 Port
               </label>
               <input
+                id="system-port"
                 type="number"
                 value={settings.port}
                 onChange={(e) => updateField("port", parseInt(e.target.value) || 587)}
@@ -170,10 +172,11 @@ export default function SystemSettingsPage() {
 
             {/* Username */}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label htmlFor="system-username" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 Username
               </label>
               <input
+                id="system-username"
                 type="text"
                 value={settings.username}
                 onChange={(e) => updateField("username", e.target.value)}
@@ -184,10 +187,11 @@ export default function SystemSettingsPage() {
 
             {/* Password */}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label htmlFor="system-password" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 Password
               </label>
               <input
+                id="system-password"
                 type="password"
                 value={settings.password}
                 onChange={(e) => updateField("password", e.target.value)}
@@ -198,10 +202,11 @@ export default function SystemSettingsPage() {
 
             {/* From Email */}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label htmlFor="system-fromEmail" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 From Email
               </label>
               <input
+                id="system-fromEmail"
                 type="email"
                 value={settings.fromEmail}
                 onChange={(e) => updateField("fromEmail", e.target.value)}
@@ -212,10 +217,11 @@ export default function SystemSettingsPage() {
 
             {/* From Name */}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label htmlFor="system-fromName" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 From Name
               </label>
               <input
+                id="system-fromName"
                 type="text"
                 value={settings.fromName}
                 onChange={(e) => updateField("fromName", e.target.value)}

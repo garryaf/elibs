@@ -6,6 +6,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, AlertCircle, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { ToastContainer } from "@/components/ui/ToastContainer";
 import { MasterDataTable } from "@/components/master-data/MasterDataTable";
 import { MasterDataFormModal } from "@/components/master-data/MasterDataFormModal";
@@ -599,12 +600,15 @@ function DeleteConfirmDialog({
   onClose,
   onConfirm,
 }: DeleteConfirmDialogProps) {
+  const trapRef = useFocusTrap(!!item, onClose);
+
   if (!item) return null;
 
   const itemName = (item.name as string) ?? (item.code as string) ?? "item ini";
 
   return (
     <div
+      ref={trapRef}
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       role="alertdialog"
       aria-modal="true"
@@ -685,6 +689,7 @@ interface ImportPreviewDialogProps {
 
 function ImportPreviewDialog({ entity, preview, onClose, onNotify }: ImportPreviewDialogProps) {
   const [importing, setImporting] = useState(false);
+  const trapRef = useFocusTrap(!!preview, onClose);
 
   if (!preview) return null;
 
@@ -745,8 +750,14 @@ function ImportPreviewDialog({ entity, preview, onClose, onNotify }: ImportPrevi
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-2xl rounded-2xl border border-border bg-card p-6 shadow-2xl max-h-[80vh] overflow-hidden flex flex-col">
-        <h3 className="text-lg font-bold text-slate-900 dark:text-white">Preview Import</h3>
+      <div
+        ref={trapRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="import-preview-title"
+        className="relative z-10 w-full max-w-2xl rounded-2xl border border-border bg-card p-6 shadow-2xl max-h-[80vh] overflow-hidden flex flex-col"
+      >
+        <h3 id="import-preview-title" className="text-lg font-bold text-slate-900 dark:text-white">Preview Import</h3>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           File: <span className="font-medium">{preview.file.name}</span> — menampilkan{" "}
           {preview.rows.length} baris pertama
@@ -911,7 +922,7 @@ function EntityHeaderActions({
       )}
       <Button
         onClick={onOpenCreate}
-        className="gap-2 rounded-xl bg-brand px-4 py-2.5 text-white shadow-sm shadow-brand/20 hover:bg-brand-dark"
+        className="gap-2 rounded-xl bg-brand px-4 py-2.5 text-white shadow-sm hover:bg-brand-dark"
       >
         <Plus className="h-4 w-4" />
         Tambah

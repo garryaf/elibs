@@ -79,12 +79,12 @@ function PatientAuditHistory({ patientId }: { patientId: string }) {
               <div key={log.id} className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-800/50">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-slate-700 dark:text-slate-300">{log.action}</span>
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-xs text-slate-400">
                     {new Date(log.timestamp).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                   </span>
                 </div>
                 {log.newValues && typeof log.newValues === "object" && (
-                  <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 truncate">
                     {Object.entries(log.newValues as Record<string, unknown>).slice(0, 3).map(([k, v]) => `${k}: ${v}`).join(", ")}
                   </p>
                 )}
@@ -608,7 +608,7 @@ export default function PatientsPage() {
               setEditingPatient(null);
               setIsModalOpen(true);
             }}
-            className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand/20 transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md hover:shadow-brand/20 active:scale-[0.98]"
+            className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md active:scale-[0.98]"
           >
             <UserPlus className="h-4 w-4" />
             Daftarkan Pasien
@@ -625,7 +625,7 @@ export default function PatientsPage() {
             <span className="flex-1">{updateError}</span>
             <button
               onClick={() => setUpdateError(null)}
-              className="ml-2 shrink-0 rounded-lg p-1 text-red-600 hover:bg-red-100 dark:text-red-400 dark:hover:bg-red-800/50"
+              className="relative touch-target ml-2 shrink-0 rounded-lg p-1 text-red-600 hover:bg-red-100 dark:text-red-400 dark:hover:bg-red-800/50"
               aria-label="Tutup pesan error"
             >
               <X className="h-4 w-4" />
@@ -637,13 +637,13 @@ export default function PatientsPage() {
         {successMessage && (
           <div
             role="status"
-            className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300"
+            className="flex items-center gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-900/30 dark:text-green-300"
           >
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span className="flex-1">{successMessage}</span>
             <button
               onClick={() => setSuccessMessage(null)}
-              className="ml-2 shrink-0 rounded-lg p-1 text-emerald-600 hover:bg-emerald-100 dark:text-emerald-400 dark:hover:bg-emerald-800/50"
+              className="relative touch-target ml-2 shrink-0 rounded-lg p-1 text-green-600 hover:bg-green-100 dark:text-green-400 dark:hover:bg-green-800/50"
               aria-label="Tutup pesan sukses"
             >
               <X className="h-4 w-4" />
@@ -758,8 +758,9 @@ export default function PatientsPage() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {/* Gender */}
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">Jenis Kelamin</label>
+                <label htmlFor="patients-filter-gender" className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">Jenis Kelamin</label>
                 <select
+                  id="patients-filter-gender"
                   value={genderFilter}
                   onChange={(e) => setGenderFilter(e.target.value)}
                   className="h-9 w-full rounded-lg border border-border bg-card px-3 text-sm text-slate-700 dark:text-slate-300"
@@ -772,10 +773,11 @@ export default function PatientsPage() {
 
               {/* Age Range */}
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">Rentang Usia</label>
-                <div className="flex items-center gap-2">
+                <span id="patients-filter-age-label" className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">Rentang Usia</span>
+                <div className="flex items-center gap-2" role="group" aria-labelledby="patients-filter-age-label">
                   <input
                     type="number"
+                    aria-label="Usia minimum"
                     placeholder="Min"
                     min="0"
                     max="150"
@@ -786,6 +788,7 @@ export default function PatientsPage() {
                   <span className="text-xs text-slate-400">—</span>
                   <input
                     type="number"
+                    aria-label="Usia maksimum"
                     placeholder="Max"
                     min="0"
                     max="150"
@@ -798,10 +801,11 @@ export default function PatientsPage() {
 
               {/* Registration Date */}
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">Tanggal Daftar</label>
-                <div className="flex items-center gap-2">
+                <span id="patients-filter-registered-label" className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">Tanggal Daftar</span>
+                <div className="flex items-center gap-2" role="group" aria-labelledby="patients-filter-registered-label">
                   <input
                     type="date"
+                    aria-label="Tanggal daftar dari"
                     value={registeredFrom}
                     onChange={(e) => setRegisteredFrom(e.target.value)}
                     className="h-9 w-full rounded-lg border border-border bg-card px-2 text-xs text-slate-700 dark:text-slate-300"
@@ -809,6 +813,7 @@ export default function PatientsPage() {
                   <span className="text-xs text-slate-400">—</span>
                   <input
                     type="date"
+                    aria-label="Tanggal daftar sampai"
                     value={registeredTo}
                     onChange={(e) => setRegisteredTo(e.target.value)}
                     className="h-9 w-full rounded-lg border border-border bg-card px-2 text-xs text-slate-700 dark:text-slate-300"
@@ -818,10 +823,11 @@ export default function PatientsPage() {
 
               {/* Last Visit Date */}
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">Kunjungan Terakhir</label>
-                <div className="flex items-center gap-2">
+                <span id="patients-filter-lastvisit-label" className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">Kunjungan Terakhir</span>
+                <div className="flex items-center gap-2" role="group" aria-labelledby="patients-filter-lastvisit-label">
                   <input
                     type="date"
+                    aria-label="Kunjungan terakhir dari"
                     value={lastVisitFrom}
                     onChange={(e) => setLastVisitFrom(e.target.value)}
                     className="h-9 w-full rounded-lg border border-border bg-card px-2 text-xs text-slate-700 dark:text-slate-300"
@@ -829,6 +835,7 @@ export default function PatientsPage() {
                   <span className="text-xs text-slate-400">—</span>
                   <input
                     type="date"
+                    aria-label="Kunjungan terakhir sampai"
                     value={lastVisitTo}
                     onChange={(e) => setLastVisitTo(e.target.value)}
                     className="h-9 w-full rounded-lg border border-border bg-card px-2 text-xs text-slate-700 dark:text-slate-300"
@@ -956,12 +963,12 @@ export default function PatientsPage() {
                           </p>
                           <p className="text-xs text-slate-500 dark:text-slate-400">
                             {ins.memberNumber || '—'} • Prioritas {ins.priority}
-                            {ins.type && <span className="ml-1.5 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-medium dark:bg-slate-700">{ins.type}</span>}
+                            {ins.type && <span className="ml-1.5 rounded bg-slate-200 px-1.5 py-0.5 text-xs font-medium dark:bg-slate-700">{ins.type}</span>}
                           </p>
                         </div>
                         <span className={cn(
-                          "rounded-full px-2 py-0.5 text-[10px] font-semibold",
-                          ins.isActive ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400" : "bg-slate-100 text-slate-500"
+                          "rounded-full px-2 py-0.5 text-xs font-semibold",
+                          ins.isActive ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" : "bg-slate-100 text-slate-500"
                         )}>
                           {ins.isActive ? "Aktif" : "Nonaktif"}
                         </span>
@@ -987,7 +994,7 @@ export default function PatientsPage() {
               {hasNoActiveVisit === true && (
                 <div className="border-t border-slate-100 pt-4 dark:border-slate-800">
                   <div className="flex items-start gap-3 rounded-xl bg-amber-50 p-4 dark:bg-amber-900/20">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-500" />
                     <div>
                       <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
                         Pasien belum memiliki kunjungan aktif

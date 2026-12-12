@@ -49,6 +49,7 @@ function EditVisitPageContent() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   // Editable fields
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("CASH");
@@ -60,6 +61,7 @@ function EditVisitPageContent() {
   useEffect(() => {
     async function loadVisit() {
       setLoading(true);
+      setError(null);
       try {
         const res = await apiClient.get(`/api/v1/visits/${visitId}`) as unknown as VisitDetail;
         if (!res || !res.id) {
@@ -79,7 +81,7 @@ function EditVisitPageContent() {
       }
     }
     loadVisit();
-  }, [visitId]);
+  }, [visitId, reloadKey]);
 
   const handleSave = async () => {
     if (!visit) return;
@@ -139,6 +141,9 @@ function EditVisitPageContent() {
     return (
       <div className="mx-auto max-w-2xl p-6">
         <p className="text-red-600">{error}</p>
+        <div className="mt-4">
+          <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="mt-1 inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Coba Lagi</button>
+        </div>
         <Link href="/dashboard/visits" className="mt-4 inline-flex items-center gap-2 text-sm text-primary hover:underline">
           <ArrowLeft className="h-4 w-4" /> Kembali ke daftar visit
         </Link>
@@ -190,8 +195,9 @@ function EditVisitPageContent() {
       <div className="space-y-5 rounded-2xl border border-border bg-card p-6">
         {/* Payment Method */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-foreground">Metode Pembayaran</label>
+          <label htmlFor="visit-edit-paymentMethod" className="mb-1.5 block text-sm font-medium text-foreground">Metode Pembayaran</label>
           <select
+            id="visit-edit-paymentMethod"
             value={paymentMethod}
             onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
             disabled={!isEditable}
@@ -210,8 +216,9 @@ function EditVisitPageContent() {
         {/* BPJS Number */}
         {paymentMethod === "BPJS" && (
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-foreground">Nomor BPJS</label>
+            <label htmlFor="visit-edit-bpjsNumber" className="mb-1.5 block text-sm font-medium text-foreground">Nomor BPJS</label>
             <input
+              id="visit-edit-bpjsNumber"
               type="text"
               value={bpjsNumber}
               onChange={(e) => setBpjsNumber(e.target.value.replace(/\D/g, "").slice(0, 13))}
@@ -225,8 +232,9 @@ function EditVisitPageContent() {
         {/* Insurance */}
         {(paymentMethod === "INSURANCE" || paymentMethod === "INSURANCE_CASH_FALLBACK") && (
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-foreground">Asuransi</label>
+            <label id="visit-edit-insurance-label" className="mb-1.5 block text-sm font-medium text-foreground">Asuransi</label>
             <SearchableDropdown
+              aria-labelledby="visit-edit-insurance-label"
               value={selectedInsurance}
               onChange={setSelectedInsurance}
               fetchOptions={async (search) => {
@@ -253,8 +261,9 @@ function EditVisitPageContent() {
 
         {/* Doctor */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-foreground">Dokter (opsional)</label>
+          <label id="visit-edit-doctor-label" className="mb-1.5 block text-sm font-medium text-foreground">Dokter (opsional)</label>
           <SearchableDropdown
+            aria-labelledby="visit-edit-doctor-label"
             value={selectedDoctor}
             onChange={setSelectedDoctor}
             fetchOptions={async (search) => {
@@ -281,8 +290,9 @@ function EditVisitPageContent() {
 
         {/* Clinic */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-foreground">Klinik (opsional)</label>
+          <label id="visit-edit-clinic-label" className="mb-1.5 block text-sm font-medium text-foreground">Klinik (opsional)</label>
           <SearchableDropdown
+            aria-labelledby="visit-edit-clinic-label"
             value={selectedClinic}
             onChange={setSelectedClinic}
             fetchOptions={async (search) => {

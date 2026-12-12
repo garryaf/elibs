@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatRupiah } from "@/lib/format";
+import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import {
   useBatchInvoices,
@@ -440,6 +441,7 @@ function CreateBatchInvoiceModal({
   onClose,
   onSuccess,
 }: CreateBatchInvoiceModalProps) {
+  const trapRef = useFocusTrap(true, onClose);
   const [insuranceId, setInsuranceId] = useState("");
   const [periodStart, setPeriodStart] = useState("");
   const [periodEnd, setPeriodEnd] = useState("");
@@ -525,6 +527,7 @@ function CreateBatchInvoiceModal({
         onClick={onClose}
       />
       <div
+        ref={trapRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-invoice-title"
@@ -583,21 +586,21 @@ function CreateBatchInvoiceModal({
             <button
               type="button"
               onClick={() => applyPeriodPreset("7d")}
-              className="rounded-lg border border-border px-2 py-1 text-[11px] font-medium hover:bg-muted"
+              className="rounded-lg border border-border px-2 py-1 text-xs font-medium hover:bg-muted"
             >
               Mingguan (7 Hari)
             </button>
             <button
               type="button"
               onClick={() => applyPeriodPreset("14d")}
-              className="rounded-lg border border-border px-2 py-1 text-[11px] font-medium hover:bg-muted"
+              className="rounded-lg border border-border px-2 py-1 text-xs font-medium hover:bg-muted"
             >
               2 Mingguan (14 Hari)
             </button>
             <button
               type="button"
               onClick={() => applyPeriodPreset("month")}
-              className="rounded-lg border border-border px-2 py-1 text-[11px] font-medium hover:bg-muted"
+              className="rounded-lg border border-border px-2 py-1 text-xs font-medium hover:bg-muted"
             >
               Bulan Ini
             </button>
@@ -726,6 +729,7 @@ function BatchInvoiceDetailModal({
   invoiceId,
   onClose,
 }: BatchInvoiceDetailModalProps) {
+  const trapRef = useFocusTrap(true, onClose);
   const { data: rawDetail, isLoading, refetch } = useBatchInvoice(invoiceId);
   const updateStatus = useUpdateBatchInvoiceStatus();
   const cancelMutation = useCancelBatchInvoice();
@@ -875,6 +879,7 @@ function BatchInvoiceDetailModal({
         onClick={onClose}
       />
       <div
+        ref={trapRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="detail-invoice-title"

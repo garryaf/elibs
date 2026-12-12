@@ -122,39 +122,39 @@ export default function SmtpSettingsPage() {
       <div className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">SMTP Host</label>
-            <input type="text" value={config.host} onChange={(e) => setConfig({ ...config, host: e.target.value })} placeholder="smtp.gmail.com" className={inputCls} />
+            <label htmlFor="smtp-host" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">SMTP Host</label>
+            <input id="smtp-host" type="text" value={config.host} onChange={(e) => setConfig({ ...config, host: e.target.value })} placeholder="smtp.gmail.com" className={inputCls} />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Port</label>
-            <input type="number" value={config.port} onChange={(e) => setConfig({ ...config, port: Number(e.target.value) })} placeholder="587" className={inputCls} />
+            <label htmlFor="smtp-port" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Port</label>
+            <input id="smtp-port" type="number" value={config.port} onChange={(e) => setConfig({ ...config, port: Number(e.target.value) })} placeholder="587" className={inputCls} />
           </div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Username</label>
-            <input type="text" value={config.user} onChange={(e) => setConfig({ ...config, user: e.target.value })} placeholder="user@gmail.com" className={inputCls} />
+            <label htmlFor="smtp-user" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Username</label>
+            <input id="smtp-user" type="text" value={config.user} onChange={(e) => setConfig({ ...config, user: e.target.value })} placeholder="user@gmail.com" className={inputCls} />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Password</label>
-            <input type="password" value={config.pass} onChange={(e) => setConfig({ ...config, pass: e.target.value })} placeholder="App Password" className={inputCls} />
+            <label htmlFor="smtp-pass" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Password</label>
+            <input id="smtp-pass" type="password" value={config.pass} onChange={(e) => setConfig({ ...config, pass: e.target.value })} placeholder="App Password" className={inputCls} />
           </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Nama Pengirim</label>
-            <input type="text" value={config.senderName} onChange={(e) => setConfig({ ...config, senderName: e.target.value })} placeholder="eLIS Laboratory" className={inputCls} />
+            <label htmlFor="smtp-senderName" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Nama Pengirim</label>
+            <input id="smtp-senderName" type="text" value={config.senderName} onChange={(e) => setConfig({ ...config, senderName: e.target.value })} placeholder="eLIS Laboratory" className={inputCls} />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Email Pengirim</label>
-            <input type="email" value={config.senderEmail} onChange={(e) => setConfig({ ...config, senderEmail: e.target.value })} placeholder="lab@clinic.com" className={inputCls} />
+            <label htmlFor="smtp-senderEmail" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Email Pengirim</label>
+            <input id="smtp-senderEmail" type="email" value={config.senderEmail} onChange={(e) => setConfig({ ...config, senderEmail: e.target.value })} placeholder="lab@clinic.com" className={inputCls} />
           </div>
         </div>
         <div className="flex items-center gap-3">
           <label className="relative inline-flex cursor-pointer items-center">
             <input type="checkbox" checked={config.secure} onChange={(e) => setConfig({ ...config, secure: e.target.checked })} className="peer sr-only" />
-            <div className="h-6 w-11 rounded-full bg-slate-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-[color,background-color,border-color,box-shadow,transform,opacity] after:content-[''] peer-checked:bg-brand peer-checked:after:translate-x-full peer-checked:after:border-white dark:bg-slate-700" />
+            <div className="h-6 w-11 rounded-full border-2 border-border bg-slate-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border-2 after:border-border after:bg-card after:transition-[color,background-color,border-color,box-shadow,transform,opacity] after:content-[''] peer-checked:bg-brand peer-checked:after:translate-x-full peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring dark:bg-slate-700 dark:peer-checked:bg-brand" />
           </label>
           <span className="text-sm text-slate-700 dark:text-slate-300">Gunakan TLS/SSL (port 465)</span>
         </div>

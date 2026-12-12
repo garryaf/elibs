@@ -37,8 +37,8 @@ interface NotificationLog {
 }
 
 const STATUS_STYLES: Record<NotificationStatus, string> = {
-  PENDING: "bg-yellow-50 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400 border border-yellow-200 dark:border-yellow-900/50",
-  SENT: "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/50",
+  PENDING: "bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400 border border-amber-200 dark:border-amber-900/50",
+  SENT: "bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400 border border-green-200 dark:border-green-900/50",
   FAILED: "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400 border border-red-200 dark:border-red-900/50",
 };
 
@@ -210,7 +210,7 @@ export default function NotificationsPage() {
                           {STATUS_LABELS[notif.status]}
                         </span>
                         {notif.lastError && (
-                          <p className="text-[10px] text-red-500 max-w-xs truncate" title={notif.lastError}>
+                          <p className="text-xs text-red-500 max-w-xs truncate" title={notif.lastError}>
                             {notif.lastError}
                           </p>
                         )}

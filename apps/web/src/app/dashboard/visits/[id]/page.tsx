@@ -254,6 +254,9 @@ function VisitDetailPageContent() {
           <p className="font-medium text-slate-700 dark:text-slate-300">
             {error || "Data kunjungan tidak ditemukan"}
           </p>
+          {error && (
+            <button type="button" onClick={loadVisit} className="mt-1 inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Coba Lagi</button>
+          )}
           <Link
             href="/dashboard/visits"
             className="mt-2 inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"

@@ -18,7 +18,7 @@ export default function LaboratorySettingsPage() {
       <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-900/20">
-            <Info className="h-5 w-5 text-blue-500 dark:text-blue-400" />
+            <Info className="h-5 w-5 text-blue-700 dark:text-blue-400" />
           </div>
           <div className="space-y-3">
             <p className="text-sm text-slate-600 dark:text-slate-300">

@@ -130,7 +130,7 @@ function VolumeChart({ data }: { data: VolumePoint[] }) {
       {/* Y-axis labels */}
       <div className="flex flex-col justify-between h-40 py-0.5">
         {[...yTicks].reverse().map((tick, i) => (
-          <span key={i} className="text-[9px] font-medium text-muted-foreground w-6 text-right">
+          <span key={i} className="text-xs font-medium text-muted-foreground w-6 text-right">
             {tick}
           </span>
         ))}
@@ -154,7 +154,7 @@ function VolumeChart({ data }: { data: VolumePoint[] }) {
               >
                 {/* Tooltip */}
                 <div className="absolute -top-8 hidden group-hover:flex flex-col items-center z-10">
-                  <span className="rounded bg-foreground/90 px-2 py-0.5 text-[10px] text-background whitespace-nowrap">
+                  <span className="rounded bg-foreground/90 px-2 py-0.5 text-xs text-background whitespace-nowrap">
                     {point.date}: {point.count}
                   </span>
                 </div>
@@ -195,7 +195,7 @@ function QueueCards({
           <span className="text-2xl font-bold text-foreground">
             {ordersByStatus[status] ?? 0}
           </span>
-          <span className="text-[11px] font-medium text-muted-foreground text-center">
+          <span className="text-xs font-medium text-muted-foreground text-center">
             {STATUS_LABELS[status]}
           </span>
         </div>
@@ -376,10 +376,10 @@ export default function LabDashboardPage() {
                 key={range.value}
                 onClick={() => setDateRange(range.value)}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                  "flex items-center gap-1.5 rounded-md border-2 px-3 py-1.5 text-xs font-medium transition-colors",
                   dateRange === range.value
-                    ? "bg-card text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "border-border bg-card font-semibold text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
                 )}
               >
                 <Calendar className="h-3 w-3" />
@@ -397,7 +397,7 @@ export default function LabDashboardPage() {
         ) : (
           <>
             <VolumeChart data={volumeData} />
-            <div className="mt-2 flex justify-between text-[10px] text-muted-foreground">
+            <div className="mt-2 flex justify-between text-xs text-muted-foreground">
               <span>{volumeData[0]?.date}</span>
               <span>{volumeData[volumeData.length - 1]?.date}</span>
             </div>

@@ -221,7 +221,7 @@ function RegistrationWorkflow() {
                     `/dashboard/orders/new?visitId=${state.createdVisit!.id}`
                   )
                 }
-                className="flex items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand/20 transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md"
+                className="flex items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md"
               >
                 <FlaskConical className="h-4 w-4" />
                 Buat Order

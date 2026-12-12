@@ -192,7 +192,7 @@ export function EntityAutocomplete({
             <button
               type="button"
               onClick={handleClear}
-              className="ml-2 rounded p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              className="relative touch-target ml-2 rounded p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               aria-label="Hapus pilihan"
             >
               <X className="h-4 w-4" />

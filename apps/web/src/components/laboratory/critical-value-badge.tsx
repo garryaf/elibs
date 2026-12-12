@@ -20,27 +20,23 @@ const STATUS_MAP: Record<CriticalValueStatus, StatusConfig> = {
   PENDING: {
     label: "Pending",
     icon: AlertTriangle,
-    className:
-      "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300 border-red-200 dark:border-red-800",
+    className: "bg-red-600 text-white",
     pulseClassName: "animate-pulse",
   },
   NOTIFIED: {
     label: "Terkirim",
     icon: Bell,
-    className:
-      "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 border-amber-200 dark:border-amber-800",
+    className: "bg-amber-400 text-neutral-950",
   },
   ACKNOWLEDGED: {
     label: "Dikonfirmasi",
     icon: CheckCircle2,
-    className:
-      "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 border-green-200 dark:border-green-800",
+    className: "bg-green-400 text-neutral-950",
   },
   ESCALATED: {
     label: "Eskalasi",
     icon: ArrowUpCircle,
-    className:
-      "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300 border-purple-200 dark:border-purple-800",
+    className: "bg-purple-300 text-neutral-950",
     pulseClassName: "animate-pulse",
   },
 };
@@ -67,7 +63,7 @@ export function CriticalValueBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold",
+        "inline-flex items-center gap-1.5 rounded-md border-2 border-border px-2 py-0.5 text-xs font-semibold",
         config.className,
         config.pulseClassName,
         className

@@ -328,7 +328,7 @@ export function VisitCreationStep({
           <button
             type="button"
             onClick={() => setGeneralError(null)}
-            className="ml-3 rounded p-1 text-red-500 transition-colors hover:bg-red-100 hover:text-red-700 dark:hover:bg-red-800/30"
+            className="relative touch-target ml-3 rounded p-1 text-red-500 transition-colors hover:bg-red-100 hover:text-red-700 dark:hover:bg-red-800/30"
             aria-label="Tutup notifikasi"
           >
             ×
@@ -459,13 +459,18 @@ export function VisitCreationStep({
 
         {/* Payment Method */}
         <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-          <h2 className="mb-4 text-base font-semibold text-slate-900 dark:text-white">
+          <h2 id="visit-paymentMethod-title" className="mb-4 text-base font-semibold text-slate-900 dark:text-white">
             Metode Pembayaran <span className="text-red-500">*</span>
           </h2>
 
           <div className="space-y-4">
             {/* Payment options — button-style grid */}
-            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+            <div
+              className="grid grid-cols-3 gap-3 sm:grid-cols-4"
+              role="group"
+              aria-labelledby="visit-paymentMethod-title"
+              aria-describedby={errors.paymentMethod ? "visit-paymentMethod-error" : undefined}
+            >
               {(
                 [
                   { value: "CASH", label: "Tunai (Cash)" },
@@ -500,7 +505,7 @@ export function VisitCreationStep({
               ))}
             </div>
             {errors.paymentMethod && (
-              <p className="text-xs text-red-500">{errors.paymentMethod}</p>
+              <p id="visit-paymentMethod-error" className="text-xs text-red-500">{errors.paymentMethod}</p>
             )}
 
             {/* BPJS Number (conditional) */}
@@ -515,7 +520,7 @@ export function VisitCreationStep({
                 )}
                 {enrollmentChecked && !hasInsuranceEnrollment && (
                   <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-800 dark:bg-amber-900/20">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-500" />
                     <div>
                       <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
                         Pasien belum memiliki data BPJS terdaftar
@@ -532,11 +537,14 @@ export function VisitCreationStep({
                   </div>
                 )}
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                  <label htmlFor="visit-bpjsNumber" className="text-sm font-medium text-slate-700 dark:text-slate-300">
                     Nomor BPJS <span className="text-red-500">*</span>
                   </label>
                   <input
+                    id="visit-bpjsNumber"
                     type="text"
+                    aria-invalid={!!errors.bpjsNumber}
+                    aria-describedby={errors.bpjsNumber ? "visit-bpjsNumber-error" : undefined}
                     value={bpjsNumber}
                     onChange={(e) => {
                       const val = e.target.value.replace(/\D/g, "").slice(0, 13);
@@ -555,7 +563,7 @@ export function VisitCreationStep({
                   />
                   <div className="flex items-center justify-between">
                     {errors.bpjsNumber ? (
-                      <p className="text-xs text-red-500">{errors.bpjsNumber}</p>
+                      <p id="visit-bpjsNumber-error" className="text-xs text-red-500">{errors.bpjsNumber}</p>
                     ) : (
                       <p className="text-xs text-slate-400">Contoh: 0001234567890</p>
                     )}
@@ -577,7 +585,7 @@ export function VisitCreationStep({
                 )}
                 {enrollmentChecked && !hasInsuranceEnrollment && (
                   <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-800 dark:bg-amber-900/20">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-500" />
                     <div>
                       <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
                         Pasien belum memiliki data asuransi terdaftar
@@ -626,7 +634,7 @@ export function VisitCreationStep({
           <button
             type="submit"
             disabled={submitting || !isFormValid || ((paymentMethod === "BPJS" || paymentMethod === "INSURANCE") && enrollmentChecked && !hasInsuranceEnrollment)}
-            className="flex items-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-brand/20 transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md hover:shadow-brand/20 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-brand disabled:hover:shadow-sm disabled:active:scale-100"
+            className="flex items-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-brand disabled:hover:shadow-sm disabled:active:scale-100"
           >
             {submitting ? (
               <>

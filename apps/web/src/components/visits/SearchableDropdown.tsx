@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useId } from "react";
 import { ChevronDown, Search, X } from "lucide-react";
 
 export interface DropdownOption {
@@ -18,6 +18,8 @@ export interface SearchableDropdownProps {
   required?: boolean;
   error?: string;
   disabled?: boolean;
+  /** id of an external label element, used when the caller renders its own label instead of `label` */
+  "aria-labelledby"?: string;
 }
 
 export function SearchableDropdown({
@@ -29,13 +31,17 @@ export function SearchableDropdown({
   required,
   error,
   disabled,
+  "aria-labelledby": externalLabelId,
 }: SearchableDropdownProps) {
+  const labelId = useId();
+  const errorId = useId();
   const [query, setQuery] = useState("");
   const [options, setOptions] = useState<DropdownOption[]>([]);
   const [loading, setLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   const loadOptions = useCallback(async (searchTerm: string) => {
     setLoading(true);
@@ -92,18 +98,27 @@ export function SearchableDropdown({
     setTimeout(() => inputRef.current?.focus(), 50);
   };
 
+  // Capture phase runs before a parent useFocusTrap listener, so Escape closes only the list, not the dialog
+  const handleKeyDownCapture = (e: React.KeyboardEvent) => {
+    if (e.key !== "Escape" || !isOpen) return;
+    e.stopPropagation();
+    setIsOpen(false);
+    setTimeout(() => triggerRef.current?.focus(), 0);
+  };
+
   return (
     <div className="space-y-1.5" ref={containerRef}>
       {label && (
-        <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+        <label id={labelId} className="text-sm font-medium text-slate-700 dark:text-slate-300">
           {label}
           {required && <span className="ml-1 text-red-500">*</span>}
         </label>
       )}
 
-      <div className="relative">
+      <div className="relative" onKeyDownCapture={handleKeyDownCapture}>
         {!isOpen ? (
           <button
+            ref={triggerRef}
             type="button"
             onClick={handleOpen}
             disabled={disabled}
@@ -111,6 +126,9 @@ export function SearchableDropdown({
             aria-expanded={false}
             aria-haspopup="listbox"
             aria-controls="dropdown-listbox"
+            aria-labelledby={label ? labelId : externalLabelId}
+            aria-invalid={!!error}
+            aria-describedby={error ? errorId : undefined}
             className={`flex h-11 w-full items-center justify-between rounded-xl border px-3.5 text-sm transition-colors ${
               disabled
                 ? "cursor-not-allowed border-border bg-slate-100 opacity-60 dark:bg-slate-800"
@@ -128,7 +146,7 @@ export function SearchableDropdown({
                   type="button"
                   onClick={handleClear}
                   aria-label={`Hapus ${label ?? "pilihan"}`}
-                  className="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+                  className="relative touch-target rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -146,6 +164,9 @@ export function SearchableDropdown({
               aria-expanded={true}
               aria-controls="dropdown-listbox"
               aria-autocomplete="list"
+              aria-labelledby={label ? labelId : externalLabelId}
+              aria-invalid={!!error}
+              aria-describedby={error ? errorId : undefined}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={`Cari ${label?.toLowerCase() ?? ""}...`}
@@ -159,7 +180,7 @@ export function SearchableDropdown({
             <div className="max-h-48 overflow-y-auto p-1">
               {loading ? (
                 <div className="flex items-center justify-center py-3">
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-brand" />
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-brand/20 border-t-brand" />
                 </div>
               ) : options.length > 0 ? (
                 options.map((option) => (
@@ -185,7 +206,7 @@ export function SearchableDropdown({
         )}
       </div>
 
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && <p id={errorId} className="text-xs text-red-500">{error}</p>}
     </div>
   );
 }

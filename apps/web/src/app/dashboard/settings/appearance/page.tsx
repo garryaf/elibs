@@ -3,12 +3,12 @@
 import { useState, useEffect } from "react";
 import { Loader2, Sun, Moon, Monitor } from "lucide-react";
 import { apiClient } from "@/lib/api";
+import { applyTheme } from "@/lib/theme";
 
 type ThemeMode = "light" | "dark" | "system";
 
 export default function AppearanceSettingsPage() {
-  const [theme, setTheme] = useState<ThemeMode>("system");
-  const [compactMode, setCompactMode] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>("light");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -24,7 +24,6 @@ export default function AppearanceSettingsPage() {
           if (savedTheme === "light" || savedTheme === "dark" || savedTheme === "system") {
             setTheme(savedTheme);
           }
-          setCompactMode(data["appearance.compactMode"] === "true");
         }
       })
       .catch(() => {})
@@ -38,9 +37,9 @@ export default function AppearanceSettingsPage() {
       await apiClient.put("/api/v1/settings/bulk", {
         entries: [
           { key: "appearance.theme", value: theme },
-          { key: "appearance.compactMode", value: String(compactMode) },
         ],
       });
+      applyTheme(theme);
       setMessage({ type: "success", text: "Pengaturan tampilan berhasil disimpan" });
     } catch {
       setMessage({ type: "error", text: "Gagal menyimpan pengaturan" });
@@ -110,17 +109,6 @@ export default function AppearanceSettingsPage() {
               );
             })}
           </div>
-        </div>
-
-        <div className="flex items-start justify-between rounded-xl border border-border p-4">
-          <div className="pr-4">
-            <p className="text-sm font-medium text-slate-900 dark:text-white">Mode Kompak</p>
-            <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Kurangi padding dan jarak antar elemen untuk melihat lebih banyak konten.</p>
-          </div>
-          <label className="relative inline-flex shrink-0 cursor-pointer items-center">
-            <input type="checkbox" checked={compactMode} onChange={(e) => setCompactMode(e.target.checked)} className="peer sr-only" />
-            <div className="h-6 w-11 rounded-full bg-slate-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-[color,background-color,border-color,box-shadow,transform,opacity] after:content-[''] peer-checked:bg-brand peer-checked:after:translate-x-full peer-checked:after:border-white dark:bg-slate-700" />
-          </label>
         </div>
       </div>
 

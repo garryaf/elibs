@@ -124,7 +124,7 @@ export function PatientSearchStep({
           <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
           <button
             onClick={() => setError(null)}
-            className="ml-3 rounded-lg p-1 text-red-400 transition-colors hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-900/40"
+            className="relative touch-target ml-3 rounded-lg p-1 text-red-400 transition-colors hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-900/40"
             aria-label="Tutup pesan error"
           >
             <X className="h-4 w-4" />
@@ -193,7 +193,7 @@ export function PatientSearchStep({
           <button
             type="button"
             onClick={onRegisterNew}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand/20 transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark hover:shadow-md"
           >
             <UserPlus className="h-4 w-4" />
             Daftar Pasien Baru

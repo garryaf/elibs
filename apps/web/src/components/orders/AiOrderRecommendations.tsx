@@ -115,7 +115,7 @@ export function AiOrderRecommendations({
       {data && (
         <div className="space-y-2.5 pt-1">
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
               {providerLabel(data.provider, data.model)} • UU PDP Guarded
             </span>
           </div>
@@ -137,7 +137,7 @@ export function AiOrderRecommendations({
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
                           className={cn(
-                            "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                            "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold",
                             isBundle
                               ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
                               : "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300",

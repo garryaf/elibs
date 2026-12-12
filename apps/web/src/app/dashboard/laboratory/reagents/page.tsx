@@ -13,6 +13,7 @@ import {
 import { apiClient } from "@/lib/api";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import { cn } from "@/lib/utils";
+import { useFocusTrap } from "@/hooks/use-focus-trap";
 
 interface ReagentItem {
   id: string;
@@ -48,6 +49,7 @@ interface ReagentInventoryResponse {
 function ReagentInventoryContent() {
   const qc = useQueryClient();
   const [adjusting, setAdjusting] = useState<ReagentItem | null>(null);
+  const adjustTrapRef = useFocusTrap(!!adjusting, () => setAdjusting(null));
   const [delta, setDelta] = useState(10);
   const [reason, setReason] = useState("Restock reagen masuk");
   const [lotNumber, setLotNumber] = useState("");
@@ -229,22 +231,29 @@ function ReagentInventoryContent() {
       {/* Adjust Stock Modal */}
       {adjusting && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-2xl border bg-card p-5 shadow-xl space-y-4">
+          <div
+            ref={adjustTrapRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="adjust-stock-title"
+            className="w-full max-w-md rounded-2xl border bg-card p-5 shadow-xl space-y-4"
+          >
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-base">
+              <h3 id="adjust-stock-title" className="font-bold text-base">
                 Restock / Adjust: {adjusting.name}
               </h3>
-              <button type="button" onClick={() => setAdjusting(null)}>
+              <button type="button" onClick={() => setAdjusting(null)} aria-label="Tutup">
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <div className="space-y-3 text-sm">
               <div>
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                <label htmlFor="reagent-adjust-delta" className="mb-1 block text-xs font-medium text-muted-foreground">
                   Perubahan Jumlah (+ tambah, - kurangi)
                 </label>
                 <input
+                  id="reagent-adjust-delta"
                   type="number"
                   value={delta}
                   onChange={(e) => setDelta(Number(e.target.value))}
@@ -252,10 +261,11 @@ function ReagentInventoryContent() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                <label htmlFor="reagent-adjust-reason" className="mb-1 block text-xs font-medium text-muted-foreground">
                   Alasan / No. PO
                 </label>
                 <input
+                  id="reagent-adjust-reason"
                   type="text"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
@@ -264,10 +274,11 @@ function ReagentInventoryContent() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  <label htmlFor="reagent-adjust-lotNumber" className="mb-1 block text-xs font-medium text-muted-foreground">
                     Lot Number
                   </label>
                   <input
+                    id="reagent-adjust-lotNumber"
                     type="text"
                     value={lotNumber}
                     onChange={(e) => setLotNumber(e.target.value)}
@@ -275,10 +286,11 @@ function ReagentInventoryContent() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  <label htmlFor="reagent-adjust-expiryDate" className="mb-1 block text-xs font-medium text-muted-foreground">
                     Tgl Kadaluarsa
                   </label>
                   <input
+                    id="reagent-adjust-expiryDate"
                     type="date"
                     value={expiryDate}
                     onChange={(e) => setExpiryDate(e.target.value)}

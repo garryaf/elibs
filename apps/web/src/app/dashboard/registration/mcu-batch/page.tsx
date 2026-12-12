@@ -268,10 +268,11 @@ function McuBatchContent() {
       {/* Config Panel */}
       <div className="grid grid-cols-1 gap-4 rounded-xl border bg-card p-5 lg:grid-cols-3">
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="mcu-batch-companyName" className="mb-1 block text-xs font-medium text-muted-foreground">
             Nama Perusahaan / Instansi
           </label>
           <input
+            id="mcu-batch-companyName"
             type="text"
             placeholder="Contoh: PT Maju Sejahtera"
             value={companyName}
@@ -281,10 +282,11 @@ function McuBatchContent() {
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="mcu-batch-paymentMethod" className="mb-1 block text-xs font-medium text-muted-foreground">
             Metode Penagihan
           </label>
           <select
+            id="mcu-batch-paymentMethod"
             value={paymentMethod}
             onChange={(e) =>
               setPaymentMethod(
@@ -305,10 +307,11 @@ function McuBatchContent() {
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="mcu-batch-insuranceId" className="mb-1 block text-xs font-medium text-muted-foreground">
             Penjamin / Perusahaan (Opsional)
           </label>
           <select
+            id="mcu-batch-insuranceId"
             value={insuranceId}
             onChange={(e) => setInsuranceId(e.target.value)}
             className="w-full rounded-lg border bg-background px-3 py-2 text-sm"
@@ -599,7 +602,7 @@ function McuBatchContent() {
                         "-"
                       )}
                     </td>
-                    <td className={`p-2 ${r.error ? "text-red-600" : "text-emerald-700 font-medium"}`}>
+                    <td className={`p-2 ${r.error ? "text-red-600" : "text-green-700 font-medium"}`}>
                       {r.error ?? "Siap sampling di Antrian Lab"}
                     </td>
                   </tr>

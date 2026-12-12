@@ -59,7 +59,7 @@ function StatusBadge({ status }: { status?: ReconciliationStatus | null }) {
   }
   if (status === "PENDING") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-semibold text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300">
+      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
         <Clock className="h-3.5 w-3.5" /> Pending
       </span>
     );
@@ -218,8 +218,9 @@ function ReconciliationContent() {
       {/* Filters */}
       <div className="grid grid-cols-1 gap-3 rounded-xl border bg-card p-4 md:grid-cols-5">
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">Dari Tanggal</label>
+          <label htmlFor="reconciliation-dateFrom" className="mb-1 block text-xs font-medium text-muted-foreground">Dari Tanggal</label>
           <input
+            id="reconciliation-dateFrom"
             type="date"
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
@@ -227,8 +228,9 @@ function ReconciliationContent() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">Sampai Tanggal</label>
+          <label htmlFor="reconciliation-dateTo" className="mb-1 block text-xs font-medium text-muted-foreground">Sampai Tanggal</label>
           <input
+            id="reconciliation-dateTo"
             type="date"
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}
@@ -236,8 +238,9 @@ function ReconciliationContent() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">Metode</label>
+          <label htmlFor="reconciliation-paymentMethod" className="mb-1 block text-xs font-medium text-muted-foreground">Metode</label>
           <select
+            id="reconciliation-paymentMethod"
             value={paymentMethod}
             onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod | "")}
             className="w-full rounded-lg border bg-background px-3 py-2 text-sm"
@@ -251,8 +254,9 @@ function ReconciliationContent() {
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">Status</label>
+          <label htmlFor="reconciliation-status" className="mb-1 block text-xs font-medium text-muted-foreground">Status</label>
           <select
+            id="reconciliation-status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="w-full rounded-lg border bg-background px-3 py-2 text-sm"
@@ -265,10 +269,11 @@ function ReconciliationContent() {
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">Cari Order / Ref</label>
+          <label htmlFor="reconciliation-search" className="mb-1 block text-xs font-medium text-muted-foreground">Cari Order / Ref</label>
           <div className="relative">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
             <input
+              id="reconciliation-search"
               type="text"
               placeholder="Order, MRN, Ref..."
               value={search}

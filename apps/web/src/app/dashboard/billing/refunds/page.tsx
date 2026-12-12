@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import {
   useRefunds,
@@ -53,7 +54,7 @@ function RefundStatusBadge({ status }: { status: RefundStatus }) {
     PENDING: {
       label: "Menunggu",
       className:
-        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
+        "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
     },
     APPROVED: {
       label: "Disetujui",
@@ -94,6 +95,7 @@ interface CreateRefundFormProps {
 }
 
 function CreateRefundForm({ onClose, onSuccess }: CreateRefundFormProps) {
+  const trapRef = useFocusTrap(true, onClose);
   const [orderSearch, setOrderSearch] = useState("");
   const [selectedOrderId, setSelectedOrderId] = useState("");
   const [selectedOrderNumber, setSelectedOrderNumber] = useState("");
@@ -153,9 +155,15 @@ function CreateRefundForm({ onClose, onSuccess }: CreateRefundFormProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-xl">
+      <div
+        ref={trapRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="create-refund-title"
+        className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-xl"
+      >
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-bold text-foreground">Buat Refund Baru</h3>
+          <h3 id="create-refund-title" className="text-lg font-bold text-foreground">Buat Refund Baru</h3>
           <button
             onClick={onClose}
             className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted transition-colors"
@@ -167,7 +175,17 @@ function CreateRefundForm({ onClose, onSuccess }: CreateRefundFormProps) {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Order Search */}
-          <div className="relative">
+          <div
+            className="relative"
+            onKeyDownCapture={(e) => {
+              // Capture phase runs before the dialog's useFocusTrap listener, so Escape closes only the order list.
+              // Focus first: the input's onFocus reopens the list, and the later setState wins.
+              if (e.key !== "Escape" || !showOrderDropdown || orders.length === 0) return;
+              e.stopPropagation();
+              e.currentTarget.querySelector("input")?.focus();
+              setShowOrderDropdown(false);
+            }}
+          >
             <label
               htmlFor="order-search"
               className="block text-sm font-medium text-foreground mb-1.5"

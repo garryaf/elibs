@@ -506,7 +506,7 @@ export default function GeneralSettingsPage() {
               const key = type === "logo" ? "logoUrl" : type === "logo_small" ? "logoSmallUrl" : "reportHeaderImage";
               setLogos((prev) => ({ ...prev, [key]: "" }));
             }}
-            className="absolute -right-2 -top-2 rounded-full bg-red-500 p-0.5 text-white hover:bg-red-600"
+            className="touch-target absolute -right-2 -top-2 rounded-full bg-red-500 p-0.5 text-white hover:bg-red-600"
           >
             <X className="h-3 w-3" />
           </button>
@@ -561,7 +561,7 @@ export default function GeneralSettingsPage() {
           <div
             className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm ${
               message.type === "success"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-400"
+                ? "border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400"
                 : "border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400"
             }`}
           >
@@ -595,23 +595,27 @@ export default function GeneralSettingsPage() {
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="sm:col-span-2">
-                <label className={labelCls}>
+                <label htmlFor="general-facilityName" className={labelCls}>
                   Nama Fasilitas <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="general-facilityName"
                   type="text"
                   value={settings.facilityName}
                   onChange={(e) => updateField("facilityName", e.target.value)}
                   placeholder="RS Mitra Keluarga Depok"
+                  aria-invalid={!!errors.facilityName}
+                  aria-describedby={errors.facilityName ? "general-facilityName-error" : undefined}
                   className={`${inputCls} ${errors.facilityName ? errorCls : ""}`}
                 />
                 {errors.facilityName && (
-                  <p className="mt-1 text-xs text-red-500">{errors.facilityName}</p>
+                  <p id="general-facilityName-error" className="mt-1 text-xs text-red-500">{errors.facilityName}</p>
                 )}
               </div>
               <div>
-                <label className={labelCls}>Tipe Fasilitas</label>
+                <label htmlFor="general-facilityType" className={labelCls}>Tipe Fasilitas</label>
                 <select
+                  id="general-facilityType"
                   value={settings.facilityType}
                   onChange={(e) => updateField("facilityType", e.target.value as GeneralSettings["facilityType"])}
                   className={selectCls}
@@ -625,8 +629,9 @@ export default function GeneralSettingsPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className={labelCls}>Kode Faskes</label>
+                <label htmlFor="general-facilityCode" className={labelCls}>Kode Faskes</label>
                 <input
+                  id="general-facilityCode"
                   type="text"
                   value={settings.facilityCode}
                   onChange={(e) => updateField("facilityCode", e.target.value)}
@@ -635,8 +640,9 @@ export default function GeneralSettingsPage() {
                 />
               </div>
               <div>
-                <label className={labelCls}>Nomor Izin Operasional</label>
+                <label htmlFor="general-licenseNumber" className={labelCls}>Nomor Izin Operasional</label>
                 <input
+                  id="general-licenseNumber"
                   type="text"
                   value={settings.licenseNumber}
                   onChange={(e) => updateField("licenseNumber", e.target.value)}
@@ -647,8 +653,9 @@ export default function GeneralSettingsPage() {
             </div>
 
             <div>
-              <label className={labelCls}>Alamat</label>
+              <label htmlFor="general-address" className={labelCls}>Alamat</label>
               <input
+                id="general-address"
                 type="text"
                 value={settings.address}
                 onChange={(e) => updateField("address", e.target.value)}
@@ -659,8 +666,9 @@ export default function GeneralSettingsPage() {
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
-                <label className={labelCls}>Kota</label>
+                <label htmlFor="general-city" className={labelCls}>Kota</label>
                 <input
+                  id="general-city"
                   type="text"
                   value={settings.city}
                   onChange={(e) => updateField("city", e.target.value)}
@@ -669,8 +677,9 @@ export default function GeneralSettingsPage() {
                 />
               </div>
               <div>
-                <label className={labelCls}>Provinsi</label>
+                <label htmlFor="general-province" className={labelCls}>Provinsi</label>
                 <input
+                  id="general-province"
                   type="text"
                   value={settings.province}
                   onChange={(e) => updateField("province", e.target.value)}
@@ -679,8 +688,9 @@ export default function GeneralSettingsPage() {
                 />
               </div>
               <div>
-                <label className={labelCls}>Kode Pos</label>
+                <label htmlFor="general-postalCode" className={labelCls}>Kode Pos</label>
                 <input
+                  id="general-postalCode"
                   type="text"
                   value={settings.postalCode}
                   onChange={(e) => updateField("postalCode", e.target.value)}
@@ -692,8 +702,9 @@ export default function GeneralSettingsPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className={labelCls}>Telepon</label>
+                <label htmlFor="general-phone" className={labelCls}>Telepon</label>
                 <input
+                  id="general-phone"
                   type="text"
                   value={settings.phone}
                   onChange={(e) => updateField("phone", e.target.value)}
@@ -702,8 +713,9 @@ export default function GeneralSettingsPage() {
                 />
               </div>
               <div>
-                <label className={labelCls}>Fax</label>
+                <label htmlFor="general-fax" className={labelCls}>Fax</label>
                 <input
+                  id="general-fax"
                   type="text"
                   value={settings.fax}
                   onChange={(e) => updateField("fax", e.target.value)}
@@ -715,21 +727,25 @@ export default function GeneralSettingsPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className={labelCls}>Email</label>
+                <label htmlFor="general-email" className={labelCls}>Email</label>
                 <input
+                  id="general-email"
                   type="email"
                   value={settings.email}
                   onChange={(e) => updateField("email", e.target.value)}
                   placeholder="lab@mitrakeluarga.com"
+                  aria-invalid={!!errors.email}
+                  aria-describedby={errors.email ? "general-email-error" : undefined}
                   className={`${inputCls} ${errors.email ? errorCls : ""}`}
                 />
                 {errors.email && (
-                  <p className="mt-1 text-xs text-red-500">{errors.email}</p>
+                  <p id="general-email-error" className="mt-1 text-xs text-red-500">{errors.email}</p>
                 )}
               </div>
               <div>
-                <label className={labelCls}>Website</label>
+                <label htmlFor="general-website" className={labelCls}>Website</label>
                 <input
+                  id="general-website"
                   type="text"
                   value={settings.website}
                   onChange={(e) => updateField("website", e.target.value)}
@@ -741,8 +757,9 @@ export default function GeneralSettingsPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className={labelCls}>NPWP</label>
+                <label htmlFor="general-npwp" className={labelCls}>NPWP</label>
                 <input
+                  id="general-npwp"
                   type="text"
                   value={settings.npwp}
                   onChange={(e) => updateField("npwp", e.target.value)}
@@ -751,8 +768,9 @@ export default function GeneralSettingsPage() {
                 />
               </div>
               <div>
-                <label className={labelCls}>Akreditasi</label>
+                <label htmlFor="general-accreditation" className={labelCls}>Akreditasi</label>
                 <input
+                  id="general-accreditation"
                   type="text"
                   value={settings.accreditation}
                   onChange={(e) => updateField("accreditation", e.target.value)}
@@ -813,7 +831,7 @@ export default function GeneralSettingsPage() {
         <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
           <div className="flex items-start gap-3 mb-6">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-900/20">
-              <Globe className="h-5 w-5 text-blue-500 dark:text-blue-400" />
+              <Globe className="h-5 w-5 text-blue-700 dark:text-blue-400" />
             </div>
             <div>
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -828,8 +846,9 @@ export default function GeneralSettingsPage() {
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className={labelCls}>Zona Waktu</label>
+                <label htmlFor="general-timezone" className={labelCls}>Zona Waktu</label>
                 <select
+                  id="general-timezone"
                   value={settings.timezone}
                   onChange={(e) => updateField("timezone", e.target.value)}
                   className={selectCls}
@@ -840,8 +859,9 @@ export default function GeneralSettingsPage() {
                 </select>
               </div>
               <div>
-                <label className={labelCls}>Format Tanggal</label>
+                <label htmlFor="general-dateFormat" className={labelCls}>Format Tanggal</label>
                 <select
+                  id="general-dateFormat"
                   value={settings.dateFormat}
                   onChange={(e) => updateField("dateFormat", e.target.value as GeneralSettings["dateFormat"])}
                   className={selectCls}
@@ -856,8 +876,9 @@ export default function GeneralSettingsPage() {
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
-                <label className={labelCls}>Mata Uang</label>
+                <label htmlFor="general-currency" className={labelCls}>Mata Uang</label>
                 <select
+                  id="general-currency"
                   value={settings.currency}
                   onChange={(e) => updateField("currency", e.target.value)}
                   className={selectCls}
@@ -869,8 +890,9 @@ export default function GeneralSettingsPage() {
                 </select>
               </div>
               <div>
-                <label className={labelCls}>Bahasa</label>
+                <label htmlFor="general-locale" className={labelCls}>Bahasa</label>
                 <select
+                  id="general-locale"
                   value={settings.locale}
                   onChange={(e) => updateField("locale", e.target.value as GeneralSettings["locale"])}
                   className={selectCls}
@@ -880,8 +902,9 @@ export default function GeneralSettingsPage() {
                 </select>
               </div>
               <div>
-                <label className={labelCls}>Format Angka</label>
+                <label htmlFor="general-numberFormat" className={labelCls}>Format Angka</label>
                 <select
+                  id="general-numberFormat"
                   value={settings.numberFormat}
                   onChange={(e) => updateField("numberFormat", e.target.value as GeneralSettings["numberFormat"])}
                   className={selectCls}
@@ -915,8 +938,9 @@ export default function GeneralSettingsPage() {
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="sm:col-span-2">
-                <label className={labelCls}>Format Nomor Order</label>
+                <label htmlFor="general-orderNumberFormat" className={labelCls}>Format Nomor Order</label>
                 <input
+                  id="general-orderNumberFormat"
                   type="text"
                   value={settings.orderNumberFormat}
                   onChange={(e) => updateField("orderNumberFormat", e.target.value)}
@@ -928,8 +952,9 @@ export default function GeneralSettingsPage() {
                 </p>
               </div>
               <div>
-                <label className={labelCls}>Reset Counter</label>
+                <label htmlFor="general-orderNumberReset" className={labelCls}>Reset Counter</label>
                 <select
+                  id="general-orderNumberReset"
                   value={settings.orderNumberReset}
                   onChange={(e) => updateField("orderNumberReset", e.target.value as GeneralSettings["orderNumberReset"])}
                   className={selectCls}
@@ -944,8 +969,9 @@ export default function GeneralSettingsPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className={labelCls}>Format Nomor Visit</label>
+                <label htmlFor="general-visitNumberFormat" className={labelCls}>Format Nomor Visit</label>
                 <input
+                  id="general-visitNumberFormat"
                   type="text"
                   value={settings.visitNumberFormat}
                   onChange={(e) => updateField("visitNumberFormat", e.target.value)}
@@ -957,8 +983,9 @@ export default function GeneralSettingsPage() {
                 </p>
               </div>
               <div>
-                <label className={labelCls}>Format Nomor Invoice</label>
+                <label htmlFor="general-invoiceNumberFormat" className={labelCls}>Format Nomor Invoice</label>
                 <input
+                  id="general-invoiceNumberFormat"
                   type="text"
                   value={settings.invoiceNumberFormat}
                   onChange={(e) => updateField("invoiceNumberFormat", e.target.value)}
@@ -973,8 +1000,9 @@ export default function GeneralSettingsPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className={labelCls}>Format Medical Record Number (MRN)</label>
+                <label htmlFor="general-mrnFormat" className={labelCls}>Format Medical Record Number (MRN)</label>
                 <input
+                  id="general-mrnFormat"
                   type="text"
                   value={settings.mrnFormat}
                   onChange={(e) => updateField("mrnFormat", e.target.value)}
@@ -1018,7 +1046,7 @@ export default function GeneralSettingsPage() {
         <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
           <div className="flex items-start gap-3 mb-6">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-900/20">
-              <Clock className="h-5 w-5 text-amber-500 dark:text-amber-400" />
+              <Clock className="h-5 w-5 text-amber-700 dark:text-amber-400" />
             </div>
             <div>
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -1045,15 +1073,16 @@ export default function GeneralSettingsPage() {
                   onChange={(e) => updateField("is24h", e.target.checked)}
                   className="peer sr-only"
                 />
-                <div className="h-6 w-11 rounded-full bg-slate-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-[color,background-color,border-color,box-shadow,transform,opacity] after:content-[''] peer-checked:bg-brand peer-checked:after:translate-x-full peer-checked:after:border-white dark:bg-slate-700" />
+                <div className="h-6 w-11 rounded-full border-2 border-border bg-slate-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border-2 after:border-border after:bg-card after:transition-[color,background-color,border-color,box-shadow,transform,opacity] after:content-[''] peer-checked:bg-brand peer-checked:after:translate-x-full peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring dark:bg-slate-700 dark:peer-checked:bg-brand" />
               </label>
             </div>
 
             {!settings.is24h && (
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <label className={labelCls}>Jam Buka</label>
+                  <label htmlFor="general-operatingHoursStart" className={labelCls}>Jam Buka</label>
                   <input
+                    id="general-operatingHoursStart"
                     type="time"
                     value={settings.operatingHoursStart}
                     onChange={(e) => updateField("operatingHoursStart", e.target.value)}
@@ -1061,8 +1090,9 @@ export default function GeneralSettingsPage() {
                   />
                 </div>
                 <div>
-                  <label className={labelCls}>Jam Tutup</label>
+                  <label htmlFor="general-operatingHoursEnd" className={labelCls}>Jam Tutup</label>
                   <input
+                    id="general-operatingHoursEnd"
                     type="time"
                     value={settings.operatingHoursEnd}
                     onChange={(e) => updateField("operatingHoursEnd", e.target.value)}
@@ -1070,8 +1100,9 @@ export default function GeneralSettingsPage() {
                   />
                 </div>
                 <div>
-                  <label className={labelCls}>Hari Operasional</label>
+                  <label htmlFor="general-operatingDays" className={labelCls}>Hari Operasional</label>
                   <select
+                    id="general-operatingDays"
                     value={settings.operatingDays}
                     onChange={(e) => updateField("operatingDays", e.target.value)}
                     className={selectCls}
@@ -1107,32 +1138,38 @@ export default function GeneralSettingsPage() {
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className={labelCls}>Session Timeout (menit)</label>
+                <label htmlFor="general-sessionTimeoutMinutes" className={labelCls}>Session Timeout (menit)</label>
                 <input
+                  id="general-sessionTimeoutMinutes"
                   type="number"
                   min={5}
                   max={1440}
                   value={settings.sessionTimeoutMinutes}
                   onChange={(e) => updateField("sessionTimeoutMinutes", Math.max(5, parseInt(e.target.value, 10) || 5))}
+                  aria-invalid={!!errors.sessionTimeoutMinutes}
+                  aria-describedby={errors.sessionTimeoutMinutes ? "general-sessionTimeoutMinutes-error" : undefined}
                   className={`${inputCls} ${errors.sessionTimeoutMinutes ? errorCls : ""}`}
                 />
                 {errors.sessionTimeoutMinutes && (
-                  <p className="mt-1 text-xs text-red-500">{errors.sessionTimeoutMinutes}</p>
+                  <p id="general-sessionTimeoutMinutes-error" className="mt-1 text-xs text-red-500">{errors.sessionTimeoutMinutes}</p>
                 )}
                 <p className="mt-1 text-xs text-slate-400">Durasi token JWT sebelum expired. Default: 60 menit.</p>
               </div>
               <div>
-                <label className={labelCls}>Auto-Logout Idle (menit)</label>
+                <label htmlFor="general-autoLogoutIdleMinutes" className={labelCls}>Auto-Logout Idle (menit)</label>
                 <input
+                  id="general-autoLogoutIdleMinutes"
                   type="number"
                   min={5}
                   max={1440}
                   value={settings.autoLogoutIdleMinutes}
                   onChange={(e) => updateField("autoLogoutIdleMinutes", Math.max(5, parseInt(e.target.value, 10) || 5))}
+                  aria-invalid={!!errors.autoLogoutIdleMinutes}
+                  aria-describedby={errors.autoLogoutIdleMinutes ? "general-autoLogoutIdleMinutes-error" : undefined}
                   className={`${inputCls} ${errors.autoLogoutIdleMinutes ? errorCls : ""}`}
                 />
                 {errors.autoLogoutIdleMinutes && (
-                  <p className="mt-1 text-xs text-red-500">{errors.autoLogoutIdleMinutes}</p>
+                  <p id="general-autoLogoutIdleMinutes-error" className="mt-1 text-xs text-red-500">{errors.autoLogoutIdleMinutes}</p>
                 )}
                 <p className="mt-1 text-xs text-slate-400">Logout otomatis saat tidak ada aktivitas. Default: 30 menit.</p>
               </div>
@@ -1140,32 +1177,38 @@ export default function GeneralSettingsPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className={labelCls}>Max Percobaan Login</label>
+                <label htmlFor="general-maxLoginAttempts" className={labelCls}>Max Percobaan Login</label>
                 <input
+                  id="general-maxLoginAttempts"
                   type="number"
                   min={1}
                   max={20}
                   value={settings.maxLoginAttempts}
                   onChange={(e) => updateField("maxLoginAttempts", Math.max(1, parseInt(e.target.value, 10) || 1))}
+                  aria-invalid={!!errors.maxLoginAttempts}
+                  aria-describedby={errors.maxLoginAttempts ? "general-maxLoginAttempts-error" : undefined}
                   className={`${inputCls} ${errors.maxLoginAttempts ? errorCls : ""}`}
                 />
                 {errors.maxLoginAttempts && (
-                  <p className="mt-1 text-xs text-red-500">{errors.maxLoginAttempts}</p>
+                  <p id="general-maxLoginAttempts-error" className="mt-1 text-xs text-red-500">{errors.maxLoginAttempts}</p>
                 )}
                 <p className="mt-1 text-xs text-slate-400">Akun dikunci setelah N kali gagal login. Default: 5.</p>
               </div>
               <div>
-                <label className={labelCls}>Durasi Lockout (menit)</label>
+                <label htmlFor="general-lockoutDurationMinutes" className={labelCls}>Durasi Lockout (menit)</label>
                 <input
+                  id="general-lockoutDurationMinutes"
                   type="number"
                   min={1}
                   max={1440}
                   value={settings.lockoutDurationMinutes}
                   onChange={(e) => updateField("lockoutDurationMinutes", Math.max(1, parseInt(e.target.value, 10) || 1))}
+                  aria-invalid={!!errors.lockoutDurationMinutes}
+                  aria-describedby={errors.lockoutDurationMinutes ? "general-lockoutDurationMinutes-error" : undefined}
                   className={`${inputCls} ${errors.lockoutDurationMinutes ? errorCls : ""}`}
                 />
                 {errors.lockoutDurationMinutes && (
-                  <p className="mt-1 text-xs text-red-500">{errors.lockoutDurationMinutes}</p>
+                  <p id="general-lockoutDurationMinutes-error" className="mt-1 text-xs text-red-500">{errors.lockoutDurationMinutes}</p>
                 )}
                 <p className="mt-1 text-xs text-slate-400">Berapa lama akun terkunci setelah gagal login. Default: 30 menit.</p>
               </div>
@@ -1173,32 +1216,38 @@ export default function GeneralSettingsPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className={labelCls}>Min Panjang Password</label>
+                <label htmlFor="general-passwordMinLength" className={labelCls}>Min Panjang Password</label>
                 <input
+                  id="general-passwordMinLength"
                   type="number"
                   min={6}
                   max={128}
                   value={settings.passwordMinLength}
                   onChange={(e) => updateField("passwordMinLength", Math.max(6, parseInt(e.target.value, 10) || 6))}
+                  aria-invalid={!!errors.passwordMinLength}
+                  aria-describedby={errors.passwordMinLength ? "general-passwordMinLength-error" : undefined}
                   className={`${inputCls} ${errors.passwordMinLength ? errorCls : ""}`}
                 />
                 {errors.passwordMinLength && (
-                  <p className="mt-1 text-xs text-red-500">{errors.passwordMinLength}</p>
+                  <p id="general-passwordMinLength-error" className="mt-1 text-xs text-red-500">{errors.passwordMinLength}</p>
                 )}
                 <p className="mt-1 text-xs text-slate-400">Minimum karakter untuk password baru. Default: 8.</p>
               </div>
               <div>
-                <label className={labelCls}>Wajib Ganti Password (hari)</label>
+                <label htmlFor="general-requirePasswordChangeDays" className={labelCls}>Wajib Ganti Password (hari)</label>
                 <input
+                  id="general-requirePasswordChangeDays"
                   type="number"
                   min={0}
                   max={365}
                   value={settings.requirePasswordChangeDays}
                   onChange={(e) => updateField("requirePasswordChangeDays", Math.max(0, parseInt(e.target.value, 10) || 0))}
+                  aria-invalid={!!errors.requirePasswordChangeDays}
+                  aria-describedby={errors.requirePasswordChangeDays ? "general-requirePasswordChangeDays-error" : undefined}
                   className={`${inputCls} ${errors.requirePasswordChangeDays ? errorCls : ""}`}
                 />
                 {errors.requirePasswordChangeDays && (
-                  <p className="mt-1 text-xs text-red-500">{errors.requirePasswordChangeDays}</p>
+                  <p id="general-requirePasswordChangeDays-error" className="mt-1 text-xs text-red-500">{errors.requirePasswordChangeDays}</p>
                 )}
                 <p className="mt-1 text-xs text-slate-400">Set 0 untuk menonaktifkan. Default: 0 (off).</p>
               </div>
@@ -1212,7 +1261,7 @@ export default function GeneralSettingsPage() {
         <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
           <div className="flex items-start gap-3 mb-6">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-orange-50 dark:bg-orange-900/20">
-              <Wrench className="h-5 w-5 text-orange-500 dark:text-orange-400" />
+              <Wrench className="h-5 w-5 text-orange-700 dark:text-orange-400" />
             </div>
             <div>
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -1240,14 +1289,15 @@ export default function GeneralSettingsPage() {
                   onChange={(e) => updateField("maintenanceMode", e.target.checked)}
                   className="peer sr-only"
                 />
-                <div className="h-6 w-11 rounded-full bg-slate-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-[color,background-color,border-color,box-shadow,transform,opacity] after:content-[''] peer-checked:bg-brand peer-checked:after:translate-x-full peer-checked:after:border-white dark:bg-slate-700" />
+                <div className="h-6 w-11 rounded-full border-2 border-border bg-slate-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border-2 after:border-border after:bg-card after:transition-[color,background-color,border-color,box-shadow,transform,opacity] after:content-[''] peer-checked:bg-brand peer-checked:after:translate-x-full peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring dark:bg-slate-700 dark:peer-checked:bg-brand" />
               </label>
             </div>
 
             {settings.maintenanceMode && (
               <div>
-                <label className={labelCls}>Pesan Maintenance</label>
+                <label htmlFor="general-maintenanceMessage" className={labelCls}>Pesan Maintenance</label>
                 <input
+                  id="general-maintenanceMessage"
                   type="text"
                   value={settings.maintenanceMessage}
                   onChange={(e) => updateField("maintenanceMessage", e.target.value)}
@@ -1260,8 +1310,9 @@ export default function GeneralSettingsPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className={labelCls}>Jadwal Backup</label>
+                <label htmlFor="general-backupScheduleCron" className={labelCls}>Jadwal Backup</label>
                 <select
+                  id="general-backupScheduleCron"
                   value={settings.backupScheduleCron}
                   onChange={(e) => updateField("backupScheduleCron", e.target.value)}
                   className={selectCls}
@@ -1275,7 +1326,7 @@ export default function GeneralSettingsPage() {
                 <p className="mt-1 text-xs text-slate-400">{formatCronDescription(settings.backupScheduleCron)}</p>
               </div>
               <div>
-                <label className={labelCls}>Backup Terakhir</label>
+                <span className={labelCls}>Backup Terakhir</span>
                 <div className="flex h-10 items-center rounded-xl border border-border bg-slate-50 px-4 text-sm text-slate-600 dark:bg-slate-800/50 dark:text-slate-400">
                   {lastBackupAt
                     ? new Date(lastBackupAt).toLocaleString("id-ID", {
@@ -1322,8 +1373,9 @@ export default function GeneralSettingsPage() {
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
-                <label className={labelCls}>Baris per Halaman</label>
+                <label htmlFor="general-defaultPageSize" className={labelCls}>Baris per Halaman</label>
                 <select
+                  id="general-defaultPageSize"
                   value={settings.defaultPageSize}
                   onChange={(e) => updateField("defaultPageSize", parseInt(e.target.value, 10))}
                   className={selectCls}
@@ -1338,8 +1390,9 @@ export default function GeneralSettingsPage() {
                 <p className="mt-1 text-xs text-slate-400">Default jumlah data per halaman tabel.</p>
               </div>
               <div>
-                <label className={labelCls}>Default Urutan</label>
+                <label htmlFor="general-defaultSortOrder" className={labelCls}>Default Urutan</label>
                 <select
+                  id="general-defaultSortOrder"
                   value={settings.defaultSortOrder}
                   onChange={(e) => updateField("defaultSortOrder", e.target.value as GeneralSettings["defaultSortOrder"])}
                   className={selectCls}
@@ -1350,17 +1403,20 @@ export default function GeneralSettingsPage() {
                 <p className="mt-1 text-xs text-slate-400">Urutan default data di semua tabel.</p>
               </div>
               <div>
-                <label className={labelCls}>Retensi Dashboard (hari)</label>
+                <label htmlFor="general-dashboardDataRetentionDays" className={labelCls}>Retensi Dashboard (hari)</label>
                 <input
+                  id="general-dashboardDataRetentionDays"
                   type="number"
                   min={1}
                   max={365}
                   value={settings.dashboardDataRetentionDays}
                   onChange={(e) => updateField("dashboardDataRetentionDays", Math.max(1, parseInt(e.target.value, 10) || 1))}
+                  aria-invalid={!!errors.dashboardDataRetentionDays}
+                  aria-describedby={errors.dashboardDataRetentionDays ? "general-dashboardDataRetentionDays-error" : undefined}
                   className={`${inputCls} ${errors.dashboardDataRetentionDays ? errorCls : ""}`}
                 />
                 {errors.dashboardDataRetentionDays && (
-                  <p className="mt-1 text-xs text-red-500">{errors.dashboardDataRetentionDays}</p>
+                  <p id="general-dashboardDataRetentionDays-error" className="mt-1 text-xs text-red-500">{errors.dashboardDataRetentionDays}</p>
                 )}
                 <p className="mt-1 text-xs text-slate-400">Berapa hari data ditampilkan di dashboard. Default: 30.</p>
               </div>

@@ -30,13 +30,13 @@ export function DeltaCheckBadge({ percentageChange, className }: DeltaCheckBadge
   let colorClasses: string;
   if (absChange >= 50) {
     // Large change — critical red
-    colorClasses = "bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800";
+    colorClasses = "bg-red-600 text-white";
   } else if (absChange >= 20) {
     // Moderate change — amber warning
-    colorClasses = "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800";
+    colorClasses = "bg-amber-400 text-neutral-950";
   } else {
     // Small change — subtle gray
-    colorClasses = "bg-muted text-muted-foreground border-border";
+    colorClasses = "bg-muted text-muted-foreground";
   }
 
   const Icon = isIncrease ? TrendingUp : isDecrease ? TrendingDown : Minus;
@@ -45,7 +45,7 @@ export function DeltaCheckBadge({ percentageChange, className }: DeltaCheckBadge
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold",
+        "inline-flex items-center gap-1 rounded-md border-2 border-border px-1.5 py-0.5 text-xs font-semibold",
         colorClasses,
         className
       )}

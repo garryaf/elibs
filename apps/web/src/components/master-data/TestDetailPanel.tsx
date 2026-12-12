@@ -16,7 +16,7 @@ interface TestDetailPanelProps {
  * Displays related entities: Reference Values, Active Tariffs, Panels containing this test, Reagents used.
  */
 export function TestDetailPanel({ testId }: TestDetailPanelProps) {
-  const { data: test, isLoading, error } = useMasterTestDetail(testId);
+  const { data: test, isLoading, error, refetch } = useMasterTestDetail(testId);
 
   if (isLoading) {
     return (
@@ -30,7 +30,8 @@ export function TestDetailPanel({ testId }: TestDetailPanelProps) {
   if (error || !test) {
     return (
       <div className="px-6 py-4 text-sm text-red-500">
-        Gagal memuat detail pemeriksaan.
+        Gagal memuat detail pemeriksaan.{" "}
+        <button type="button" onClick={() => refetch()} className="text-xs text-brand font-semibold hover:underline">Coba Lagi</button>
       </div>
     );
   }
@@ -193,13 +194,13 @@ function ReferenceValueSection({ testId, referenceValues }: {
       <div className="mb-2 flex items-center justify-between">
         <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
           Nilai Rujukan
-          <span className="rounded-full bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-700 dark:text-slate-300">
+          <span className="rounded-full bg-slate-200 px-1.5 py-0.5 text-xs font-bold text-slate-600 dark:bg-slate-700 dark:text-slate-300">
             {referenceValues.length}
           </span>
         </h4>
         <button
           onClick={() => setShowAddForm(!showAddForm)}
-          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold text-brand hover:bg-brand/10 transition"
+          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-brand hover:bg-brand/10 transition"
         >
           <Plus className="h-3 w-3" /> Tambah
         </button>
@@ -278,7 +279,7 @@ function DetailSection({ title, count, children }: { title: string; count: numbe
     <div className="rounded-xl border border-border bg-card p-3">
       <h4 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
         {title}
-        <span className="rounded-full bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-700 dark:text-slate-300">
+        <span className="rounded-full bg-slate-200 px-1.5 py-0.5 text-xs font-bold text-slate-600 dark:bg-slate-700 dark:text-slate-300">
           {count}
         </span>
       </h4>

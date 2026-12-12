@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useId } from "react";
 import { ChevronDown, Search, Loader2, AlertCircle, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RegionItem } from "./useRegionData";
@@ -37,6 +37,8 @@ export function RegionSelect({
   disabled = false,
 }: RegionSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const labelId = useId();
+  const buttonId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -76,12 +78,13 @@ export function RegionSelect({
 
   return (
     <div ref={containerRef} className="relative">
-      <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+      <label id={labelId} className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
         {label}
       </label>
 
       {/* Trigger Button */}
       <button
+        id={buttonId}
         type="button"
         onClick={handleToggle}
         disabled={disabled}
@@ -95,6 +98,7 @@ export function RegionSelect({
         )}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
+        aria-labelledby={`${labelId} ${buttonId}`}
       >
         <span
           className={cn(
@@ -118,7 +122,7 @@ export function RegionSelect({
       {isOpen && (
         <div
           className={cn(
-            "absolute z-50 mt-1 w-full rounded-xl border border-border bg-white shadow-lg shadow-slate-900/10",
+            "absolute z-50 mt-1 w-full rounded-xl border border-border bg-white shadow-lg",
             "dark:border-slate-700 dark:bg-slate-900",
             "animate-in fade-in slide-in-from-top-1 duration-150"
           )}

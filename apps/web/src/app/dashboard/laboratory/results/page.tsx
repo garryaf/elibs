@@ -187,7 +187,7 @@ export default function LabResultsPage() {
           className={cn(
             "flex items-start justify-between rounded-xl border p-4 shadow-md transition-[color,background-color,border-color,box-shadow,transform,opacity]",
             toastMessage.autoApproved
-              ? "border-emerald-500/30 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/80 dark:text-emerald-100 dark:border-emerald-800"
+              ? "border-green-500/30 bg-green-50 text-green-900 dark:bg-green-950/80 dark:text-green-100 dark:border-green-800"
               : "border-blue-500/30 bg-blue-50 text-blue-900 dark:bg-blue-950/80 dark:text-blue-100 dark:border-blue-800"
           )}
         >
@@ -195,7 +195,7 @@ export default function LabResultsPage() {
             <CheckCircle2
               className={cn(
                 "h-5 w-5 shrink-0 mt-0.5",
-                toastMessage.autoApproved ? "text-emerald-600 dark:text-emerald-400" : "text-blue-600 dark:text-blue-400"
+                toastMessage.autoApproved ? "text-green-600 dark:text-green-400" : "text-blue-600 dark:text-blue-400"
               )}
             />
             <div>
@@ -224,10 +224,10 @@ export default function LabResultsPage() {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  "flex whitespace-nowrap items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors",
+                  "flex whitespace-nowrap items-center gap-2 rounded-lg border-2 px-4 py-2 text-sm font-medium transition-colors",
                   isActive
-                    ? "bg-primary text-white shadow-sm"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    ? "border-border bg-primary font-semibold text-white"
+                    : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
                 aria-pressed={isActive}
               >
@@ -235,9 +235,9 @@ export default function LabResultsPage() {
                 {tab.label}
                 <span
                   className={cn(
-                    "ml-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full text-[10px] font-bold px-1.5",
+                    "ml-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full text-xs font-bold px-1.5",
                     isActive
-                      ? "bg-white/20 text-white"
+                      ? "bg-white/20"
                       : "bg-muted text-muted-foreground"
                   )}
                 >
@@ -282,7 +282,7 @@ export default function LabResultsPage() {
           <div className="col-span-full flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 px-4 text-center">
             <div className="relative mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <FlaskConical className="h-8 w-8 text-primary" />
-              <div className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
+              <div className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-green-500/20 text-green-600 dark:text-green-400">
                 <CheckCircle2 className="h-3.5 w-3.5" />
               </div>
             </div>
@@ -368,7 +368,7 @@ export default function LabResultsPage() {
                     <span
                       key={d.id}
                       className={cn(
-                        "rounded-md px-2 py-1 font-mono text-[10px] font-semibold",
+                        "rounded-md px-2 py-1 font-mono text-xs font-semibold",
                         d.resultValue !== null
                           ? "bg-brand/10 text-brand"
                           : "bg-muted text-muted-foreground"

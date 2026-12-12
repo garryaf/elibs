@@ -152,8 +152,9 @@ export function BpjsForm({ orderId }: { orderId: string }) {
         {(!bpjsData || isEditing) ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-500">No. SEP</label>
+              <label htmlFor="bpjs-sepNumber" className="mb-1 block text-xs font-medium text-slate-500">No. SEP</label>
               <input
+                id="bpjs-sepNumber"
                 type="text"
                 value={formData.sepNumber}
                 onChange={(e) => setFormData({ ...formData, sepNumber: e.target.value })}
@@ -162,8 +163,9 @@ export function BpjsForm({ orderId }: { orderId: string }) {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-500">Kelas</label>
+              <label htmlFor="bpjs-classLevel" className="mb-1 block text-xs font-medium text-slate-500">Kelas</label>
               <select
+                id="bpjs-classLevel"
                 value={formData.classLevel}
                 onChange={(e) => setFormData({ ...formData, classLevel: e.target.value })}
                 className="w-full rounded-xl border border-border bg-transparent px-3 py-2 text-sm focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 dark:text-white"
@@ -174,8 +176,9 @@ export function BpjsForm({ orderId }: { orderId: string }) {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-500">Kode Faskes Perujuk</label>
+              <label htmlFor="bpjs-referringFacilityCode" className="mb-1 block text-xs font-medium text-slate-500">Kode Faskes Perujuk</label>
               <input
+                id="bpjs-referringFacilityCode"
                 type="text"
                 value={formData.referringFacilityCode}
                 onChange={(e) => setFormData({ ...formData, referringFacilityCode: e.target.value })}
@@ -183,8 +186,9 @@ export function BpjsForm({ orderId }: { orderId: string }) {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-500">Nama Faskes Perujuk</label>
+              <label htmlFor="bpjs-referringFacilityName" className="mb-1 block text-xs font-medium text-slate-500">Nama Faskes Perujuk</label>
               <input
+                id="bpjs-referringFacilityName"
                 type="text"
                 value={formData.referringFacilityName}
                 onChange={(e) => setFormData({ ...formData, referringFacilityName: e.target.value })}
@@ -192,8 +196,9 @@ export function BpjsForm({ orderId }: { orderId: string }) {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-500">Kode Diagnosa (ICD-10)</label>
+              <label htmlFor="bpjs-diagnosisCode" className="mb-1 block text-xs font-medium text-slate-500">Kode Diagnosa (ICD-10)</label>
               <input
+                id="bpjs-diagnosisCode"
                 type="text"
                 value={formData.diagnosisCode}
                 onChange={(e) => setFormData({ ...formData, diagnosisCode: e.target.value })}
@@ -201,8 +206,9 @@ export function BpjsForm({ orderId }: { orderId: string }) {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-500">Surat Jaminan (SKDP)</label>
+              <label htmlFor="bpjs-guaranteeLetterNo" className="mb-1 block text-xs font-medium text-slate-500">Surat Jaminan (SKDP)</label>
               <input
+                id="bpjs-guaranteeLetterNo"
                 type="text"
                 value={formData.guaranteeLetterNo}
                 onChange={(e) => setFormData({ ...formData, guaranteeLetterNo: e.target.value })}
@@ -255,7 +261,7 @@ export function BpjsForm({ orderId }: { orderId: string }) {
                 <button
                   onClick={handleVerify}
                   disabled={verifyMutation.isPending}
-                  className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-600 disabled:opacity-50"
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 py-2 text-sm font-semibold text-neutral-950 hover:bg-amber-300 disabled:opacity-50"
                 >
                   {verifyMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
                   Verifikasi BPJS Sekarang

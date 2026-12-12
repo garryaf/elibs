@@ -104,21 +104,21 @@ export default function WhatsAppSettingsPage() {
           </div>
           <label className="relative inline-flex shrink-0 cursor-pointer items-center">
             <input type="checkbox" checked={config.enabled} onChange={(e) => setConfig({ ...config, enabled: e.target.checked })} className="peer sr-only" />
-            <div className="h-6 w-11 rounded-full bg-slate-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-[color,background-color,border-color,box-shadow,transform,opacity] after:content-[''] peer-checked:bg-brand peer-checked:after:translate-x-full peer-checked:after:border-white dark:bg-slate-700" />
+            <div className="h-6 w-11 rounded-full border-2 border-border bg-slate-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border-2 after:border-border after:bg-card after:transition-[color,background-color,border-color,box-shadow,transform,opacity] after:content-[''] peer-checked:bg-brand peer-checked:after:translate-x-full peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring dark:bg-slate-700 dark:peer-checked:bg-brand" />
           </label>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">API URL</label>
-          <input type="text" value={config.apiUrl} onChange={(e) => setConfig({ ...config, apiUrl: e.target.value })} placeholder="https://api.whatsapp.gateway.com" className={inputCls} />
+          <label htmlFor="wa-apiUrl" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">API URL</label>
+          <input id="wa-apiUrl" type="text" value={config.apiUrl} onChange={(e) => setConfig({ ...config, apiUrl: e.target.value })} placeholder="https://api.whatsapp.gateway.com" className={inputCls} />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">API Key</label>
-          <input type="password" value={config.apiKey} onChange={(e) => setConfig({ ...config, apiKey: e.target.value })} placeholder="Your API key" className={inputCls} />
+          <label htmlFor="wa-apiKey" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">API Key</label>
+          <input id="wa-apiKey" type="password" value={config.apiKey} onChange={(e) => setConfig({ ...config, apiKey: e.target.value })} placeholder="Your API key" className={inputCls} />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Nomor Pengirim</label>
-          <input type="text" value={config.senderNumber} onChange={(e) => setConfig({ ...config, senderNumber: e.target.value })} placeholder="628xxxxxxxxxx" className={inputCls} />
+          <label htmlFor="wa-senderNumber" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Nomor Pengirim</label>
+          <input id="wa-senderNumber" type="text" value={config.senderNumber} onChange={(e) => setConfig({ ...config, senderNumber: e.target.value })} placeholder="628xxxxxxxxxx" className={inputCls} />
         </div>
       </div>
 

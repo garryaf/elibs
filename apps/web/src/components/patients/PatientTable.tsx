@@ -174,7 +174,7 @@ function ActionMenu({
                 onReactivate();
                 setOpen(false);
               }}
-              className="flex w-full items-center gap-2 px-3 py-2 text-sm text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/30"
+              className="flex w-full items-center gap-2 px-3 py-2 text-sm text-green-600 hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-950/30"
             >
               <RotateCcw className="h-4 w-4" /> Aktifkan Kembali
             </button>
@@ -524,7 +524,7 @@ export function PatientTable({ patients, onEdit, onView, onDelete, onReactivate,
                             return (
                               <span
                                 title={`Data belum lengkap: ${missing.join(", ")}`}
-                                className="inline-flex items-center gap-0.5 rounded bg-amber-100 px-1.5 py-0.5 text-[9px] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
+                                className="inline-flex items-center gap-0.5 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
                               >
                                 <AlertTriangle className="h-2.5 w-2.5" />
                                 {missing.length}
@@ -572,14 +572,14 @@ export function PatientTable({ patients, onEdit, onView, onDelete, onReactivate,
                       <div className="flex flex-col gap-1">
                         <PatientStatusBadge status={patient.status} />
                         {patient.status === "ACTIVE" && !patient.lastVisit && !patient.activeVisitStatus && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-600 dark:text-amber-400">
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-600 dark:text-amber-400">
                             <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
                             Belum ada kunjungan
                           </span>
                         )}
                         {patient.activeVisitStatus && (
                           <span className={cn(
-                            "inline-flex items-center gap-1 text-[10px] font-medium",
+                            "inline-flex items-center gap-1 text-xs font-medium",
                             patient.activeVisitStatus === "IN_PROGRESS" ? "text-blue-600 dark:text-blue-400" : "text-cyan-600 dark:text-cyan-400"
                           )}>
                             <span className={cn(
@@ -591,7 +591,7 @@ export function PatientTable({ patients, onEdit, onView, onDelete, onReactivate,
                         )}
                         {patient.activeOrderStatus && (
                           <span className={cn(
-                            "inline-flex items-center gap-1 text-[10px] font-medium",
+                            "inline-flex items-center gap-1 text-xs font-medium",
                             patient.activeOrderStatus === "IN_ANALYSIS" ? "text-purple-600 dark:text-purple-400" :
                             patient.activeOrderStatus === "SAMPLE_COLLECTED" ? "text-teal-600 dark:text-teal-400" :
                             patient.activeOrderStatus === "VERIFIED" ? "text-indigo-600 dark:text-indigo-400" :

@@ -6,7 +6,7 @@ test.describe('Dashboard', () => {
     await page.goto('/');
     await page.fill('input[type="email"]', 'admin@elis.local');
     await page.fill('input[type="password"]', 'Admin@1234');
-    await page.click('button:has-text("Log In")');
+    await page.click('button:has-text("Masuk ke eLIS")');
     await page.waitForURL(/\/dashboard/, { timeout: 10000 });
   });
 

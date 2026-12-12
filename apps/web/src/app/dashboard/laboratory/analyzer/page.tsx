@@ -381,13 +381,13 @@ export default function AnalyzerImportPage() {
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-900 dark:bg-emerald-950/50">
-                <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+              <div className="flex items-center gap-3 rounded-xl border border-green-200 bg-green-50 p-3 dark:border-green-900 dark:bg-green-950/50">
+                <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />
                 <div>
-                  <p className="text-xs text-emerald-700 dark:text-emerald-300">
+                  <p className="text-xs text-green-700 dark:text-green-300">
                     Berhasil
                   </p>
-                  <p className="text-lg font-bold text-emerald-800 dark:text-emerald-200">
+                  <p className="text-lg font-bold text-green-800 dark:text-green-200">
                     {uploadResult.successCount}
                   </p>
                 </div>
@@ -558,7 +558,7 @@ export default function AnalyzerImportPage() {
                           {stats?.totalRows ?? "-"}
                         </td>
                         <td className="px-4 py-3 text-center">
-                          <span className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                          <span className="inline-flex items-center gap-1 text-sm font-medium text-green-700 dark:text-green-400">
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             {stats?.successCount ?? "-"}
                           </span>
@@ -720,10 +720,11 @@ function ProtocolBridgingSection() {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="sm:col-span-2">
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          <label htmlFor="analyzer-rawMessage" className="mb-1 block text-xs font-medium text-muted-foreground">
             Pesan Raw HL7 / ASTM
           </label>
           <textarea
+            id="analyzer-rawMessage"
             rows={5}
             value={rawMessage}
             onChange={(e) => setRawMessage(e.target.value)}
@@ -733,10 +734,11 @@ function ProtocolBridgingSection() {
         </div>
         <div className="flex flex-col justify-between gap-3">
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">
+            <label htmlFor="analyzer-code" className="mb-1 block text-xs font-medium text-muted-foreground">
               Kode Alat (Opsional)
             </label>
             <input
+              id="analyzer-code"
               type="text"
               value={analyzerCode}
               onChange={(e) => setAnalyzerCode(e.target.value)}
@@ -834,7 +836,7 @@ function ProtocolBridgingSection() {
           {ingestResult.ackMessage && (
             <div>
               <div className="font-semibold mb-1">HL7 ACK Response:</div>
-              <pre className="overflow-x-auto rounded bg-slate-900 p-2 text-[11px] text-slate-100">
+              <pre className="overflow-x-auto rounded bg-slate-900 p-2 text-xs text-slate-100">
                 {ingestResult.ackMessage}
               </pre>
             </div>

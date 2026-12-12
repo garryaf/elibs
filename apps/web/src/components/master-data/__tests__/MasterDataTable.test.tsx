@@ -85,7 +85,6 @@ describe("MasterDataTable component", () => {
 
   it("handles bulk selection and bulk delete confirmation", () => {
     const handleBulkDelete = jest.fn();
-    window.confirm = jest.fn(() => true);
 
     render(
       <MasterDataTable
@@ -103,7 +102,10 @@ describe("MasterDataTable component", () => {
     const deleteBtn = screen.getByText("Hapus Terpilih");
     fireEvent.click(deleteBtn);
 
-    expect(window.confirm).toHaveBeenCalledWith("Hapus 2 data yang dipilih?");
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    expect(screen.getByText("Hapus 2 data yang dipilih?")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Hapus" }));
+
     expect(handleBulkDelete).toHaveBeenCalledWith(["row-1", "row-2"]);
   });
 

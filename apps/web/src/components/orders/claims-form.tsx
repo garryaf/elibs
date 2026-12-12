@@ -388,7 +388,7 @@ export function ClaimsForm({ orderId, orderTotal }: { orderId: string; orderTota
                           key={preset}
                           type="button"
                           onClick={() => setRejectionReason(preset)}
-                          className="rounded-lg border border-border bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                          className="rounded-lg border border-border bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                         >
                           {preset}
                         </button>

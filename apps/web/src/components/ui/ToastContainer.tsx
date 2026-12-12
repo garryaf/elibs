@@ -5,13 +5,10 @@ import { cn } from "@/lib/utils";
 import type { Toast } from "@/hooks/use-toast";
 
 const VARIANT_STYLES: Record<Toast["variant"], string> = {
-  error:
-    "border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300",
-  success:
-    "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300",
-  warning:
-    "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-300",
-  info: "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-300",
+  error: "bg-red-100 text-red-900 dark:bg-red-900/30 dark:text-red-300",
+  success: "bg-green-100 text-green-900 dark:bg-green-900/30 dark:text-green-300",
+  warning: "bg-amber-100 text-amber-900 dark:bg-amber-900/30 dark:text-amber-300",
+  info: "bg-blue-100 text-blue-900 dark:bg-blue-900/30 dark:text-blue-300",
 };
 
 const VARIANT_ICON: Record<Toast["variant"], React.ElementType> = {
@@ -43,7 +40,7 @@ export function ToastContainer({ toasts, onDismiss, className }: ToastContainerP
             key={t.id}
             role="alert"
             className={cn(
-              "flex items-center gap-2 rounded-xl border px-4 py-3 text-sm animate-in fade-in slide-in-from-top-2 duration-200",
+              "flex items-center gap-2 rounded-xl border-2 border-border px-4 py-3 text-sm font-medium shadow-md animate-in fade-in slide-in-from-top-2 duration-200",
               VARIANT_STYLES[t.variant]
             )}
           >
@@ -51,10 +48,10 @@ export function ToastContainer({ toasts, onDismiss, className }: ToastContainerP
             <span className="flex-1">{t.message}</span>
             <button
               onClick={() => onDismiss(t.id)}
-              className="shrink-0 rounded p-0.5 opacity-70 hover:opacity-100 transition-opacity"
+              className="relative touch-target inline-flex h-6 w-6 shrink-0 items-center justify-center rounded opacity-70 hover:opacity-100 transition-opacity"
               aria-label="Tutup"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
         );

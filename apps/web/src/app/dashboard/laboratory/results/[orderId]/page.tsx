@@ -154,15 +154,15 @@ function getFlagConfig(flag: Flag | null) {
     case "HIGH":
       return {
         label: "H",
-        className: "bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-900/50 font-bold",
-        borderColor: "border-red-300 dark:border-red-800",
+        className: "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900/50 font-bold",
+        borderColor: "border-amber-300 dark:border-amber-800",
         icon: TrendingUp,
       };
     case "LOW":
       return {
         label: "L",
-        className: "bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-900/50 font-bold",
-        borderColor: "border-blue-300 dark:border-blue-800",
+        className: "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900/50 font-bold",
+        borderColor: "border-amber-300 dark:border-amber-800",
         icon: TrendingDown,
       };
     case "CRITICAL":
@@ -188,6 +188,7 @@ export default function ResultEntryPage() {
   const [deltaCheck, setDeltaCheck] = useState<DeltaCheckEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [results, setResults] = useState<ResultFormEntry[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [verifying, setVerifying] = useState(false);
@@ -278,7 +279,7 @@ export default function ResultEntryPage() {
     return () => {
       cancelled = true;
     };
-  }, [orderId]);
+  }, [orderId, reloadKey]);
 
   const patientAge = useMemo(() => {
     if (!order?.patient.dateOfBirth) return undefined;
@@ -442,6 +443,11 @@ export default function ResultEntryPage() {
     return (
       <div className="rounded-2xl border border-border bg-card p-8 text-center">
         <p className="text-muted-foreground">{error || "Order tidak ditemukan."}</p>
+        {error && (
+          <div className="mt-4">
+            <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="mt-1 inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Coba Lagi</button>
+          </div>
+        )}
         <Link
           href="/dashboard/laboratory/results"
           className="mt-4 inline-flex items-center gap-2 text-sm text-primary hover:underline"
@@ -622,7 +628,7 @@ export default function ResultEntryPage() {
                               {deltaFlagConfig && (
                                 <span
                                   className={cn(
-                                    "rounded px-1.5 py-0.5 text-[10px] font-semibold",
+                                    "rounded px-1.5 py-0.5 text-xs font-semibold",
                                     deltaFlagConfig.className
                                   )}
                                 >
@@ -723,14 +729,14 @@ export default function ResultEntryPage() {
           className={cn(
             "fixed bottom-6 right-6 z-50 flex items-start space-x-3 rounded-2xl border p-4 shadow-2xl transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-300 max-w-md animate-in fade-in slide-in-from-bottom-4",
             toast.autoApproved
-              ? "border-emerald-500/30 bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100 dark:border-emerald-800"
+              ? "border-green-500/30 bg-green-50 text-green-900 dark:bg-green-950 dark:text-green-100 dark:border-green-800"
               : "border-blue-500/30 bg-blue-50 text-blue-900 dark:bg-blue-950 dark:text-blue-100 dark:border-blue-800"
           )}
         >
           <CheckCircle2
             className={cn(
               "h-6 w-6 shrink-0 mt-0.5",
-              toast.autoApproved ? "text-emerald-600 dark:text-emerald-400" : "text-blue-600 dark:text-blue-400"
+              toast.autoApproved ? "text-green-600 dark:text-green-400" : "text-blue-600 dark:text-blue-400"
             )}
           />
           <div>

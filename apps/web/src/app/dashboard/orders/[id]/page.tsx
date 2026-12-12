@@ -18,6 +18,7 @@ import { SplitPaymentForm } from "@/components/orders/split-payment-form";
 import { PatientAvatar } from "@/components/patients/PatientAvatar";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth-context";
+import { useFocusTrap } from "@/hooks/use-focus-trap";
 
 // ─── Local types matching API response ──────────────────────────────────────
 
@@ -107,6 +108,8 @@ function Numpad({ onPress }: { onPress: (v: string) => void }) {
    SUCCESS MODAL
 ──────────────────────────────────────────────────────────────── */
 function SuccessModal({ order, onClose }: { order: OrderApi; onClose: () => void }) {
+  const trapRef = useFocusTrap(true, onClose);
+
   const handlePrint = () => {
     // Open receipt in new window for printing
     const printWindow = window.open(`/dashboard/orders/${order.id}/report?print=1`, "_blank");
@@ -119,11 +122,17 @@ function SuccessModal({ order, onClose }: { order: OrderApi; onClose: () => void
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" />
-      <div className="relative z-10 w-full max-w-sm rounded-2xl border border-border bg-card p-8 shadow-2xl text-center animate-in fade-in zoom-in-95 duration-200">
+      <div
+        ref={trapRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="payment-success-title"
+        className="relative z-10 w-full max-w-sm rounded-2xl border border-border bg-card p-8 shadow-2xl text-center animate-in fade-in zoom-in-95 duration-200"
+      >
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand/10 dark:bg-brand/20">
           <CheckCircle2 className="h-9 w-9 text-brand" />
         </div>
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">Pembayaran Berhasil!</h2>
+        <h2 id="payment-success-title" className="text-xl font-bold text-slate-900 dark:text-white">Pembayaran Berhasil!</h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Order <span className="font-semibold text-brand">{order.orderNumber}</span> telah lunas.
         </p>
@@ -203,7 +212,7 @@ function OrderStatusTimeline({ currentStatus }: { currentStatus: string }) {
                   className={cn(
                     "flex h-8 w-8 items-center justify-center rounded-full border-2 transition-colors",
                     isCurrent
-                      ? "border-brand bg-brand text-white shadow-sm shadow-brand/30"
+                      ? "border-brand bg-brand text-white shadow-sm"
                       : isCompleted
                         ? "border-brand/50 bg-brand/10 text-brand dark:border-brand/40 dark:bg-brand/20"
                         : "border-border bg-slate-50 text-slate-400 dark:bg-slate-900 dark:text-slate-600"
@@ -213,7 +222,7 @@ function OrderStatusTimeline({ currentStatus }: { currentStatus: string }) {
                 </div>
                 <span
                   className={cn(
-                    "text-[10px] font-medium whitespace-nowrap",
+                    "text-xs font-medium whitespace-nowrap",
                     isCurrent
                       ? "text-brand font-semibold"
                       : isCompleted
@@ -284,9 +293,9 @@ function SatusehatOrderSyncBar({ order }: { order: OrderApi }) {
   };
 
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-200/70 pt-3 text-xs">
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-green-200/70 pt-3 text-xs">
       <div className="flex flex-wrap items-center gap-2">
-        <Share2 className="h-3.5 w-3.5 text-emerald-700" />
+        <Share2 className="h-3.5 w-3.5 text-green-700" />
         <span className="font-semibold text-slate-700 dark:text-slate-200">
           SATUSEHAT FHIR R4:
         </span>
@@ -303,7 +312,7 @@ function SatusehatOrderSyncBar({ order }: { order: OrderApi }) {
           {syncState.status || "BELUM SYNC"}
         </span>
         {syncState.reportId && (
-          <span className="font-mono text-[11px] text-slate-600">
+          <span className="font-mono text-xs text-slate-600">
             DiagnosticReport: {syncState.reportId}
           </span>
         )}
@@ -315,7 +324,7 @@ function SatusehatOrderSyncBar({ order }: { order: OrderApi }) {
         type="button"
         onClick={handleSync}
         disabled={syncing}
-        className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50"
+        className="inline-flex items-center gap-1 rounded-lg border border-green-300 bg-white px-2.5 py-1 font-semibold text-green-800 hover:bg-green-50 disabled:opacity-50"
       >
         <RefreshCw className={cn("h-3 w-3", syncing && "animate-spin")} />
         {syncing
@@ -381,7 +390,7 @@ function NextStepPanel({ order }: { order: OrderApi }) {
       href: `/api/v1/orders/${order.id}/report/pdf`,
       allowedRoles: ["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN", "KASIR", "CS", "DOKTER", "KLINIK_PARTNER"],
       icon: CheckCircle2,
-      color: "border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40",
+      color: "border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-950/40",
     },
   };
 
@@ -395,7 +404,7 @@ function NextStepPanel({ order }: { order: OrderApi }) {
     <div className={cn("rounded-2xl border p-5 shadow-sm", step.color)}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-card/80 shadow-sm/50">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-border bg-card shadow-xs">
             <Icon className="h-5 w-5 text-slate-700 dark:text-slate-300" />
           </div>
           <div>
@@ -543,7 +552,7 @@ function PaymentHistory({ orderId }: { orderId: string }) {
                     </span>
                   )}
                   {comp.insurance && (
-                    <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+                    <span className="rounded bg-blue-100 px-1.5 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
                       {comp.insurance.name}
                     </span>
                   )}
@@ -574,6 +583,7 @@ export default function OrderDetailPage() {
   const [order, setOrder] = useState<OrderApi | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("CASH");
   const [cashInput, setCashInput] = useState("");
@@ -585,6 +595,7 @@ export default function OrderDetailPage() {
   const [depositInput, setDepositInput] = useState("");
   const [depositNotes, setDepositNotes] = useState("");
   const [showConfirmPay, setShowConfirmPay] = useState(false);
+  const confirmPayTrapRef = useFocusTrap(showConfirmPay, () => setShowConfirmPay(false));
 
   // Discount approval state
   const [discountApproval, setDiscountApproval] = useState<{
@@ -620,7 +631,7 @@ export default function OrderDetailPage() {
         setError(err?.message || "Gagal memuat data order");
       })
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, reloadKey]);
 
   // Load discount approval status for this order
   useEffect(() => {
@@ -698,6 +709,9 @@ export default function OrderDetailPage() {
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
         <ReceiptText className="h-12 w-12 text-slate-300" />
         <p className="text-slate-500">{error || "Order tidak ditemukan."}</p>
+        {error && (
+          <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="mt-1 inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Coba Lagi</button>
+        )}
         <button onClick={() => router.back()} className="text-sm text-brand hover:underline">Kembali</button>
       </div>
     );
@@ -866,7 +880,7 @@ export default function OrderDetailPage() {
                 {order.orderDetails.map((d) => (
                   <div key={d.id} className="flex items-center justify-between px-5 py-3.5">
                     <div className="flex items-center gap-3">
-                      <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                      <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                         {d.test.code}
                       </span>
                       <div>
@@ -902,22 +916,22 @@ export default function OrderDetailPage() {
                           className="h-7 w-28 rounded-lg border border-border bg-card px-2 text-right text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus:border-brand disabled:bg-slate-50 disabled:text-slate-500 dark:text-slate-200"
                         />
                         {discountAmount > 0 && !discountApproval?.exists && (
-                          <span className="text-[10px] text-amber-600 dark:text-amber-400" title="Diskon memerlukan persetujuan">
+                          <span className="text-xs text-amber-600 dark:text-amber-400" title="Diskon memerlukan persetujuan">
                             *perlu approval
                           </span>
                         )}
                         {discountApproval?.exists && discountApproval.status === "APPROVED" && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-green-600 dark:text-green-400">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-green-600 dark:text-green-400">
                             <CheckCircle2 className="h-3 w-3" /> Disetujui
                           </span>
                         )}
                         {discountApproval?.exists && discountApproval.status === "PENDING" && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
                             <Clock className="h-3 w-3" /> Menunggu
                           </span>
                         )}
                         {discountApproval?.exists && discountApproval.status === "REJECTED" && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-red-600 dark:text-red-400">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 dark:text-red-400">
                             <AlertTriangle className="h-3 w-3" /> Ditolak
                           </span>
                         )}
@@ -946,7 +960,7 @@ export default function OrderDetailPage() {
                             className="h-8 w-full rounded-lg border border-amber-300 bg-card px-3 text-xs outline-none placeholder:text-slate-400 focus:border-brand focus:ring-1 focus:ring-brand/30 dark:border-amber-700 dark:text-white"
                           />
                           {discountApprovalError && (
-                            <p className="text-[11px] text-red-600 dark:text-red-400">{discountApprovalError}</p>
+                            <p className="text-xs text-red-600 dark:text-red-400">{discountApprovalError}</p>
                           )}
                           <button
                             id="discount-request-btn"
@@ -989,7 +1003,7 @@ export default function OrderDetailPage() {
                               }
                             }}
                             disabled={isRequestingDiscount || !discountReason.trim()}
-                            className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-semibold text-neutral-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {isRequestingDiscount ? (
                               <><Loader2 className="h-3 w-3 animate-spin" /> Mengajukan...</>
@@ -1010,7 +1024,7 @@ export default function OrderDetailPage() {
                             Menunggu Persetujuan Diskon
                           </p>
                         </div>
-                        <p className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">
+                        <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
                           Diskon Rp {Number(discountApproval.data?.discountAmount || discountAmount).toLocaleString("id-ID")} sedang
                           menunggu persetujuan dari Manager/Owner. Pembayaran belum bisa diproses dengan diskon sampai disetujui.
                         </p>
@@ -1026,7 +1040,7 @@ export default function OrderDetailPage() {
                             Diskon Disetujui
                           </p>
                         </div>
-                        <p className="mt-1 text-[11px] text-green-600 dark:text-green-400">
+                        <p className="mt-1 text-xs text-green-600 dark:text-green-400">
                           Diskon Rp {Number(discountApproval.data?.discountAmount || discountAmount).toLocaleString("id-ID")} telah disetujui.
                           Anda dapat memproses pembayaran dengan diskon ini.
                         </p>
@@ -1042,13 +1056,13 @@ export default function OrderDetailPage() {
                             Diskon Ditolak
                           </p>
                         </div>
-                        <p className="mt-1 text-[11px] text-red-600 dark:text-red-400">
+                        <p className="mt-1 text-xs text-red-600 dark:text-red-400">
                           Permintaan diskon sebelumnya ditolak. Anda dapat mengajukan ulang dengan alasan yang berbeda,
                           atau proses pembayaran tanpa diskon.
                         </p>
                         <button
                           onClick={() => setDiscountApproval(null)}
-                          className="mt-2 text-[11px] font-semibold text-red-700 underline hover:no-underline dark:text-red-300"
+                          className="mt-2 text-xs font-semibold text-red-700 underline hover:no-underline dark:text-red-300"
                         >
                           Ajukan ulang diskon
                         </button>
@@ -1158,7 +1172,7 @@ export default function OrderDetailPage() {
 
                   {/* Payment method for deposit */}
                   <div>
-                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">Metode</label>
+                    <label htmlFor="deposit-method" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">Metode</label>
                     <select
                       id="deposit-method"
                       value={paymentMethod}
@@ -1173,7 +1187,7 @@ export default function OrderDetailPage() {
 
                   {/* Deposit amount */}
                   <div>
-                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">Jumlah Deposit (Rp)</label>
+                    <label htmlFor="deposit-amount" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">Jumlah Deposit (Rp)</label>
                     <input
                       id="deposit-amount"
                       type="text"
@@ -1190,7 +1204,7 @@ export default function OrderDetailPage() {
 
                   {/* Notes */}
                   <div>
-                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">Catatan (Opsional)</label>
+                    <label htmlFor="deposit-notes" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">Catatan (Opsional)</label>
                     <textarea
                       id="deposit-notes"
                       rows={2}
@@ -1242,7 +1256,7 @@ export default function OrderDetailPage() {
                       }
                     }}
                     disabled={isProcessing || !depositInput || parseInt(depositInput.replace(/\D/g, "") || "0", 10) <= 0}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-3 text-sm font-bold text-white shadow-sm shadow-brand/20 transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {isProcessing ? (
                       <><Loader2 className="h-4 w-4 animate-spin" /> Memproses...</>
@@ -1334,7 +1348,7 @@ export default function OrderDetailPage() {
                 id="order-pay-btn"
                 onClick={() => setShowConfirmPay(true)}
                 disabled={!canPay || isProcessing}
-                className="w-full rounded-2xl bg-brand py-4 text-base font-bold text-white shadow-sm shadow-brand/20 transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-40"
+                className="w-full rounded-2xl bg-brand py-4 text-base font-bold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {isProcessing ? (
                   <span className="flex items-center justify-center gap-2">
@@ -1350,11 +1364,17 @@ export default function OrderDetailPage() {
               {showConfirmPay && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                   <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setShowConfirmPay(false)} />
-                  <div className="relative z-10 w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+                  <div
+                    ref={confirmPayTrapRef}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="confirm-pay-title"
+                    className="relative z-10 w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200"
+                  >
                     <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/30">
                       <AlertTriangle className="h-6 w-6 text-amber-600 dark:text-amber-400" />
                     </div>
-                    <h3 className="text-center text-lg font-bold text-slate-900 dark:text-white">Konfirmasi Pembayaran</h3>
+                    <h3 id="confirm-pay-title" className="text-center text-lg font-bold text-slate-900 dark:text-white">Konfirmasi Pembayaran</h3>
                     <p className="mt-2 text-center text-sm text-slate-500 dark:text-slate-400">
                       Pastikan data pembayaran sudah benar sebelum memproses.
                     </p>

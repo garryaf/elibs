@@ -39,22 +39,40 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-  /* T-059: Design system brand colors for utility class usage */
-  --color-brand: #6B8E6B;
-  --color-brand-dark: #5A7D5A;
-  --color-brand-light: oklch(0.55 0.08 145 / 15%);
+  /* Neo-brutalism: small, flat radius scale (rounded-full stays for pills/avatars) */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
+  --radius-4xl: 8px;
+  /* T-059: Design system brand colors for utility class usage (mode-aware) */
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-light: color-mix(in srgb, var(--brand) 15%, transparent);
   /* T-27.2: Semantic tokens replacing hardcoded hex values */
-  --color-verified: #8B8B6B;
-  --color-verified-foreground: #8B8B6B;
-  --color-verified-foreground-dark: #B5B590;
-  --color-brand-text-dark: #8FBF8F;
+  --color-verified: #5F5F1A;
+  --color-verified-foreground: #5F5F1A;
+  --color-verified-foreground-dark: #D9D99A;
+  --color-brand-text-dark: #4ADE80;
+  /* Mode-aware palette remaps: cream neutrals and AA-safe text greys in light mode,
+     original slate values in dark mode (where these shades are used as text) */
+  --color-slate-50: var(--slate-50);
+  --color-slate-100: var(--slate-100);
+  --color-slate-200: var(--slate-200);
+  --color-slate-400: var(--slate-400);
+  --color-slate-500: var(--slate-500);
+  --color-red-500: var(--red-500);
+  /* Hard-coded neutral borders become ink. Border utilities read --border-color-* before --color-*,
+     so hover:/dark: variants and side colours (border-t-*) keep normal Tailwind precedence. */
+  --border-color-slate-100: var(--ink);
+  --border-color-slate-200: var(--ink);
+  --border-color-slate-300: var(--ink);
+  --border-color-slate-600: var(--ink);
+  --border-color-slate-700: var(--ink);
+  --border-color-slate-800: var(--ink);
   /* T-27.2: Chart semantic colors for Levey-Jennings / QC visualization */
   --color-chart-success: var(--chart-success);
   --color-chart-danger: var(--chart-danger);
@@ -63,32 +81,64 @@
   --color-chart-line: var(--chart-line);
 }
 
-:root {
+/* Neo-brutalism static theme overrides (see docs/AUDIT-UI-UX-NEO-BRUTALISM.md §5) */
+@theme {
+  /* Darker status shades so hard-coded status text meets AA on light surfaces */
+  --color-red-600: #C52020;
+  --color-amber-600: #B35208;
+  --color-orange-600: #C2410C;
+  --color-green-600: #147A3A;
+  --color-emerald-600: #047857;
+  /* `border`, `border-x/y/t/r/b/l`, `divide-x/y` without a width become 2px */
+  --default-border-width: 2px;
+  /* No glass effect */
+  --backdrop-blur-xs: 0px;
+  --backdrop-blur-sm: 0px;
+  --backdrop-blur-md: 0px;
+  --backdrop-blur-lg: 0px;
+  /* Hard offset shadows, zero blur */
+  --shadow-2xs: 1px 1px 0 0 var(--shadow-color);
+  --shadow-xs: 2px 2px 0 0 var(--shadow-color);
+  --shadow-sm: 4px 4px 0 0 var(--shadow-color);
+  --shadow: 4px 4px 0 0 var(--shadow-color);
+  --shadow-md: 5px 5px 0 0 var(--shadow-color);
+  --shadow-lg: 6px 6px 0 0 var(--shadow-color);
+  --shadow-xl: 8px 8px 0 0 var(--shadow-color);
+  --shadow-2xl: 10px 10px 0 0 var(--shadow-color);
+  /* Heavier headings and labels */
+  --font-weight-semibold: 700;
+  --font-weight-bold: 800;
+}
+
+/* .print-container is the white A4 report paper (orders/[id]/report): it keeps these light tokens
+   under .dark too, on screen and in browser print */
+:root,
+.print-container {
   color-scheme: light;
-  --background: oklch(0.99 0.01 130);
-  --foreground: oklch(0.2 0.05 140);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.05 140);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.05 140);
-  --primary: oklch(0.55 0.08 145);
-  --primary-foreground: oklch(0.98 0 0);
-  --secondary: oklch(0.94 0.04 145);
-  --secondary-foreground: oklch(0.3 0.08 145);
-  --muted: oklch(0.96 0.02 145);
-  --muted-foreground: oklch(0.5 0.04 145);
-  --accent: oklch(0.94 0.04 145);
-  --accent-foreground: oklch(0.3 0.08 145);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.02 145);
-  --input: oklch(0.92 0.02 145);
-  --ring: oklch(0.55 0.08 145);
+  --background: #FFF8E7;
+  --foreground: #0A0A0A;
+  --card: #FFFFFF;
+  --card-foreground: #0A0A0A;
+  --popover: #FFFFFF;
+  --popover-foreground: #0A0A0A;
+  --primary: #166534;
+  --primary-foreground: #FFFFFF;
+  --secondary: #FAF1DC;
+  --secondary-foreground: #0A0A0A;
+  --muted: #FAF1DC;
+  --muted-foreground: #4A4640;
+  --accent: #DCFCE7;
+  --accent-foreground: #14532D;
+  --destructive: #B91C1C;
+  --border: #000000;
+  --input: #000000;
+  --ring: #000000;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.75rem;
+  --radius: 0.25rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -103,28 +153,40 @@
   --chart-warning: #f59e0b;
   --chart-info: #3b82f6;
   --chart-line: #6366f1;
+  /* Neo-brutalism: one ink colour for borders, hard shadows and focus rings */
+  --ink: #000000;
+  --shadow-color: #000000;
+  --brand: #166534;
+  --brand-dark: #14532D;
+  --brand-foreground: #FFFFFF;
+  --slate-50: #FFF8E7;
+  --slate-100: #FAF1DC;
+  --slate-200: #F0E4C8;
+  --slate-400: #635D54;
+  --slate-500: #57514A;
+  --red-500: #B91C1C;
 }
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.2 0.03 145);
-  --foreground: oklch(0.98 0.01 145);
-  --card: oklch(0.25 0.03 145);
-  --card-foreground: oklch(0.98 0.01 145);
-  --popover: oklch(0.25 0.03 145);
-  --popover-foreground: oklch(0.98 0.01 145);
-  --primary: oklch(0.65 0.08 145);
-  --primary-foreground: oklch(0.1 0.05 145);
-  --secondary: oklch(0.35 0.05 145);
-  --secondary-foreground: oklch(0.98 0.01 145);
-  --muted: oklch(0.3 0.04 145);
-  --muted-foreground: oklch(0.7 0.04 145);
-  --accent: oklch(0.35 0.05 145);
-  --accent-foreground: oklch(0.98 0.01 145);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(0.3 0.04 145);
-  --input: oklch(0.3 0.04 145);
-  --ring: oklch(0.65 0.08 145);
+  --background: #020617;
+  --foreground: #F8FAFC;
+  --card: #0F172A;
+  --card-foreground: #F8FAFC;
+  --popover: #0F172A;
+  --popover-foreground: #F8FAFC;
+  --primary: #4ADE80;
+  --primary-foreground: #0A0A0A;
+  --secondary: #1E293B;
+  --secondary-foreground: #F8FAFC;
+  --muted: #1E293B;
+  --muted-foreground: #CBD5E1;
+  --accent: #14532D;
+  --accent-foreground: #DCFCE7;
+  --destructive: #F87171;
+  --border: #E2E8F0;
+  --input: #E2E8F0;
+  --ring: #E2E8F0;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -144,6 +206,17 @@
   --chart-warning: #fbbf24;
   --chart-info: #60a5fa;
   --chart-line: #818cf8;
+  --ink: #E2E8F0;
+  --shadow-color: #E2E8F0;
+  --brand: #4ADE80;
+  --brand-dark: #22C55E;
+  --brand-foreground: #0A0A0A;
+  --slate-50: #F8FAFC;
+  --slate-100: #F1F5F9;
+  --slate-200: #E2E8F0;
+  --slate-400: #B4BFCE;
+  --slate-500: #A3AEBF;
+  --red-500: #EF4444;
 }
 
 @layer base {
@@ -155,7 +228,49 @@
   }
   html {
     @apply font-sans;
+    /* The fixed h-16 header must not cover focused or anchored elements (WCAG 2.4.11) */
+    scroll-padding-top: 4rem;
   }
+}
+
+/* Placed after the generated utilities in the same layer, so these win over plain border utilities on rows */
+@layer utilities {
+  /* Table body rows: light 1px separators; header and outer borders stay 2px ink */
+  tbody > tr,
+  tbody > tr[class] {
+    border-top-color: color-mix(in srgb, var(--ink) 20%, transparent);
+    border-bottom-color: color-mix(in srgb, var(--ink) 20%, transparent);
+  }
+  tbody > tr[class~="border-b"],
+  tbody[class~="divide-y"] > tr:not(:last-child) {
+    border-bottom-width: 1px;
+  }
+}
+
+/* Thick, high-contrast keyboard focus. Unlayered so it wins over `outline-none` utilities. */
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Grows the hit area of small icon buttons to 44x44 on touch screens without moving layout.
+   The element must be positioned: add `relative` unless it is already absolute. */
+@media (pointer: coarse) {
+  .touch-target::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* Dark mode: brand/primary fills are light green, so their text must be dark (pages hard-code text-white) */
+.dark :is(.bg-brand, .bg-brand-dark, .bg-primary, .focus\:bg-brand:focus),
+.dark :is(.hover\:bg-brand, .hover\:bg-brand-dark):hover {
+  color: var(--brand-foreground);
 }
 
 /* Accessibility: respect reduced motion preference across all transitions & tw-animate-css */

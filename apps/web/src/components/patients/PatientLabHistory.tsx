@@ -131,7 +131,7 @@ function FlagBadge({ flag }: { flag: Flag }) {
 
   const colors: Record<string, string> = {
     HIGH: "text-amber-600 dark:text-amber-400",
-    LOW: "text-blue-600 dark:text-blue-400",
+    LOW: "text-amber-600 dark:text-amber-400",
     CRITICAL: "text-red-600 dark:text-red-400",
     ABNORMAL: "text-orange-600 dark:text-orange-400",
   };
@@ -212,7 +212,7 @@ function OrderCard({ order }: { order: LabHistoryItem }) {
       </button>
 
       {expanded && order.orderDetails.length > 0 && (
-        <div className="border-t border-slate-100 px-4 pb-4 dark:border-slate-800">
+        <div className="overflow-x-auto border-t border-slate-100 px-4 pb-4 dark:border-slate-800">
           <table className="mt-3 w-full text-xs">
             <thead>
               <tr className="text-left text-slate-500 dark:text-slate-400">
@@ -316,7 +316,7 @@ function PatientLabTrends({ items }: { items: LabHistoryItem[] }) {
         <div className="flex items-center gap-2">
           {deltaPct !== null && (
             <span
-              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+              className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                 deltaPct > 0
                   ? "bg-amber-100 text-amber-800"
                   : deltaPct < 0
