@@ -607,9 +607,9 @@ export class PatientService {
       throw new BadRequestException('Priority must be between 1 and 5');
     }
 
-    // Validate priority uniqueness per patient (only active records)
+    // Validate priority uniqueness per patient (DB unique covers inactive records too)
     const existingPriority = await this.prisma.patientInsurance.findFirst({
-      where: { patientId, priority: dto.priority, isActive: true },
+      where: { patientId, priority: dto.priority },
     });
     if (existingPriority) {
       throw new ConflictException({
@@ -662,13 +662,12 @@ export class PatientService {
       throw new NotFoundException('Patient insurance record not found');
     }
 
-    // Validate priority uniqueness if priority is being changed (only active records)
+    // Validate priority uniqueness if priority is being changed (DB unique covers inactive records too)
     if (dto.priority !== undefined && dto.priority !== existing.priority) {
       const conflicting = await this.prisma.patientInsurance.findFirst({
         where: {
           patientId: existing.patientId,
           priority: dto.priority,
-          isActive: true,
           id: { not: patientInsuranceId },
         },
       });
