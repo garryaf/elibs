@@ -1,14 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
 /**
  * Custom hook to detect clicks outside a referenced element and handle Escape key presses.
  *
  * @param handler - Callback function invoked on outside click or Escape key press.
  * @param active  - Whether the listeners should be attached (typically when dropdown/modal is open).
+ * @param extraRef - Optional element rendered outside `ref` (e.g. a portaled popup) that also counts as inside.
  */
 export function useClickOutside<T extends HTMLElement = HTMLDivElement>(
   handler: () => void,
-  active: boolean = true
+  active: boolean = true,
+  extraRef?: RefObject<HTMLElement | null>
 ) {
   const ref = useRef<T>(null);
 
@@ -16,7 +18,8 @@ export function useClickOutside<T extends HTMLElement = HTMLDivElement>(
     if (!active) return;
 
     const handleClick = (e: MouseEvent | TouchEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (ref.current && !ref.current.contains(target) && !extraRef?.current?.contains(target)) {
         handler();
       }
     };
@@ -36,7 +39,7 @@ export function useClickOutside<T extends HTMLElement = HTMLDivElement>(
       document.removeEventListener("touchstart", handleClick);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [handler, active]);
+  }, [handler, active, extraRef]);
 
   return ref;
 }

@@ -111,4 +111,21 @@ describe("[UX-08] PatientTable ActionMenu", () => {
     expect(onDelete).toHaveBeenCalledWith(mockPatients[0]);
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
+
+  it("renders the menu outside the table's scroll container so a single row can't clip it", () => {
+    render(
+      <PatientTable
+        patients={mockPatients}
+        onEdit={onEdit}
+        onView={onView}
+        onDelete={onDelete}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Aksi pasien" }));
+
+    const menu = screen.getByRole("menu");
+    expect(menu.closest(".overflow-x-auto")).toBeNull();
+    expect(menu).toHaveClass("fixed");
+  });
 });

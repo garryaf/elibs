@@ -72,7 +72,11 @@ export class DashboardController {
   @Get('lab-volume')
   @Roles(Role.OWNER, Role.MANAGER, Role.ADMIN, Role.SUPER_ADMIN)
   async getLabVolume(@Query('days') days?: string) {
-    const numDays = days ? parseInt(days, 10) : 30;
+    const parsed = parseInt(days ?? '', 10);
+    // Clamp: the service returns one zero-filled entry per day.
+    const numDays = Number.isNaN(parsed)
+      ? 30
+      : Math.min(Math.max(parsed, 1), 366);
     return this.dashboardService.getLabVolume(numDays);
   }
 

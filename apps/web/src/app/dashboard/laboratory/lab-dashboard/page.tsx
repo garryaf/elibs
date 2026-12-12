@@ -150,7 +150,7 @@ function VolumeChart({ data }: { data: VolumePoint[] }) {
             return (
               <div
                 key={point.date}
-                className="group relative flex-1 flex flex-col items-center justify-end"
+                className="group relative flex-1 h-full flex flex-col items-center justify-end"
               >
                 {/* Tooltip */}
                 <div className="absolute -top-8 hidden group-hover:flex flex-col items-center z-10">

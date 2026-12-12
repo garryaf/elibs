@@ -248,6 +248,7 @@ export default function PatientInsurancePage() {
         {showForm && (
           <InsuranceFormModal
             editingRecord={editingRecord}
+            usedPriorities={records.map((r) => r.priority)}
             onSubmit={handleFormSubmit}
             onClose={handleCloseForm}
             isSubmitting={addMutation.isPending || updateMutation.isPending}
@@ -448,12 +449,14 @@ function CoverageBadge({ priority }: { priority: number }) {
 
 function InsuranceFormModal({
   editingRecord,
+  usedPriorities,
   onSubmit,
   onClose,
   isSubmitting,
   error,
 }: {
   editingRecord: PatientInsurance | null;
+  usedPriorities: number[];
   onSubmit: (data: AddPatientInsuranceData | UpdatePatientInsuranceData) => void;
   onClose: () => void;
   isSubmitting: boolean;
@@ -469,7 +472,9 @@ function InsuranceFormModal({
   );
   const [memberNumber, setMemberNumber] = useState(editingRecord?.memberNumber ?? "");
   const [policyNumber, setPolicyNumber] = useState(editingRecord?.policyNumber ?? "");
-  const [priority, setPriority] = useState(editingRecord?.priority ?? 1);
+  const [priority, setPriority] = useState(
+    editingRecord?.priority ?? ([1, 2, 3, 4, 5].find((p) => !usedPriorities.includes(p)) ?? 1),
+  );
   const [insuranceType, setInsuranceType] = useState<InsuranceType | "">(editingRecord?.type ?? "");
   const [bpjsClassLevel, setBpjsClassLevel] = useState<number | "">(editingRecord?.bpjsClassLevel ?? "");
   const [validFrom, setValidFrom] = useState(editingRecord?.validFrom?.split("T")[0] ?? "");
@@ -628,11 +633,11 @@ function InsuranceFormModal({
               onChange={(e) => setPriority(Number(e.target.value))}
               className="h-11 w-full rounded-xl border border-border bg-card px-3.5 text-sm text-slate-900 outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/20 dark:text-slate-100"
             >
-              <option value={1}>1 — Primer</option>
-              <option value={2}>2 — Sekunder</option>
-              <option value={3}>3 — Tersier</option>
-              <option value={4}>4 — Kuarter</option>
-              <option value={5}>5 — Lainnya</option>
+              <option value={1} disabled={usedPriorities.includes(1) && editingRecord?.priority !== 1}>1 — Primer</option>
+              <option value={2} disabled={usedPriorities.includes(2) && editingRecord?.priority !== 2}>2 — Sekunder</option>
+              <option value={3} disabled={usedPriorities.includes(3) && editingRecord?.priority !== 3}>3 — Tersier</option>
+              <option value={4} disabled={usedPriorities.includes(4) && editingRecord?.priority !== 4}>4 — Kuarter</option>
+              <option value={5} disabled={usedPriorities.includes(5) && editingRecord?.priority !== 5}>5 — Lainnya</option>
             </select>
           </div>
 

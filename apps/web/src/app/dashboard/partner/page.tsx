@@ -89,6 +89,7 @@ function PartnerPortalContent() {
   const [selectedTests, setSelectedTests] = useState<string[]>([]);
   const [notes, setNotes] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
+  const [nikError, setNikError] = useState<string | null>(null);
   const [createdOrder, setCreatedOrder] = useState<{
     orderNumber: string;
     barcodeUrl: string;
@@ -156,10 +157,11 @@ function PartnerPortalContent() {
       setNotes("");
       qc.invalidateQueries({ queryKey: ["partner-dashboard"] });
     },
-    onError: (err: any) => {
-      const msg = err?.response?.data?.message;
+    onError: (err: { message?: string; errors?: Array<{ constraint?: string }> }) => {
+      // apiClient throws the backend envelope ({ status, message, errors }), not an axios error.
+      const details = (err?.errors ?? []).map((e) => e.constraint).filter(Boolean);
       setFormError(
-        Array.isArray(msg) ? msg.join(", ") : msg || "Gagal membuat order rujukan."
+        details.length ? details.join(", ") : err?.message || "Gagal membuat order rujukan."
       );
     },
   });
@@ -290,10 +292,21 @@ function PartnerPortalContent() {
               <input
                 id="partner-nik"
                 value={nik}
-                onChange={(e) => setNik(e.target.value)}
+                onChange={(e) => {
+                  setNik(e.target.value);
+                  setNikError(null);
+                }}
+                inputMode="numeric"
                 placeholder="3174..."
+                aria-invalid={nikError ? true : undefined}
+                aria-describedby={nikError ? "partner-nik-error" : undefined}
                 className="w-full rounded-lg border bg-background px-3 py-2 text-sm"
               />
+              {nikError && (
+                <p id="partner-nik-error" className="mt-1 text-xs text-red-700 dark:text-red-400">
+                  {nikError}
+                </p>
+              )}
             </div>
             <div>
               <label htmlFor="partner-name" className="mb-1 block text-xs font-medium text-muted-foreground">
@@ -469,7 +482,15 @@ function PartnerPortalContent() {
                 !name ||
                 (selectedPanels.length === 0 && selectedTests.length === 0)
               }
-              onClick={() => createMutation.mutate()}
+              onClick={() => {
+                // Server requires exactly 16 digits (PartnerReferralDto); catch it before the request.
+                if (nik.replace(/\D/g, "").length !== 16) {
+                  setNikError("NIK harus 16 digit angka.");
+                  document.getElementById("partner-nik")?.focus();
+                  return;
+                }
+                createMutation.mutate();
+              }}
               className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
               {createMutation.isPending ? "Menyimpan..." : "Buat Order & Barcode"}

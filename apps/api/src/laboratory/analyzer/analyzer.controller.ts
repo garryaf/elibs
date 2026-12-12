@@ -188,7 +188,7 @@ export class AnalyzerController {
       user.id,
       'ANALYZER_PROTOCOL_INGEST',
       'OrderDetail',
-      'batch',
+      user.id, // entityId is a UUID column; use userId for batch-level tracking like the CSV import above
       null,
       {
         protocol: result.protocol,
