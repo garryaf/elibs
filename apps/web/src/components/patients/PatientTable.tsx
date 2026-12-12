@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
+import { createPortal } from "react-dom";
 import { MoreVertical, Pencil, Trash2, Eye, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, UserX, SearchX, ChevronsLeft, ChevronsRight, RotateCcw, EyeOff, Eye as EyeIcon, CalendarPlus, AlertTriangle } from "lucide-react";
 import type { Patient } from "@/types/patient";
 import { PatientStatusBadge } from "./PatientStatusBadge";
@@ -103,7 +104,35 @@ function ActionMenu({
   onCreateVisit?: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const menuRef = useClickOutside<HTMLDivElement>(() => setOpen(false), open);
+  const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
+  const popupRef = useRef<HTMLDivElement>(null);
+  const menuRef = useClickOutside<HTMLDivElement>(() => setOpen(false), open, popupRef);
+
+  // The menu is portaled with fixed coordinates so the table's overflow can't clip it; close it on scroll/resize.
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setOpen(false);
+    window.addEventListener("resize", close);
+    window.addEventListener("scroll", close, true);
+    return () => {
+      window.removeEventListener("resize", close);
+      window.removeEventListener("scroll", close, true);
+    };
+  }, [open]);
+
+  const toggleMenu = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    if (!open) {
+      const r = e.currentTarget.getBoundingClientRect();
+      const { clientWidth, clientHeight } = document.documentElement;
+      // shortcut: assumes the menu is at most ~220px tall; measure the popup if more items are added.
+      const openUp = clientHeight - r.bottom < 220 && r.top > clientHeight - r.bottom;
+      setMenuStyle({
+        right: clientWidth - r.right,
+        ...(openUp ? { bottom: clientHeight - r.top + 8 } : { top: r.bottom + 8 }),
+      });
+    }
+    setOpen((v) => !v);
+  };
 
   const isInactive = patient.status === "INACTIVE";
 
@@ -115,16 +144,18 @@ function ActionMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Aksi pasien"
-        onClick={() => setOpen((v) => !v)}
+        onClick={toggleMenu}
         className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition-colors"
       >
         <MoreVertical className="h-4 w-4" />
       </button>
-      {open && (
+      {open && createPortal(
         <div
+          ref={popupRef}
           role="menu"
           aria-label="Menu aksi pasien"
-          className="absolute right-0 top-full mt-2 z-50 min-w-44 rounded-xl border border-border bg-card py-1 shadow-lg animate-in fade-in slide-in-from-top-1 duration-150"
+          style={menuStyle}
+          className="fixed z-50 min-w-44 rounded-xl border border-border bg-card py-1 shadow-lg animate-in fade-in slide-in-from-top-1 duration-150"
         >
           <button
             role="menuitem"
@@ -191,7 +222,8 @@ function ActionMenu({
               <Trash2 className="h-4 w-4" /> Nonaktifkan
             </button>
           )}
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
