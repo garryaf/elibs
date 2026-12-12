@@ -46,8 +46,8 @@ jobs:
         run: npx nest build
 
       - name: Build Seed Scripts
-        working-directory: apps/api/prisma/seeds
-        run: npx tsc --project tsconfig.seed.json
+        working-directory: apps/api
+        run: npx tsc --project prisma/seeds/tsconfig.seed.json
 
       # --- Build Web ---
       - name: Install Web dependencies
