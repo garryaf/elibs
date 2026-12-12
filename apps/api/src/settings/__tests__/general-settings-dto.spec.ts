@@ -290,7 +290,7 @@ describe('GeneralSettingsDto validation', () => {
     });
 
     it('should pass with empty string (optional)', async () => {
-      const dto = createDto({ email: undefined });
+      const dto = createDto({ email: '' });
       const errors = await validate(dto);
       const emailErrors = errors.filter((e) => e.property === 'email');
       expect(emailErrors).toHaveLength(0);

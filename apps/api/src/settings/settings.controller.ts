@@ -26,6 +26,7 @@ import {
   IsBoolean,
   IsEmail,
   IsOptional,
+  ValidateIf,
   IsNotEmpty,
   IsEnum,
   IsIn,
@@ -132,6 +133,7 @@ export class GeneralSettingsDto {
   fax?: string;
 
   @IsOptional()
+  @ValidateIf((_, v) => v !== '' && v !== null && v !== undefined)
   @IsEmail()
   @MaxLength(255)
   email?: string;

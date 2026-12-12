@@ -268,11 +268,19 @@ export default function GeneralSettingsPage() {
     setErrors({});
 
     try {
-      await apiClient.put("/api/v1/settings/general", settings);
+      const payload = {
+        ...settings,
+        email: settings.email?.trim() || undefined,
+      };
+      await apiClient.put("/api/v1/settings/general", payload);
       setMessage({ type: "success", text: "Konfigurasi sistem berhasil disimpan" });
       setIsDirty(false);
-    } catch {
-      setMessage({ type: "error", text: "Gagal menyimpan konfigurasi. Silakan coba lagi." });
+    } catch (err: unknown) {
+      const msg =
+        err && typeof err === "object" && "message" in err && typeof (err as { message: unknown }).message === "string"
+          ? (err as { message: string }).message
+          : "Gagal menyimpan konfigurasi. Silakan coba lagi.";
+      setMessage({ type: "error", text: msg });
     } finally {
       setSaving(false);
     }
