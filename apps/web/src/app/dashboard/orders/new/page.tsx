@@ -545,9 +545,9 @@ function ConfirmStep({
     }
   };
 
-  // Use server pricing if available
+  // Use server pricing for individual tests + selected panels subtotal
   const serverTotal = pricingPreview?.totalAmount;
-  const displayTotal = serverTotal != null ? serverTotal : subtotal;
+  const displayTotal = serverTotal != null ? serverTotal + panelsSubtotal : subtotal;
 
   return (
     <div className="space-y-4">
