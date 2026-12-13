@@ -1,9 +1,51 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
+import { PrismaService } from '../../common/prisma/prisma.service';
 import { NotConfiguredError } from './exceptions';
+
+export interface WhatsAppConfig {
+  enabled: boolean;
+  apiUrl: string;
+  apiKey: string;
+  sender: string;
+}
 
 @Injectable()
 export class WhatsAppService {
   private readonly logger = new Logger(WhatsAppService.name);
+
+  constructor(@Optional() private readonly prisma?: PrismaService) {}
+
+  async getConfig(): Promise<WhatsAppConfig> {
+    let dbMap: Record<string, string> = {};
+    if (this.prisma?.systemSetting) {
+      const rows = await this.prisma.systemSetting.findMany({
+        where: {
+          key: {
+            in: [
+              'whatsapp_enabled',
+              'whatsapp_api_url',
+              'whatsapp_api_key',
+              'whatsapp_sender',
+            ],
+          },
+        },
+      });
+      dbMap = Object.fromEntries(rows.map((r: { key: string; value: string }) => [r.key, r.value]));
+    }
+
+    const envToken = (process.env.FONNTE_TOKEN || '').trim();
+    const apiKey = (dbMap['whatsapp_api_key'] || envToken).trim();
+    const apiUrl = (
+      dbMap['whatsapp_api_url'] || 'https://api.fonnte.com/send'
+    ).trim();
+    const sender = (dbMap['whatsapp_sender'] || '').trim();
+    const enabled =
+      dbMap['whatsapp_enabled'] !== undefined
+        ? dbMap['whatsapp_enabled'] === 'true'
+        : !!envToken;
+
+    return { enabled, apiUrl, apiKey, sender };
+  }
 
   /**
    * Validates if a phone number is valid for WhatsApp delivery.
@@ -22,33 +64,70 @@ export class WhatsAppService {
     phone: string,
     pdfBuffer: Buffer,
     orderNumber: string,
+    customMessage?: string,
   ): Promise<void> {
     this.logger.log(
       `[WhatsApp] Sending report for order ${orderNumber} to ${phone} (PDF size: ${pdfBuffer.length} bytes)`,
     );
 
-    const token = process.env.FONNTE_TOKEN;
-    if (!token) {
-      throw new NotConfiguredError('WhatsApp', 'FONNTE_TOKEN');
+    const cfg = await this.getConfig();
+    const isLocalWaha =
+      cfg.apiUrl.includes('sendText') ||
+      cfg.apiUrl.includes('waha') ||
+      cfg.apiUrl.includes(':3003');
+
+    if (!cfg.apiKey && !isLocalWaha) {
+      throw new NotConfiguredError('WhatsApp', 'FONNTE_TOKEN / whatsapp_api_key');
     }
 
+    const messageText =
+      customMessage ||
+      `Berikut adalah hasil laboratorium untuk order ${orderNumber}.`;
+
     try {
-      // Create a Blob from the Buffer for the FormData
+      if (isLocalWaha) {
+        const cleanPhone = phone.replace(/\D/g, '').replace(/^0/, '62');
+        const headers: Record<string, string> = {
+          'Content-Type': 'application/json',
+        };
+        if (cfg.apiKey) headers['X-Api-Key'] = cfg.apiKey;
+
+        const wahaUrl = cfg.apiUrl.endsWith('/sendText')
+          ? cfg.apiUrl
+          : `${cfg.apiUrl.replace(/\/+$/, '')}/api/sendText`;
+
+        const response = await fetch(wahaUrl, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            chatId: `${cleanPhone}@c.us`,
+            text: messageText,
+            session: cfg.sender || 'default',
+          }),
+        });
+        if (!response.ok) {
+          const errText = await response.text().catch(() => '');
+          throw new Error(`WAHA HTTP ${response.status}: ${errText}`);
+        }
+        this.logger.log(`[WhatsApp/WAHA] Successfully sent to ${cleanPhone}`);
+        return;
+      }
+
+      // Fonnte or compatible multipart FormData gateway
       const blob = new Blob([new Uint8Array(pdfBuffer)], {
         type: 'application/pdf',
       });
       const formData = new FormData();
       formData.append('target', phone);
-      formData.append(
-        'message',
-        `Berikut adalah hasil laboratorium untuk order ${orderNumber}.`,
-      );
-      formData.append('file', blob, `Hasil_Lab_${orderNumber}.pdf`);
+      formData.append('message', messageText);
+      if (pdfBuffer.length > 0) {
+        formData.append('file', blob, `Hasil_Lab_${orderNumber}.pdf`);
+      }
 
-      const response = await fetch('https://api.fonnte.com/send', {
+      const response = await fetch(cfg.apiUrl || 'https://api.fonnte.com/send', {
         method: 'POST',
         headers: {
-          Authorization: token,
+          Authorization: cfg.apiKey,
         },
         body: formData,
       });

@@ -200,26 +200,35 @@ export default function ReportPreviewPage() {
         `/api/v1/orders/${id}/send-whatsapp`
       );
 
-      const result = (response as unknown as { data?: SendWhatsAppResponse })?.data ?? response as unknown as SendWhatsAppResponse;
+      const payload =
+        (response as unknown as { data?: { method?: string; portalUrl?: string; waLink?: string } })?.data ??
+        (response as unknown as { method?: string; portalUrl?: string; waLink?: string; message?: string });
+
+      const rawPortalUrl = payload?.portalUrl;
+      const fullPortalUrl = rawPortalUrl
+        ? rawPortalUrl.startsWith("/") && typeof window !== "undefined"
+          ? `${window.location.origin}${rawPortalUrl}`
+          : rawPortalUrl
+        : undefined;
 
       // FN-2/FN-3: Store portal URL for copy-link fallback
-      if (result?.data?.portalUrl) {
-        setPortalUrl(result.data.portalUrl);
+      if (fullPortalUrl) {
+        setPortalUrl(fullPortalUrl);
       }
 
-      if (result?.data?.method === "fonnte") {
+      if (payload?.method === "fonnte") {
         setWaStatus({
           type: "success",
-          message: result.message || "Pengiriman via WhatsApp sedang diproses",
+          message: "Pengiriman via WhatsApp sedang diproses",
         });
-      } else if (result?.data?.method === "wa_link" && result.data.waLink) {
-        window.open(result.data.waLink, "_blank", "noopener,noreferrer");
+      } else if (payload?.method === "wa_link" && payload.waLink) {
+        window.open(payload.waLink, "_blank", "noopener,noreferrer");
         setWaStatus({
           type: "success",
-          message: result.message || "Link WhatsApp Web dibuka di tab baru",
+          message: "Link WhatsApp Web dibuka di tab baru",
         });
-      } else if (result?.data?.portalUrl) {
-        await navigator.clipboard?.writeText(result.data.portalUrl).catch(() => {});
+      } else if (fullPortalUrl) {
+        await navigator.clipboard?.writeText(fullPortalUrl).catch(() => {});
         setWaStatus({
           type: "success",
           message: "Link portal pasien telah disalin ke clipboard. Kirim manual ke pasien.",
@@ -228,7 +237,7 @@ export default function ReportPreviewPage() {
         // FN-2: More informative error message with guidance
         setWaStatus({
           type: "error",
-          message: result?.message || "Gagal mengirim via WhatsApp. Pastikan nomor telepon pasien sudah diisi, atau gunakan tombol 'Salin Link Portal' untuk menyalin link hasil lab.",
+          message: "Gagal mengirim via WhatsApp. Pastikan nomor telepon pasien sudah diisi, atau gunakan tombol 'Salin Link Portal' untuk menyalin link hasil lab.",
         });
       }
     } catch (err: unknown) {
@@ -263,9 +272,16 @@ export default function ReportPreviewPage() {
       const response = await apiClient.post<SendWhatsAppResponse>(
         `/api/v1/orders/${id}/send-whatsapp`
       );
-      const result = (response as unknown as { data?: SendWhatsAppResponse })?.data ?? response as unknown as SendWhatsAppResponse;
+      const payload =
+        (response as unknown as { data?: { portalUrl?: string } })?.data ??
+        (response as unknown as { portalUrl?: string });
 
-      const url = result?.data?.portalUrl;
+      const rawUrl = payload?.portalUrl;
+      const url = rawUrl
+        ? rawUrl.startsWith("/") && typeof window !== "undefined"
+          ? `${window.location.origin}${rawUrl}`
+          : rawUrl
+        : undefined;
       if (url) {
         setPortalUrl(url);
         await navigator.clipboard.writeText(url);

@@ -201,8 +201,14 @@ export class WhatsAppDeliveryController {
       ? `${baseUrl}/portal/${portalToken}`
       : `/portal/${portalToken}`;
 
-    // Check if FONNTE is configured
-    const fonnteConfigured = !!process.env.FONNTE_TOKEN;
+    // Check if WhatsApp gateway is configured via Settings DB or FONNTE_TOKEN env
+    const waConfig = await this.whatsAppService.getConfig();
+    const isLocalWaha =
+      waConfig.apiUrl.includes('sendText') ||
+      waConfig.apiUrl.includes('waha') ||
+      waConfig.apiUrl.includes(':3003');
+    const fonnteConfigured =
+      waConfig.enabled && (!!waConfig.apiKey || isLocalWaha);
 
     if (fonnteConfigured && isValidPhone) {
       // Trigger delivery via the notification service queue
