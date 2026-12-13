@@ -1,6 +1,16 @@
 import { Injectable } from '@nestjs/common';
+import { createHash } from 'crypto';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { Prisma } from '@prisma/client';
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function toValidAuditUuid(value: string): string {
+  if (UUID_REGEX.test(value)) return value;
+  const hex = createHash('sha256').update(value || 'system').digest('hex');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+}
 
 /**
  * Sensitive fields that must be excluded from audit log values.
@@ -102,10 +112,10 @@ export class AuditService {
   ): Promise<void> {
     await this.prisma.auditLog.create({
       data: {
-        userId,
+        userId: toValidAuditUuid(userId),
         action,
         entityName,
-        entityId,
+        entityId: toValidAuditUuid(entityId),
         oldValues:
           (stripSensitiveFields(oldValues) as Prisma.InputJsonValue) ??
           Prisma.JsonNull,
