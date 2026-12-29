@@ -53,7 +53,7 @@ export class QCController {
   @ApiOperation({ summary: 'Get Levey-Jennings chart data for a QC sample' })
   async getLeveyJennings(
     @Param('id', ParseUUIDPipe) id: string,
-    @Query('testId') testId?: string,
+    @Query('testId', new ParseUUIDPipe({ optional: true })) testId?: string,
   ) {
     return this.qcService.getLeveyJenningsData(id, testId);
   }

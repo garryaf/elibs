@@ -44,14 +44,33 @@ export interface QCDashboardData {
 }
 
 export interface LeveyJenningsData {
-  mean: number;
-  sd: number;
+  /** Tests that have QC runs for this sample */
+  tests: { id: string; code: string; name: string }[];
+  /** Test the data points belong to (requested, or the first in `tests`) */
+  testId: string | null;
+  /** Current target (from the latest result); null when there are no runs */
+  mean: number | null;
+  sd: number | null;
   dataPoints: {
     date: string;
     value: number;
+    zScore: number;
     westgardPass: boolean;
     violatedRule?: string | null;
   }[];
+}
+
+export interface RecordQCRunPayload {
+  qcSampleId: string;
+  testId: string;
+  equipmentId?: string;
+  notes?: string;
+  results: { resultValue: number; expectedMean: number; expectedSD: number }[];
+}
+
+export interface QCRunResponse {
+  id: string;
+  results: { zScore: number; westgardPass: boolean; violatedRule: string | null }[];
 }
 
 export interface CreateQCSamplePayload {
@@ -68,7 +87,8 @@ export const qcKeys = {
   all: ["qc"] as const,
   dashboard: () => [...qcKeys.all, "dashboard"] as const,
   samples: (params?: Record<string, unknown>) => [...qcKeys.all, "samples", params] as const,
-  leveyJennings: (sampleId: string) => [...qcKeys.all, "levey-jennings", sampleId] as const,
+  leveyJennings: (sampleId: string, testId?: string) =>
+    [...qcKeys.all, "levey-jennings", sampleId, testId] as const,
   testStatus: (testId: string) => [...qcKeys.all, "test-status", testId] as const,
 };
 
@@ -88,11 +108,24 @@ export function useQCSamples() {
   });
 }
 
-export function useLeveyJennings(sampleId: string) {
+export function useLeveyJennings(sampleId: string, testId?: string) {
+  const query = testId ? `?testId=${encodeURIComponent(testId)}` : "";
   return useQuery({
-    queryKey: qcKeys.leveyJennings(sampleId),
-    queryFn: () => apiClient.get<LeveyJenningsData>(`/api/v1/qc/samples/${sampleId}/levey-jennings`),
+    queryKey: qcKeys.leveyJennings(sampleId, testId),
+    queryFn: () =>
+      apiClient.get<LeveyJenningsData>(`/api/v1/qc/samples/${sampleId}/levey-jennings${query}`),
     enabled: !!sampleId,
+  });
+}
+
+export function useRecordQCRun() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: RecordQCRunPayload) =>
+      apiClient.post<QCRunResponse>("/api/v1/qc/runs", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: qcKeys.all });
+    },
   });
 }
 

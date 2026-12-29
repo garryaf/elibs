@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, X, CheckCircle2, ChevronRight, FlaskConical, ArrowLeft, Tag, Loader2, Calendar, Plus, Package } from "lucide-react";
 import { apiClient } from "@/lib/api";
+import { RoleGuard } from "@/components/guards/RoleGuard";
 import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { VisitSelector, type VisitOption } from "@/components/orders/visit-selector";
@@ -1008,21 +1009,23 @@ function NewOrderPageInner() {
 // ─── Page export — wraps inner component in Suspense (required for useSearchParams) ─────
 export default function NewOrderPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="space-y-6 py-6">
-          <div className="space-y-2">
-            <div className="h-7 w-48 animate-pulse rounded-lg bg-muted" />
-            <div className="h-4 w-72 animate-pulse rounded bg-muted" />
+    <RoleGuard allowedRoles={["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN", "KASIR", "CS", "KLINIK_PARTNER"]}>
+      <Suspense
+        fallback={
+          <div className="space-y-6 py-6">
+            <div className="space-y-2">
+              <div className="h-7 w-48 animate-pulse rounded-lg bg-muted" />
+              <div className="h-4 w-72 animate-pulse rounded bg-muted" />
+            </div>
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="h-40 animate-pulse rounded-2xl border border-border bg-card" />
+              <div className="h-40 animate-pulse rounded-2xl border border-border bg-card" />
+            </div>
           </div>
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="h-40 animate-pulse rounded-2xl border border-border bg-card" />
-            <div className="h-40 animate-pulse rounded-2xl border border-border bg-card" />
-          </div>
-        </div>
-      }
-    >
-      <NewOrderPageInner />
-    </Suspense>
+        }
+      >
+        <NewOrderPageInner />
+      </Suspense>
+    </RoleGuard>
   );
 }

@@ -14,16 +14,23 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { parseApiErrors } from "@/lib/api";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import { WestgardChart } from "@/components/laboratory/westgard-chart";
-import type { LeveyJenningsDataPoint } from "@/components/laboratory/westgard-chart";
+import { EntityAutocomplete } from "@/components/master-data/EntityAutocomplete";
 import {
   useQCDashboard,
   useQCSamples,
   useLeveyJennings,
   useCreateQCSample,
+  useRecordQCRun,
 } from "@/services/qc";
-import type { QCTestStatus, QCSample, QCDashboardData } from "@/services/qc";
+import type {
+  QCTestStatus,
+  QCSample,
+  QCDashboardData,
+  QCRunResponse,
+} from "@/services/qc";
 
 // ---------------------------------------------------------------------------
 // Sub-Components
@@ -384,7 +391,267 @@ function RegisterSampleForm({ onClose }: { onClose: () => void }) {
 }
 
 // ---------------------------------------------------------------------------
-// Levey-Jennings Section (chart for selected sample)
+// Record QC Run Form (daily control result entry)
+// ---------------------------------------------------------------------------
+
+const fieldClass =
+  "h-9 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand/30";
+const labelClass = "mb-1 block text-xs font-medium text-muted-foreground";
+
+function RecordRunForm({
+  samples,
+  onClose,
+}: {
+  samples: QCSample[];
+  onClose: () => void;
+}) {
+  const recordMutation = useRecordQCRun();
+  // Expired or inactive control material must not be used for QC.
+  const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, local time
+  const usableSamples = samples.filter(
+    (s) => s.isActive && s.expiryDate.slice(0, 10) >= today
+  );
+
+  const [form, setForm] = useState({
+    qcSampleId: usableSamples[0]?.id ?? "",
+    testId: "",
+    equipmentId: "",
+    resultValue: "",
+    notes: "",
+  });
+  // null = use the target from the last run of this sample + test
+  const [meanInput, setMeanInput] = useState<string | null>(null);
+  const [sdInput, setSdInput] = useState<string | null>(null);
+  const [outcome, setOutcome] = useState<QCRunResponse["results"][number] | null>(null);
+
+  const { data: target } = useLeveyJennings(
+    form.testId ? form.qcSampleId : "",
+    form.testId || undefined
+  );
+  const meanValue = meanInput ?? (target?.mean != null ? String(target.mean) : "");
+  const sdValue = sdInput ?? (target?.sd != null ? String(target.sd) : "");
+
+  const changeTarget = (patch: Partial<typeof form>) => {
+    setForm((f) => ({ ...f, ...patch }));
+    setMeanInput(null);
+    setSdInput(null);
+    setOutcome(null);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setOutcome(null);
+    recordMutation.mutate(
+      {
+        qcSampleId: form.qcSampleId,
+        testId: form.testId,
+        equipmentId: form.equipmentId || undefined,
+        notes: form.notes || undefined,
+        results: [
+          {
+            resultValue: Number(form.resultValue),
+            expectedMean: Number(meanValue),
+            expectedSD: Number(sdValue),
+          },
+        ],
+      },
+      {
+        onSuccess: (run) => {
+          setOutcome(run.results[0] ?? null);
+          setForm((f) => ({ ...f, resultValue: "", notes: "" }));
+        },
+      }
+    );
+  };
+
+  if (!usableSamples.length) {
+    return (
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-border p-4">
+        <p className="text-sm text-muted-foreground">
+          Belum ada QC sample aktif yang belum expired. Daftarkan dulu di
+          bagian Manajemen QC Sample.
+        </p>
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-xl border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted"
+        >
+          Tutup
+        </button>
+      </div>
+    );
+  }
+
+  const zText = outcome ? Number(outcome.zScore).toFixed(2) : "";
+  const isWarning = !!outcome && outcome.westgardPass && Math.abs(outcome.zScore) > 2;
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-4 rounded-xl border border-brand/30 bg-card p-4"
+    >
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor="qc-run-sample" className={labelClass}>
+            QC Sample *
+          </label>
+          <select
+            id="qc-run-sample"
+            required
+            value={form.qcSampleId}
+            onChange={(e) => changeTarget({ qcSampleId: e.target.value })}
+            className={fieldClass}
+          >
+            {usableSamples.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name} (Lot: {s.lotNumber}, Level {s.level})
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="qc-run-test" className={labelClass}>
+            Tes *
+          </label>
+          <EntityAutocomplete
+            id="qc-run-test"
+            endpoint="/api/v1/master/tests"
+            value={form.testId || undefined}
+            onChange={(id) => changeTarget({ testId: id ?? "" })}
+            placeholder="Cari kode atau nama tes..."
+            required
+          />
+        </div>
+        <div>
+          <label htmlFor="qc-run-equipment" className={labelClass}>
+            Alat
+          </label>
+          <EntityAutocomplete
+            id="qc-run-equipment"
+            endpoint="/api/v1/master/equipments"
+            value={form.equipmentId || undefined}
+            onChange={(id) => setForm((f) => ({ ...f, equipmentId: id ?? "" }))}
+            placeholder="Cari alat (opsional)..."
+          />
+        </div>
+        <div>
+          <label htmlFor="qc-run-value" className={labelClass}>
+            Nilai Hasil Kontrol *
+          </label>
+          <input
+            id="qc-run-value"
+            type="number"
+            step="any"
+            inputMode="decimal"
+            required
+            value={form.resultValue}
+            onChange={(e) => setForm((f) => ({ ...f, resultValue: e.target.value }))}
+            className={fieldClass}
+          />
+        </div>
+        <div>
+          <label htmlFor="qc-run-mean" className={labelClass}>
+            Target Mean *
+          </label>
+          <input
+            id="qc-run-mean"
+            type="number"
+            step="any"
+            inputMode="decimal"
+            required
+            value={meanValue}
+            onChange={(e) => setMeanInput(e.target.value)}
+            className={fieldClass}
+          />
+        </div>
+        <div>
+          <label htmlFor="qc-run-sd" className={labelClass}>
+            Target SD *
+          </label>
+          <input
+            id="qc-run-sd"
+            type="number"
+            step="any"
+            min="0.0001"
+            inputMode="decimal"
+            required
+            value={sdValue}
+            onChange={(e) => setSdInput(e.target.value)}
+            className={fieldClass}
+          />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="qc-run-notes" className={labelClass}>
+            Catatan
+          </label>
+          <input
+            id="qc-run-notes"
+            type="text"
+            value={form.notes}
+            onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
+            className={fieldClass}
+            placeholder="e.g. setelah kalibrasi ulang"
+          />
+        </div>
+      </div>
+
+      <p className="text-xs text-muted-foreground">
+        Target mean dan SD terisi otomatis dari run terakhir sample dan tes
+        ini. Untuk run pertama, isi dari insert kit kontrol.
+      </p>
+
+      {outcome && (
+        <div
+          role="status"
+          className={cn(
+            "rounded-lg px-3 py-2 text-xs font-medium",
+            !outcome.westgardPass
+              ? "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-300"
+              : isWarning
+                ? "bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300"
+                : "bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-300"
+          )}
+        >
+          {!outcome.westgardPass
+            ? `QC ditolak (${outcome.violatedRule ?? "Westgard"}, z = ${zText}). Verifikasi hasil pasien untuk tes ini diblokir. Perbaiki penyebabnya (kalibrasi ulang, cek reagen), lalu ulangi kontrol.`
+            : isWarning
+              ? `Peringatan 1-2s (z = ${zText}). QC diterima, pantau tren di grafik Levey-Jennings.`
+              : `QC lulus (z = ${zText}). Hasil pasien untuk tes ini boleh diverifikasi.`}
+        </div>
+      )}
+
+      {recordMutation.error && (
+        <div className="flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-900/20 dark:text-red-300">
+          <AlertCircle className="h-3.5 w-3.5" />
+          {parseApiErrors(recordMutation.error).global ?? "Gagal menyimpan hasil QC. Silakan coba lagi."}
+        </div>
+      )}
+
+      <div className="flex items-center gap-2">
+        <button
+          type="submit"
+          disabled={recordMutation.isPending || !form.qcSampleId || !form.testId}
+          className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark disabled:opacity-60"
+        >
+          {recordMutation.isPending && (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          )}
+          Simpan Hasil QC
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-xl border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted"
+        >
+          Tutup
+        </button>
+      </div>
+    </form>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Levey-Jennings Section (chart for one sample + one test)
 // ---------------------------------------------------------------------------
 
 function LeveyJenningsSection({
@@ -392,44 +659,53 @@ function LeveyJenningsSection({
 }: {
   samples: QCSample[];
 }) {
-  const [selectedSampleId, setSelectedSampleId] = useState<string>(
-    samples?.[0]?.id || ""
+  const [selectedSampleId, setSelectedSampleId] = useState("");
+  const [selectedTestId, setSelectedTestId] = useState("");
+  // Fall back to the first sample so a newly registered sample shows without a reload.
+  const sampleId = selectedSampleId || samples[0]?.id || "";
+
+  const { data: lj, isLoading } = useLeveyJennings(
+    sampleId,
+    selectedTestId || undefined
   );
 
-  const { data: ljData, isLoading } = useLeveyJennings(selectedSampleId);
-
-  // Safely extract chart data
-  const chartData = useMemo(() => {
-    if (!ljData) return null;
-    const raw = ljData as any;
-    // Handle nested envelope: { data: { mean, sd, dataPoints } } or direct
-    const inner = raw?.data ?? raw;
-    return {
-      mean: inner?.mean ?? 0,
-      sd: inner?.sd ?? 1,
-      dataPoints: (inner?.dataPoints ?? []) as LeveyJenningsDataPoint[],
-    };
-  }, [ljData]);
+  const chartPoints = useMemo(
+    () =>
+      (lj?.dataPoints ?? []).map((p) => ({
+        ...p,
+        date: new Date(p.date).toLocaleString("id-ID", {
+          day: "2-digit",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      })),
+    [lj]
+  );
+  const testName = lj?.tests.find((t) => t.id === lj.testId)?.name;
 
   if (!samples?.length) {
     return (
       <p className="py-6 text-center text-sm text-muted-foreground">
-        Pilih QC sample untuk menampilkan grafik Levey-Jennings.
+        Daftarkan QC sample dulu untuk menampilkan grafik Levey-Jennings.
       </p>
     );
   }
 
   return (
     <div className="space-y-4">
-      {/* Sample Selector */}
-      <div className="flex items-center gap-3">
+      {/* Sample + Test Selector */}
+      <div className="flex flex-wrap items-center gap-3">
         <label htmlFor="qc-sample-select" className="text-xs font-medium text-muted-foreground">
           QC Sample:
         </label>
         <select
           id="qc-sample-select"
-          value={selectedSampleId}
-          onChange={(e) => setSelectedSampleId(e.target.value)}
+          value={sampleId}
+          onChange={(e) => {
+            setSelectedSampleId(e.target.value);
+            setSelectedTestId("");
+          }}
           className="h-9 rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
         >
           {samples.map((s) => (
@@ -438,6 +714,25 @@ function LeveyJenningsSection({
             </option>
           ))}
         </select>
+        {lj && lj.tests.length > 0 && (
+          <>
+            <label htmlFor="qc-test-select" className="text-xs font-medium text-muted-foreground">
+              Tes:
+            </label>
+            <select
+              id="qc-test-select"
+              value={lj.testId ?? ""}
+              onChange={(e) => setSelectedTestId(e.target.value)}
+              className="h-9 rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
+            >
+              {lj.tests.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.code} - {t.name}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
       </div>
 
       {/* Chart */}
@@ -448,12 +743,12 @@ function LeveyJenningsSection({
             <span className="text-sm">Memuat data grafik...</span>
           </div>
         </div>
-      ) : chartData && chartData.dataPoints.length > 0 ? (
+      ) : lj && chartPoints.length > 0 && lj.mean != null && lj.sd != null ? (
         <WestgardChart
-          data={chartData.dataPoints}
-          mean={chartData.mean}
-          sd={chartData.sd}
-          title="Levey-Jennings Chart"
+          data={chartPoints}
+          mean={lj.mean}
+          sd={lj.sd}
+          title={`${testName ?? "Tes"} · Mean ${lj.mean} · SD ${lj.sd}`}
           height={320}
         />
       ) : (
@@ -476,6 +771,7 @@ function LeveyJenningsSection({
 
 export default function QCDashboardPage() {
   const [showRegisterForm, setShowRegisterForm] = useState(false);
+  const [showRunForm, setShowRunForm] = useState(false);
 
   const {
     data: dashboardData,
@@ -567,16 +863,46 @@ export default function QCDashboardPage() {
           />
           <QCMetricCard
             icon={CheckCircle2}
-            label="Pass Rate"
+            label="Pass Rate 30 Hari"
             value={`${(dashboard?.passRate ?? 0).toFixed(0)}%`}
           />
+        </div>
+
+        {/* Daily QC Result Entry */}
+        <div className="rounded-2xl border border-border bg-card p-6">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold text-foreground">
+                Input Hasil QC Harian
+              </h2>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Jalankan kontrol di alat sebelum sampel pasien, lalu catat
+                hasilnya per tes.
+              </p>
+            </div>
+            {!showRunForm && (
+              <button
+                onClick={() => setShowRunForm(true)}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-brand-dark transition-[color,background-color,border-color,box-shadow,transform,opacity]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Input Hasil QC
+              </button>
+            )}
+          </div>
+          {showRunForm && (
+            <RecordRunForm
+              samples={samples}
+              onClose={() => setShowRunForm(false)}
+            />
+          )}
         </div>
 
         {/* QC Status per Test */}
         <div className="rounded-2xl border border-border bg-card p-6">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-foreground">
-              Status QC per Tes
+              Status QC per Tes (30 hari terakhir)
             </h2>
             {dashboard?.recentViolations && dashboard.recentViolations.length > 0 && (
               <div className="flex items-center gap-1.5 text-xs text-amber-600">

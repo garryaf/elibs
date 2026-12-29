@@ -91,7 +91,7 @@ export class EmailService {
         subject: `Hasil Pemeriksaan Laboratorium - ${orderNumber}`,
         html: `
           <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-            <h2 style="color: #6B8E6B;">eLIS Laboratory</h2>
+            <h2 style="color: #166534;">eLIS Laboratory</h2>
             <p>Yth. Pasien,</p>
             <p>Terlampir hasil pemeriksaan laboratorium Anda dengan nomor order <strong>${orderNumber}</strong>.</p>
             <p>Silakan buka lampiran PDF untuk melihat detail hasil pemeriksaan.</p>
@@ -160,7 +160,7 @@ export class EmailService {
         subject: `Hasil Lab Pasien ${patientName} - ${orderNumber}`,
         html: `
           <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-            <h2 style="color: #6B8E6B;">eLIS Laboratory</h2>
+            <h2 style="color: #166534;">eLIS Laboratory</h2>
             <p>Yth. dr. ${doctorName},</p>
             <p>Terlampir hasil pemeriksaan laboratorium untuk pasien <strong>${patientName}</strong> dengan nomor order <strong>${orderNumber}</strong>.</p>
             <p>Silakan buka lampiran PDF untuk melihat detail hasil pemeriksaan.</p>

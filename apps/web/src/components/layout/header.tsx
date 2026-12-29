@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, Bell, Menu, LogOut } from "lucide-react";
+import { Search, Bell, Menu, LogOut, Sun, Moon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -13,18 +13,55 @@ interface HeaderProps {
   onMenuToggle?: () => void;
 }
 
+const ORDER_SEARCH_ROLES = [
+  "SUPER_ADMIN",
+  "OWNER",
+  "MANAGER",
+  "ADMIN",
+  "KASIR",
+  "CS",
+  "KLINIK_PARTNER",
+];
+
 export function Header({ onMenuToggle }: HeaderProps) {
   const router = useRouter();
   const { user, logout } = useAuth();
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [quickSearch, setQuickSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [isDark, setIsDark] = useState(false);
 
   useShortcut("k", () => searchInputRef.current?.focus(), { ctrlCmd: true });
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem("elis-theme");
+      if (saved === "dark") {
+        document.documentElement.classList.add("dark");
+        setIsDark(true);
+      } else if (saved === "light") {
+        document.documentElement.classList.remove("dark");
+        setIsDark(false);
+      } else {
+        setIsDark(document.documentElement.classList.contains("dark"));
+      }
+    } catch {
+      setIsDark(document.documentElement.classList.contains("dark"));
+    }
+  }, []);
+
+  useEffect(() => {
     if (searchOpen) searchInputRef.current?.focus();
   }, [searchOpen]);
+
+  const toggleTheme = () => {
+    const nextDark = !isDark;
+    setIsDark(nextDark);
+    document.documentElement.classList.toggle("dark", nextDark);
+    try {
+      localStorage.setItem("elis-theme", nextDark ? "dark" : "light");
+    } catch {}
+  };
 
   const handleLogout = () => {
     logout();
@@ -35,7 +72,19 @@ export function Header({ onMenuToggle }: HeaderProps) {
     e.preventDefault();
     const q = quickSearch.trim();
     if (!q) return;
-    router.push(`/dashboard/orders?search=${encodeURIComponent(q)}`);
+    const role = user?.role || "";
+    const looksLikeOrder = /^LAB-/i.test(q);
+    if (looksLikeOrder && ORDER_SEARCH_ROLES.includes(role)) {
+      router.push(`/dashboard/orders?search=${encodeURIComponent(q)}`);
+    } else if (role === "SAMPLING" || role === "ANALIS") {
+      router.push(`/dashboard/laboratory/queue?search=${encodeURIComponent(q)}`);
+    } else if (role === "DOKTER") {
+      router.push(`/dashboard/patients?search=${encodeURIComponent(q)}`);
+    } else if (ORDER_SEARCH_ROLES.includes(role) && !/^(RM-|\d{10,16}$)/i.test(q)) {
+      router.push(`/dashboard/orders?search=${encodeURIComponent(q)}`);
+    } else {
+      router.push(`/dashboard/patients?search=${encodeURIComponent(q)}`);
+    }
     setSearchOpen(false);
   };
 
@@ -109,6 +158,19 @@ export function Header({ onMenuToggle }: HeaderProps) {
             className="relative touch-target rounded-md border-2 border-transparent p-2 text-muted-foreground transition-colors hover:border-border hover:bg-muted hover:text-foreground sm:hidden"
           >
             <Search className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
+            title={isDark ? "Mode Terang" : "Mode Gelap"}
+            className="relative touch-target rounded-lg border-2 border-transparent p-2 text-muted-foreground transition-colors hover:border-border hover:bg-muted hover:text-foreground"
+          >
+            {isDark ? (
+              <Sun className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Moon className="h-5 w-5" aria-hidden="true" />
+            )}
           </button>
           <Link
             href="/dashboard/laboratory/critical-values"

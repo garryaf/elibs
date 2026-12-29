@@ -1,4 +1,5 @@
 import {
+  evaluateNewestResult,
   evaluateWestgardRules,
   QCResultData,
   WestgardResult,
@@ -264,5 +265,35 @@ describe('evaluateWestgardRules', () => {
       expect(result.passed).toBe(true);
       expect(result.violations).toHaveLength(0);
     });
+  });
+});
+
+describe('evaluateNewestResult', () => {
+  const mean = 100;
+  const sd = 5;
+  const toResults = (values: number[]): QCResultData[] =>
+    values.map((value) => ({ value }));
+
+  it('passes a good newest value even when an older value broke 1-3s', () => {
+    const result = evaluateNewestResult(toResults([120, 101]), mean, sd);
+    expect(result.passed).toBe(true);
+    expect(result.violations).toHaveLength(0);
+  });
+
+  it('rejects 2-2s when the newest and previous values exceed +2SD', () => {
+    const result = evaluateNewestResult(toResults([100, 112, 112]), mean, sd);
+    expect(result.passed).toBe(false);
+    expect(result.violations.map((v) => v.rule)).toEqual(['1-2s', '2-2s']);
+  });
+
+  it('ignores a 2-2s pair that does not include the newest value', () => {
+    const result = evaluateNewestResult(toResults([112, 112, 100]), mean, sd);
+    expect(result.passed).toBe(true);
+  });
+
+  it('keeps 1-2s as a warning only', () => {
+    const result = evaluateNewestResult(toResults([100, 111]), mean, sd);
+    expect(result.passed).toBe(true);
+    expect(result.violations.map((v) => v.rule)).toEqual(['1-2s']);
   });
 });

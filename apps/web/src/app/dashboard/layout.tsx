@@ -45,8 +45,8 @@ export default function DashboardLayout({
           mobileOpen={mobileMenuOpen}
           onMobileClose={() => setMobileMenuOpen(false)}
         />
-        <main id="main-content" className="min-w-0 flex-1 lg:pl-64">
-          <div className="mx-auto h-full max-w-7xl p-4 sm:p-6 lg:p-8">
+        <main id="main-content" className="min-w-0 flex-1 overflow-x-clip lg:pl-64">
+          <div className="mx-auto h-full max-w-7xl min-w-0 p-4 sm:p-6 lg:p-8">
             <ClinicalAlertBanner />
             <Breadcrumb />
             {children}

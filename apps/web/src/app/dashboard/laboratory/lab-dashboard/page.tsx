@@ -10,6 +10,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { RoleGuard } from "@/components/guards/RoleGuard";
 import { apiClient } from "@/lib/api";
 
 // ---------------------------------------------------------------------------
@@ -305,6 +306,7 @@ export default function LabDashboardPage() {
   }, [dateRange]);
 
   return (
+    <RoleGuard allowedRoles={["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN"]}>
     <div className="space-y-6">
       {/* Summary Metric Cards */}
       {summaryLoading ? (
@@ -405,5 +407,6 @@ export default function LabDashboardPage() {
         )}
       </div>
     </div>
+    </RoleGuard>
   );
 }

@@ -31,19 +31,17 @@ export default function LaboratoryLayout({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
-          {isStandalonePage && !isLabRole
-            ? "Riwayat & Cetak Hasil"
-            : "Laboratorium"}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {isStandalonePage && !isLabRole
-            ? "Daftar pemeriksaan laboratorium yang selesai dan siap dicetak."
-            : "Kelola antrian laboratorium, input hasil, verifikasi, dan approval."}
-        </p>
-      </div>
+      {/* Header — hidden on standalone non-lab history page which renders its own heading */}
+      {!(isStandalonePage && !isLabRole) && (
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            Laboratorium
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Kelola antrian laboratorium, input hasil, verifikasi, dan approval.
+          </p>
+        </div>
+      )}
 
       {/* Sub-navigation tabs — only show for actual lab roles, never fall back non-lab roles to ANALIS */}
       {isLabRole && <LabNavTabs userRole={rawRole as LabRole} />}

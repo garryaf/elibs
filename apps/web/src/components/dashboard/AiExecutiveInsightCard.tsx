@@ -113,7 +113,14 @@ export function AiExecutiveInsightCard() {
           </div>
 
           {data.anomalies.length > 0 && (
-            <div className="grid gap-2.5 md:grid-cols-2">
+            <div
+              className={cn(
+                "grid gap-2.5",
+                data.anomalies.length === 3
+                  ? "md:grid-cols-3"
+                  : "md:grid-cols-2",
+              )}
+            >
               {data.anomalies.map((item, idx) => (
                 <div
                   key={`${item.metric}-${idx}`}

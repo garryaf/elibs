@@ -609,7 +609,7 @@ export default function DiscountApprovalPage() {
               </p>
             </div>
           </div>
-          {canRequest && !showRequestForm && (
+          {canRequest && canApprove && !showRequestForm && (
             <button
               onClick={() => {
                 setSubmittedNotice(false);

@@ -600,25 +600,28 @@ export default function DashboardPage() {
 
   // Fetch additional analytics on mount (comparison, SLA, workload, revenue)
   useEffect(() => {
-    // Only fetch if user has management role
-    const mgmtRoles = ["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN", "KASIR"];
-    if (!mgmtRoles.includes(userRole)) return;
+    const revenueRoles = ["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN", "KASIR"];
+    const labAnalyticsRoles = ["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN"];
 
-    apiClient.getComparisonMetrics().then((res) => {
-      setCompMetrics((res?.data ?? res) as Record<string, unknown>);
-    }).catch(() => {});
+    if (revenueRoles.includes(userRole)) {
+      apiClient.getComparisonMetrics().then((res) => {
+        setCompMetrics((res?.data ?? res) as Record<string, unknown>);
+      }).catch(() => {});
 
-    apiClient.getPhasedTat().then((res) => {
-      setPhasedTat((res?.data ?? res) as Record<string, unknown>);
-    }).catch(() => {});
+      apiClient.getRevenueBreakdown().then((res) => {
+        setRevBreakdown((res?.data ?? res) as Record<string, unknown>);
+      }).catch(() => {});
+    }
 
-    apiClient.getWorkloadDistribution().then((res) => {
-      setWorkload((res?.data ?? res) as { analysts: { name: string; orderCount: number }[] });
-    }).catch(() => {});
+    if (labAnalyticsRoles.includes(userRole)) {
+      apiClient.getPhasedTat().then((res) => {
+        setPhasedTat((res?.data ?? res) as Record<string, unknown>);
+      }).catch(() => {});
 
-    apiClient.getRevenueBreakdown().then((res) => {
-      setRevBreakdown((res?.data ?? res) as Record<string, unknown>);
-    }).catch(() => {});
+      apiClient.getWorkloadDistribution().then((res) => {
+        setWorkload((res?.data ?? res) as { analysts: { name: string; orderCount: number }[] });
+      }).catch(() => {});
+    }
   }, [userRole]);
 
   // Countdown timer
@@ -1122,7 +1125,8 @@ export default function DashboardPage() {
       </div>
       )}
 
-      {/* Recent Orders Table */}
+      {/* Recent Orders Table — executive summary roles only */}
+      {canViewExecutiveSummary && (
       <div className="rounded-xl border border-border bg-card shadow-sm">
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <h2 className="font-semibold text-slate-900 dark:text-white">Order Terbaru</h2>
@@ -1208,6 +1212,7 @@ export default function DashboardPage() {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

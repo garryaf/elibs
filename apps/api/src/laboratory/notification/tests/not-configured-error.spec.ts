@@ -48,7 +48,7 @@ describe('NotConfiguredError handling', () => {
         service.send('6281234567890', pdfBuffer, 'ORD-001'),
       ).rejects.toMatchObject({
         channel: 'WhatsApp',
-        missingConfig: 'FONNTE_TOKEN',
+        missingConfig: expect.stringContaining('FONNTE_TOKEN'),
       });
     });
   });

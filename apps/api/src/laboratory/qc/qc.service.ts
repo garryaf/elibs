@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { Decimal } from '@prisma/client/runtime/library';
 import {
-  evaluateWestgardRules,
+  evaluateNewestResult,
   QCResultData,
   WestgardResult,
 } from './westgard.engine';
@@ -64,17 +64,20 @@ export class QCService {
         },
       });
 
-      // Get recent QC results for Westgard evaluation context
-      const recentResults = await tx.qCResult.findMany({
-        where: {
-          qcRun: {
-            qcSampleId: dto.qcSampleId,
-            testId: dto.testId,
+      // Most recent previous results, flipped to oldest-first for the rule
+      // engine. 10x is the longest rule: 9 previous values + the new one.
+      const recentResults = (
+        await tx.qCResult.findMany({
+          where: {
+            qcRun: {
+              qcSampleId: dto.qcSampleId,
+              testId: dto.testId,
+            },
           },
-        },
-        orderBy: { qcRun: { runDate: 'asc' } },
-        take: 19, // Leave room for current results
-      });
+          orderBy: { qcRun: { runDate: 'desc' } },
+          take: 9,
+        })
+      ).reverse();
 
       // Process each result: calculate zScore and evaluate Westgard
       const resultRecords = [];
@@ -91,7 +94,7 @@ export class QCService {
           { value: result.resultValue },
         ];
 
-        const westgardResult = evaluateWestgardRules(
+        const westgardResult = evaluateNewestResult(
           allResults,
           result.expectedMean,
           result.expectedSD,
@@ -131,17 +134,19 @@ export class QCService {
     qcSampleId: string,
     testId: string,
   ): Promise<WestgardResult> {
-    // Get recent QC results for this sample+test combination
-    const recentResults = await this.prisma.qCResult.findMany({
-      where: {
-        qcRun: {
-          qcSampleId,
-          testId,
+    // Most recent results for this sample+test, flipped to oldest-first
+    const recentResults = (
+      await this.prisma.qCResult.findMany({
+        where: {
+          qcRun: {
+            qcSampleId,
+            testId,
+          },
         },
-      },
-      orderBy: { qcRun: { runDate: 'asc' } },
-      take: 20, // Last 20 results for comprehensive evaluation
-    });
+        orderBy: { qcRun: { runDate: 'desc' } },
+        take: 10,
+      })
+    ).reverse();
 
     if (recentResults.length === 0) {
       return { passed: true, violations: [] };
@@ -156,15 +161,17 @@ export class QCService {
       value: Number(r.resultValue),
     }));
 
-    return evaluateWestgardRules(resultData, mean, sd);
+    return evaluateNewestResult(resultData, mean, sd);
   }
 
   /**
-   * Get Levey-Jennings chart data for a QC sample.
-   * Returns time-series QC results with control limits for charting.
+   * Get Levey-Jennings chart data for one QC sample and one test.
+   * Without testId the first test that has runs for this sample is used, so
+   * values of different tests are never mixed on one chart.
+   * mean/sd are the target of the latest result (the current target).
    *
    * @param qcSampleId - The QC sample to get chart data for
-   * @param testId - Optional filter by test
+   * @param testId - Optional test; defaults to the first test with runs
    */
   async getLeveyJenningsData(qcSampleId: string, testId?: string) {
     const qcSample = await this.prisma.qCSample.findUnique({
@@ -175,39 +182,39 @@ export class QCService {
       throw new NotFoundException('QC sample not found');
     }
 
-    const whereClause: Record<string, unknown> = { qcSampleId };
-    if (testId) {
-      whereClause.testId = testId;
-    }
-
-    const runs = await this.prisma.qCRun.findMany({
-      where: whereClause,
-      orderBy: { runDate: 'asc' },
-      include: {
-        results: true,
-      },
+    const testRuns = await this.prisma.qCRun.findMany({
+      where: { qcSampleId },
+      distinct: ['testId'],
+      select: { testId: true },
     });
+    const tests = await this.prisma.testMaster.findMany({
+      where: { id: { in: testRuns.map((r) => r.testId) } },
+      select: { id: true, code: true, name: true },
+      orderBy: { name: 'asc' },
+    });
+    const selectedTestId = testId ?? tests[0]?.id ?? null;
 
-    // Transform into Levey-Jennings chart format
+    const runs = selectedTestId
+      ? await this.prisma.qCRun.findMany({
+          where: { qcSampleId, testId: selectedTestId },
+          orderBy: { runDate: 'asc' },
+          include: { results: true },
+        })
+      : [];
+
     const dataPoints = runs.flatMap((run) =>
       run.results.map((result) => ({
         runId: run.id,
-        runDate: run.runDate,
-        resultValue: Number(result.resultValue),
+        date: run.runDate,
+        value: Number(result.resultValue),
         expectedMean: Number(result.expectedMean),
         expectedSD: Number(result.expectedSD),
         zScore: Number(result.zScore),
         westgardPass: result.westgardPass,
         violatedRule: result.violatedRule,
-        // Control limits
-        plus1SD: Number(result.expectedMean) + Number(result.expectedSD),
-        plus2SD: Number(result.expectedMean) + 2 * Number(result.expectedSD),
-        plus3SD: Number(result.expectedMean) + 3 * Number(result.expectedSD),
-        minus1SD: Number(result.expectedMean) - Number(result.expectedSD),
-        minus2SD: Number(result.expectedMean) - 2 * Number(result.expectedSD),
-        minus3SD: Number(result.expectedMean) - 3 * Number(result.expectedSD),
       })),
     );
+    const latest = dataPoints[dataPoints.length - 1];
 
     return {
       qcSample: {
@@ -216,6 +223,10 @@ export class QCService {
         lotNumber: qcSample.lotNumber,
         level: qcSample.level,
       },
+      tests,
+      testId: selectedTestId,
+      mean: latest?.expectedMean ?? null,
+      sd: latest?.expectedSD ?? null,
       totalPoints: dataPoints.length,
       dataPoints,
     };
@@ -266,85 +277,89 @@ export class QCService {
   }
 
   /**
-   * Get QC dashboard overview data.
-   * Aggregates QC status across all active samples and tests.
+   * Get QC dashboard overview data, shaped for the web QC page.
+   * Per-test status follows the latest run of each test, the same rule
+   * isQCValid() uses to block verification. Run totals cover the last 30 days.
    */
   async getDashboardData() {
-    // Get all active QC samples
-    const activeSamples = await this.prisma.qCSample.findMany({
-      where: { isActive: true },
-      select: {
-        id: true,
-        name: true,
-        lotNumber: true,
-        level: true,
-        expiryDate: true,
-        runs: {
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const since = new Date(startOfToday);
+    since.setDate(since.getDate() - 30);
+
+    const [totalSamples, activeSamples, totalRunsToday, runs] =
+      await Promise.all([
+        this.prisma.qCSample.count(),
+        this.prisma.qCSample.count({ where: { isActive: true } }),
+        this.prisma.qCRun.count({ where: { runDate: { gte: startOfToday } } }),
+        this.prisma.qCRun.findMany({
+          where: { runDate: { gte: since } },
           orderBy: { runDate: 'desc' },
-          take: 1,
-          include: {
-            results: true,
-          },
-        },
-      },
+          include: { results: true },
+        }),
+      ]);
+
+    const tests = await this.prisma.testMaster.findMany({
+      where: { id: { in: [...new Set(runs.map((r) => r.testId))] } },
+      select: { id: true, code: true, name: true },
     });
+    const testById = new Map(tests.map((t) => [t.id, t]));
 
-    // Get recent QC runs (last 24 hours)
-    const last24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    const recentRuns = await this.prisma.qCRun.findMany({
-      where: { runDate: { gte: last24h } },
-      include: {
-        results: true,
-        qcSample: { select: { name: true } },
-      },
-      orderBy: { runDate: 'desc' },
-    });
+    type Run = (typeof runs)[number];
+    const runPassed = (run: Run) => run.results.every((r) => r.westgardPass);
 
-    // Compute summary statistics
-    const totalSamples = activeSamples.length;
-    const samplesWithFailures = activeSamples.filter((sample) =>
-      sample.runs.some((run) =>
-        run.results.some((result) => !result.westgardPass),
-      ),
-    ).length;
+    // Runs are newest first, so the first run seen per test is its latest.
+    const byTest = new Map<
+      string,
+      { latest: Run; total: number; passed: number }
+    >();
+    for (const run of runs) {
+      const entry = byTest.get(run.testId) ?? {
+        latest: run,
+        total: 0,
+        passed: 0,
+      };
+      entry.total++;
+      if (runPassed(run)) entry.passed++;
+      byTest.set(run.testId, entry);
+    }
 
-    const recentRunsTotal = recentRuns.length;
-    const recentRunsFailed = recentRuns.filter((run) =>
-      run.results.some((result) => !result.westgardPass),
-    ).length;
+    const testStatuses = [...byTest.entries()].map(([testId, entry]) => ({
+      testId,
+      testCode: testById.get(testId)?.code ?? '-',
+      testName: testById.get(testId)?.name ?? '-',
+      lastRunDate: entry.latest.runDate,
+      passed: runPassed(entry.latest),
+      violatedRule:
+        entry.latest.results.find((r) => !r.westgardPass)?.violatedRule ??
+        undefined,
+      totalRuns: entry.total,
+      passRate: (entry.passed / entry.total) * 100,
+    }));
 
-    // Expiring soon (within 30 days)
-    const thirtyDaysFromNow = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
-    const expiringSoon = activeSamples.filter(
-      (sample) => sample.expiryDate <= thirtyDaysFromNow,
-    );
+    const recentViolations = runs
+      .flatMap((run) =>
+        run.results
+          .filter((r) => !r.westgardPass)
+          .map((r) => ({
+            id: r.id,
+            testName: testById.get(run.testId)?.name ?? '-',
+            rule: r.violatedRule ?? '-',
+            date: run.runDate,
+            value: Number(r.resultValue),
+          })),
+      )
+      .slice(0, 10);
 
     return {
-      summary: {
-        totalActiveSamples: totalSamples,
-        samplesWithFailures,
-        samplesPassingAll: totalSamples - samplesWithFailures,
-        recentRunsTotal,
-        recentRunsFailed,
-        recentRunsPassed: recentRunsTotal - recentRunsFailed,
-      },
-      expiringSamples: expiringSoon.map((s) => ({
-        id: s.id,
-        name: s.name,
-        lotNumber: s.lotNumber,
-        expiryDate: s.expiryDate,
-      })),
-      recentFailures: recentRuns
-        .filter((run) => run.results.some((r) => !r.westgardPass))
-        .slice(0, 10)
-        .map((run) => ({
-          runId: run.id,
-          runDate: run.runDate,
-          sampleName: run.qcSample.name,
-          violations: run.results
-            .filter((r) => !r.westgardPass && r.violatedRule)
-            .map((r) => r.violatedRule),
-        })),
+      totalSamples,
+      activeSamples,
+      totalRunsToday,
+      passRate: runs.length
+        ? (runs.filter(runPassed).length / runs.length) * 100
+        : 0,
+      testStatuses,
+      recentViolations,
     };
   }
 

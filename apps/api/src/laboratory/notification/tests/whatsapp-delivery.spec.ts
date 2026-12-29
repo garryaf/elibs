@@ -4,6 +4,7 @@ import { WhatsAppDeliveryController } from '../notification.controller';
 import { PrismaService } from '../../../common/prisma/prisma.service';
 import { NotificationService } from '../notification.service';
 import { WhatsAppService } from '../whatsapp.service';
+import { AuditService } from '../../audit/audit.service';
 
 describe('WhatsAppDeliveryController', () => {
   let controller: WhatsAppDeliveryController;
@@ -28,6 +29,12 @@ describe('WhatsAppDeliveryController', () => {
 
     whatsAppService = {
       isValidPhone: jest.fn(),
+      getConfig: jest.fn().mockImplementation(async () => ({
+        enabled: !!process.env.FONNTE_TOKEN,
+        apiUrl: 'https://api.fonnte.com/send',
+        apiKey: process.env.FONNTE_TOKEN || '',
+        sender: '',
+      })),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -36,6 +43,7 @@ describe('WhatsAppDeliveryController', () => {
         { provide: PrismaService, useValue: prisma },
         { provide: NotificationService, useValue: notificationService },
         { provide: WhatsAppService, useValue: whatsAppService },
+        { provide: AuditService, useValue: { log: jest.fn().mockResolvedValue(undefined) } },
       ],
     }).compile();
 
@@ -47,7 +55,7 @@ describe('WhatsAppDeliveryController', () => {
   it('should throw NotFoundException when order does not exist', async () => {
     prisma.order.findUnique.mockResolvedValue(null);
 
-    await expect(controller.sendWhatsApp('non-existent-id', { id: 'user-1' } as any, { ip: '127.0.0.1' } as any)).rejects.toThrow(
+    await expect(controller.sendWhatsApp('non-existent-id', { id: 'user-1' } as any, { ip: '127.0.0.1', headers: {} } as any)).rejects.toThrow(
       NotFoundException,
     );
   });
@@ -57,6 +65,7 @@ describe('WhatsAppDeliveryController', () => {
     const mockOrder = {
       id: orderId,
       orderNumber: 'ORD-2026-001',
+      status: 'APPROVED',
       patient: { name: 'John Doe', phone: '6281234567890' },
     };
 
@@ -72,7 +81,7 @@ describe('WhatsAppDeliveryController', () => {
     process.env.FONNTE_TOKEN = 'test-token';
 
     try {
-      const result = await controller.sendWhatsApp(orderId, { id: 'user-1' } as any, { ip: '127.0.0.1' } as any);
+      const result = await controller.sendWhatsApp(orderId, { id: 'user-1' } as any, { ip: '127.0.0.1', headers: {} } as any);
 
       expect(result.success).toBe(true);
       expect(result.data.method).toBe('fonnte');
@@ -100,6 +109,7 @@ describe('WhatsAppDeliveryController', () => {
     const mockOrder = {
       id: orderId,
       orderNumber: 'ORD-2026-002',
+      status: 'APPROVED',
       patient: { name: 'Jane Doe', phone: '081234567890' },
     };
 
@@ -115,7 +125,7 @@ describe('WhatsAppDeliveryController', () => {
     delete process.env.FONNTE_TOKEN;
 
     try {
-      const result = await controller.sendWhatsApp(orderId, { id: 'user-1' } as any, { ip: '127.0.0.1' } as any);
+      const result = await controller.sendWhatsApp(orderId, { id: 'user-1' } as any, { ip: '127.0.0.1', headers: {} } as any);
 
       expect(result.success).toBe(true);
       expect(result.data.method).toBe('wa_link');
@@ -137,6 +147,7 @@ describe('WhatsAppDeliveryController', () => {
     const mockOrder = {
       id: orderId,
       orderNumber: 'ORD-2026-003',
+      status: 'APPROVED',
       patient: { name: 'No Phone', phone: null },
     };
 
@@ -150,7 +161,7 @@ describe('WhatsAppDeliveryController', () => {
     process.env.FONNTE_TOKEN = 'test-token';
 
     try {
-      const result = await controller.sendWhatsApp(orderId, { id: 'user-1' } as any, { ip: '127.0.0.1' } as any);
+      const result = await controller.sendWhatsApp(orderId, { id: 'user-1' } as any, { ip: '127.0.0.1', headers: {} } as any);
 
       expect(result.success).toBe(true);
       expect(result.data.method).toBe('wa_link');
@@ -170,6 +181,7 @@ describe('WhatsAppDeliveryController', () => {
     const mockOrder = {
       id: orderId,
       orderNumber: 'ORD-2026-004',
+      status: 'APPROVED',
       patient: { name: 'New Patient', phone: '6289876543210' },
     };
 
@@ -184,7 +196,7 @@ describe('WhatsAppDeliveryController', () => {
     delete process.env.FONNTE_TOKEN;
 
     try {
-      const result = await controller.sendWhatsApp(orderId, { id: 'user-1' } as any, { ip: '127.0.0.1' } as any);
+      const result = await controller.sendWhatsApp(orderId, { id: 'user-1' } as any, { ip: '127.0.0.1', headers: {} } as any);
 
       expect(prisma.notificationLog.create).toHaveBeenCalledWith({
         data: expect.objectContaining({
@@ -209,6 +221,7 @@ describe('WhatsAppDeliveryController', () => {
     const mockOrder = {
       id: orderId,
       orderNumber: 'ORD-2026-005',
+      status: 'APPROVED',
       patient: { name: 'Local Phone', phone: '081234567890' },
     };
 
@@ -220,7 +233,7 @@ describe('WhatsAppDeliveryController', () => {
     delete process.env.FONNTE_TOKEN;
 
     try {
-      const result = await controller.sendWhatsApp(orderId, { id: 'user-1' } as any, { ip: '127.0.0.1' } as any);
+      const result = await controller.sendWhatsApp(orderId, { id: 'user-1' } as any, { ip: '127.0.0.1', headers: {} } as any);
 
       expect(result.data.method).toBe('wa_link');
       // Phone should be converted: 081234567890 -> 6281234567890

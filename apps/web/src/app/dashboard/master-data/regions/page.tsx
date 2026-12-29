@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { MapPin, RefreshCw, Search, ChevronRight } from "lucide-react";
 import { apiClient } from "@/lib/api";
+import { RoleGuard } from "@/components/guards/RoleGuard";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -218,6 +219,7 @@ export default function RegionsPage() {
     (activeTab === "kelurahan-desa" && !selectedKecamatan);
 
   return (
+    <RoleGuard allowedRoles={["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN"]}>
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -462,5 +464,6 @@ export default function RegionsPage() {
         </p>
       )}
     </div>
+    </RoleGuard>
   );
 }

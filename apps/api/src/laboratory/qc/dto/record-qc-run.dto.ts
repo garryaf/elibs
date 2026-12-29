@@ -4,6 +4,7 @@ import {
   IsOptional,
   IsString,
   IsNumber,
+  IsPositive,
   IsArray,
   ArrayMinSize,
   ValidateNested,
@@ -17,6 +18,7 @@ export class QCResultItemDto {
   expectedMean: number;
 
   @IsNumber()
+  @IsPositive()
   expectedSD: number;
 }
 

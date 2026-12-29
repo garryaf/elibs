@@ -290,3 +290,38 @@ export function evaluateWestgardRules(
     violations,
   };
 }
+
+/** Number of values, ending at the newest one, that each rule looks at. */
+const RULE_WINDOWS: [WestgardViolation['rule'], number][] = [
+  ['1-2s', 1],
+  ['1-3s', 1],
+  ['2-2s', 2],
+  ['R-4s', 2],
+  ['4-1s', 4],
+  ['10x', 10],
+];
+
+/**
+ * Evaluates Westgard rules for the newest result only (most recent last).
+ *
+ * Each rule sees just the window that ends at the newest value, so an old
+ * outlier cannot keep failing later runs once the problem has been fixed.
+ */
+export function evaluateNewestResult(
+  results: QCResultData[],
+  mean: number,
+  sd: number,
+): WestgardResult {
+  const violations = RULE_WINDOWS.flatMap(([rule, size]) =>
+    results.length < size
+      ? []
+      : evaluateWestgardRules(results.slice(-size), mean, sd).violations.filter(
+          (v) => v.rule === rule,
+        ),
+  );
+
+  return {
+    passed: violations.every((v) => v.rule === '1-2s'),
+    violations,
+  };
+}
