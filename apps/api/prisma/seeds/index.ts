@@ -94,12 +94,12 @@ async function main(): Promise<void> {
 
   await seedAdminUser();
   await seedSampleUsers();
+  await seedPermissions();
+  await seedRoleHierarchy();
   await seedTestCategories();
   await seedMasterData();
   await seedCompleteMasterData(prisma);
   await validateSampleTypeCodes(prisma);
-  await seedPermissions();
-  await seedRoleHierarchy();
 
   console.log('\n[seed] ✅ Seeding complete!');
   console.log('[seed] Accounts available:');

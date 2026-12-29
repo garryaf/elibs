@@ -25,6 +25,7 @@ export const ALLOWED_KEY_PREFIXES = [
  */
 export const SENSITIVE_SETTING_KEYS = new Set([
   'smtp_pass',
+  'whatsapp.apiKey',
   'whatsapp.api_key',
 ]);
 

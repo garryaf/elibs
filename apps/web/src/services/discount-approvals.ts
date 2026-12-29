@@ -62,11 +62,12 @@ export const discountApprovalKeys = {
 
 // ─── Hooks ───────────────────────────────────────────────────────────────────
 
-export function usePendingDiscountApprovals() {
+export function usePendingDiscountApprovals(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: discountApprovalKeys.pending(),
     queryFn: () =>
       apiClient.get<DiscountApprovalRequest[]>("/api/v1/approvals/discount/pending"),
+    enabled: options?.enabled ?? true,
   });
 }
 

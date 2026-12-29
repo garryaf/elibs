@@ -20,7 +20,7 @@ export const orderKeys = {
 
 // ─── Hooks ───────────────────────────────────────────────────────────────────
 
-export function useOrders(params?: { page?: string; limit?: string; status?: string; startDate?: string; endDate?: string }) {
+export function useOrders(params?: { page?: string; limit?: string; status?: string; search?: string; startDate?: string; endDate?: string }) {
   return useQuery({
     queryKey: orderKeys.list(params ?? {}),
     queryFn: () => apiClient.getOrders(params),

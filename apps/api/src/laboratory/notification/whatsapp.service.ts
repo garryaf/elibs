@@ -1,5 +1,6 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma/prisma.service';
+import { CryptoService } from '../../common/crypto/crypto.service';
 import { NotConfiguredError } from './exceptions';
 
 export interface WhatsAppConfig {
@@ -13,7 +14,19 @@ export interface WhatsAppConfig {
 export class WhatsAppService {
   private readonly logger = new Logger(WhatsAppService.name);
 
-  constructor(@Optional() private readonly prisma?: PrismaService) {}
+  constructor(
+    @Optional() private readonly prisma?: PrismaService,
+    @Optional() private readonly cryptoService?: CryptoService,
+  ) {}
+
+  private decryptValue(value: string): string {
+    if (!value || !this.cryptoService?.isEncrypted(value)) return value;
+    try {
+      return this.cryptoService.decrypt(value);
+    } catch {
+      return value;
+    }
+  }
 
   async getConfig(): Promise<WhatsAppConfig> {
     let dbMap: Record<string, string> = {};
@@ -22,10 +35,17 @@ export class WhatsAppService {
         where: {
           key: {
             in: [
+              // Canonical keys saved by Settings UI (ALLOWED_KEY_PREFIXES: 'whatsapp.')
+              'whatsapp.enabled',
+              'whatsapp.apiUrl',
+              'whatsapp.apiKey',
+              'whatsapp.senderNumber',
+              // Legacy underscore keys kept as fallback for existing deployments
               'whatsapp_enabled',
               'whatsapp_api_url',
               'whatsapp_api_key',
               'whatsapp_sender',
+              'whatsapp.api_key',
             ],
           },
         },
@@ -34,15 +54,26 @@ export class WhatsAppService {
     }
 
     const envToken = (process.env.FONNTE_TOKEN || '').trim();
-    const apiKey = (dbMap['whatsapp_api_key'] || envToken).trim();
+    const rawApiKey =
+      dbMap['whatsapp.apiKey'] ||
+      dbMap['whatsapp.api_key'] ||
+      dbMap['whatsapp_api_key'] ||
+      envToken;
+    const apiKey = this.decryptValue(rawApiKey).trim();
     const apiUrl = (
-      dbMap['whatsapp_api_url'] || 'https://api.fonnte.com/send'
+      dbMap['whatsapp.apiUrl'] ||
+      dbMap['whatsapp_api_url'] ||
+      'https://api.fonnte.com/send'
     ).trim();
-    const sender = (dbMap['whatsapp_sender'] || '').trim();
+    const sender = (
+      dbMap['whatsapp.senderNumber'] ||
+      dbMap['whatsapp_sender'] ||
+      ''
+    ).trim();
+    const enabledRaw =
+      dbMap['whatsapp.enabled'] ?? dbMap['whatsapp_enabled'];
     const enabled =
-      dbMap['whatsapp_enabled'] !== undefined
-        ? dbMap['whatsapp_enabled'] === 'true'
-        : !!envToken;
+      enabledRaw !== undefined ? enabledRaw === 'true' : !!envToken;
 
     return { enabled, apiUrl, apiKey, sender };
   }

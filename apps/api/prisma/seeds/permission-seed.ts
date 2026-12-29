@@ -323,3 +323,14 @@ export async function seedPermissions(): Promise<void> {
 
   console.log(`[seed] ✅ RBAC seeding complete — ${PERMISSIONS.length} permissions across ${Object.keys(ROLE_PERMISSION_MAP).length + 1} roles`);
 }
+
+if (require.main === module) {
+  seedPermissions()
+    .catch((error: unknown) => {
+      console.error(`[seed] Fatal RBAC error: ${error instanceof Error ? error.message : error}`);
+      process.exitCode = 1;
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}

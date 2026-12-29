@@ -47,8 +47,9 @@ export default function WhatsAppSettingsPage() {
         ],
       });
       setMessage({ type: "success", text: "Konfigurasi WhatsApp berhasil disimpan" });
-    } catch {
-      setMessage({ type: "error", text: "Gagal menyimpan konfigurasi" });
+    } catch (err: unknown) {
+      const apiErr = err as { message?: string };
+      setMessage({ type: "error", text: apiErr?.message || "Gagal menyimpan konfigurasi" });
     } finally {
       setSaving(false);
     }

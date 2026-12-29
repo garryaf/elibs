@@ -141,16 +141,23 @@ export DATABASE_URL="postgresql://postgres:postgres123@localhost:5434/elis_db?sc
 echo "  Applying pending migrations..."
 npx prisma migrate deploy || echo "[migrate] Warning: check manually"
 
-# Re-seed permissions (RBAC changes from CRIT-003: new payments:* permissions)
+# Re-seed permissions (RBAC colon permissions: orders:* and payments:*)
 echo "  Running permission seed..."
+
+if [ ! -f "prisma/seeds/dist/permission-seed.js" ] && [ -f "prisma/seeds/tsconfig.seed.json" ]; then
+  npx tsc --project prisma/seeds/tsconfig.seed.json 2>/dev/null || true
+fi
+
+if [ -f "prisma/seeds/dist/permission-seed.js" ]; then
+  node prisma/seeds/dist/permission-seed.js || echo "[seed] Warning: permission-seed failed"
+fi
 
 if [ -f "prisma/seeds/dist/index.js" ]; then
   node prisma/seeds/dist/index.js || echo "[seed] Warning: non-fatal"
 elif [ -f "prisma/seeds/index.ts" ]; then
   # Compile seed first
-  cd prisma/seeds
-  npx tsc --project tsconfig.seed.json 2>/dev/null || true
-  cd "$APP_DIR/apps/api"
+  npx tsc --project prisma/seeds/tsconfig.seed.json 2>/dev/null || true
+  [ -f "prisma/seeds/dist/permission-seed.js" ] && node prisma/seeds/dist/permission-seed.js || true
   [ -f "prisma/seeds/dist/index.js" ] && node prisma/seeds/dist/index.js || echo "[seed] Compile/run failed (non-fatal)"
 fi
 

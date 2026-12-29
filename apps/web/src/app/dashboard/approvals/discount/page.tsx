@@ -23,6 +23,7 @@ import {
   useDecideDiscountApproval,
   type DiscountApprovalRequest,
 } from "@/services/discount-approvals";
+import { useOrders } from "@/services/orders";
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -106,8 +107,25 @@ function DecisionDialog({
 
 // ─── Request Form ────────────────────────────────────────────────────────────
 
-function DiscountRequestForm({ onClose }: { onClose: () => void }) {
+interface OrderOption {
+  id: string;
+  orderNumber: string;
+  totalAmount?: string | number;
+  status?: string;
+  patient?: { name?: string; mrn?: string };
+}
+
+function DiscountRequestForm({
+  onClose,
+  onSubmitted,
+}: {
+  onClose: () => void;
+  onSubmitted?: () => void;
+}) {
   const createMutation = useCreateDiscountApproval();
+  const [orderSearch, setOrderSearch] = useState("");
+  const [manualMode, setManualMode] = useState(false);
+  const [selectedOrderTotal, setSelectedOrderTotal] = useState<number>(0);
   const [form, setForm] = useState({
     orderId: "",
     discountPercent: "",
@@ -115,18 +133,59 @@ function DiscountRequestForm({ onClose }: { onClose: () => void }) {
     discountReason: "",
   });
 
+  const { data: ordersRes, isLoading: loadingOrders, error: ordersError } = useOrders({
+    limit: "50",
+    search: orderSearch.trim() || undefined,
+  });
+
+  const orderOptions = useMemo<OrderOption[]>(() => {
+    const raw = ordersRes as unknown as Record<string, unknown> | undefined;
+    if (!raw) return [];
+    const inner = (raw.data ?? raw) as Record<string, unknown> | unknown[];
+    if (Array.isArray(inner)) return inner as OrderOption[];
+    if (inner && typeof inner === "object" && Array.isArray(inner.data)) {
+      return inner.data as OrderOption[];
+    }
+    return [];
+  }, [ordersRes]);
+
+  const handleSelectOrder = (orderId: string) => {
+    const match = orderOptions.find((o) => o.id === orderId);
+    const total = Number(match?.totalAmount ?? 0);
+    setSelectedOrderTotal(Number.isFinite(total) ? total : 0);
+    const pct = parseFloat(form.discountPercent);
+    const autoAmount =
+      total > 0 && Number.isFinite(pct) && pct > 0
+        ? String(Math.round((total * pct) / 100))
+        : form.discountAmount;
+    setForm((prev) => ({ ...prev, orderId, discountAmount: autoAmount }));
+  };
+
+  const handlePercentChange = (value: string) => {
+    const pct = parseFloat(value);
+    const autoAmount =
+      selectedOrderTotal > 0 && Number.isFinite(pct) && pct > 0
+        ? String(Math.round((selectedOrderTotal * pct) / 100))
+        : form.discountAmount;
+    setForm((prev) => ({ ...prev, discountPercent: value, discountAmount: autoAmount }));
+  };
+
+  const submitError = createMutation.error as { message?: string } | null;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     createMutation.mutate(
       {
-        orderId: form.orderId,
+        orderId: form.orderId.trim(),
         discountPercent: parseFloat(form.discountPercent),
         discountAmount: parseFloat(form.discountAmount),
-        discountReason: form.discountReason,
+        discountReason: form.discountReason.trim(),
       },
       {
         onSuccess: () => {
           setForm({ orderId: "", discountPercent: "", discountAmount: "", discountReason: "" });
+          setSelectedOrderTotal(0);
+          onSubmitted?.();
           onClose();
         },
       }
@@ -138,24 +197,73 @@ function DiscountRequestForm({ onClose }: { onClose: () => void }) {
       onSubmit={handleSubmit}
       className="space-y-4 rounded-xl border border-brand/30 bg-card p-5"
     >
-      <h4 className="text-sm font-semibold text-foreground">
-        Pengajuan Diskon Baru
-      </h4>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="text-sm font-semibold text-foreground">
+          Pengajuan Diskon Baru
+        </h4>
+        <button
+          type="button"
+          onClick={() => setManualMode((v) => !v)}
+          className="text-xs font-medium text-brand hover:underline"
+        >
+          {manualMode ? "Pilih dari daftar order" : "Input UUID manual"}
+        </button>
+      </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <label htmlFor="discount-orderId" className="mb-1 block text-xs font-medium text-muted-foreground">
-            Order ID *
+        <div className="sm:col-span-2 space-y-2">
+          <label htmlFor="discount-orderId" className="block text-xs font-medium text-muted-foreground">
+            Order *
           </label>
-          <input
-            id="discount-orderId"
-            type="text"
-            required
-            value={form.orderId}
-            onChange={(e) => setForm({ ...form, orderId: e.target.value })}
-            className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
-            placeholder="UUID Order yang ingin diberikan diskon"
-          />
+          {manualMode ? (
+            <input
+              id="discount-orderId"
+              type="text"
+              required
+              value={form.orderId}
+              onChange={(e) => setForm({ ...form, orderId: e.target.value })}
+              className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm font-mono outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
+              placeholder="UUID Order yang ingin diberikan diskon"
+            />
+          ) : (
+            <div className="space-y-2">
+              <input
+                type="search"
+                value={orderSearch}
+                onChange={(e) => setOrderSearch(e.target.value)}
+                aria-label="Cari nomor order atau nama pasien"
+                className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
+                placeholder="Cari nomor order (LAB-...) atau nama pasien..."
+              />
+              <select
+                id="discount-orderId"
+                required
+                value={form.orderId}
+                onChange={(e) => handleSelectOrder(e.target.value)}
+                className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
+              >
+                <option value="">
+                  {loadingOrders
+                    ? "Memuat daftar order..."
+                    : ordersError
+                    ? "Gagal memuat daftar order — gunakan input UUID manual"
+                    : orderOptions.length === 0
+                    ? "Tidak ada order ditemukan"
+                    : "Pilih order..."}
+                </option>
+                {orderOptions.map((order) => (
+                  <option key={order.id} value={order.id}>
+                    {order.orderNumber}
+                    {order.patient?.name ? ` — ${order.patient.name}` : ""}
+                    {order.totalAmount
+                      ? ` (Rp ${Number(order.totalAmount).toLocaleString("id-ID")})`
+                      : ""}
+                    {order.status ? ` [${order.status}]` : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
         <div>
           <label htmlFor="discount-discountPercent" className="mb-1 block text-xs font-medium text-muted-foreground">
@@ -169,7 +277,7 @@ function DiscountRequestForm({ onClose }: { onClose: () => void }) {
             max="100"
             step="0.01"
             value={form.discountPercent}
-            onChange={(e) => setForm({ ...form, discountPercent: e.target.value })}
+            onChange={(e) => handlePercentChange(e.target.value)}
             className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
             placeholder="e.g. 10"
           />
@@ -207,16 +315,16 @@ function DiscountRequestForm({ onClose }: { onClose: () => void }) {
       </div>
 
       {createMutation.error && (
-        <div className="flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-900/20 dark:text-red-300">
+        <div role="alert" className="flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-900/20 dark:text-red-300">
           <AlertCircle className="h-3.5 w-3.5 flex-shrink-0" />
-          Gagal mengajukan diskon. Periksa data dan coba lagi.
+          {submitError?.message || "Gagal mengajukan diskon. Periksa data dan coba lagi."}
         </div>
       )}
 
       <div className="flex items-center gap-2">
         <button
           type="submit"
-          disabled={createMutation.isPending}
+          disabled={createMutation.isPending || !form.orderId.trim()}
           className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-brand-dark disabled:opacity-60"
         >
           {createMutation.isPending && (
@@ -406,13 +514,17 @@ function PendingApprovalCard({
 export default function DiscountApprovalPage() {
   const { user } = useAuth();
   const [showRequestForm, setShowRequestForm] = useState(false);
+  const [submittedNotice, setSubmittedNotice] = useState(false);
+
+  const canRequest = Boolean(user && REQUESTER_ROLES.includes(user.role));
+  const canApprove = Boolean(user && APPROVER_ROLES.includes(user.role));
 
   const {
     data: pendingData,
     isLoading,
     error,
     refetch,
-  } = usePendingDiscountApprovals();
+  } = usePendingDiscountApprovals({ enabled: canApprove });
   const decideMutation = useDecideDiscountApproval();
 
   // Extract pending items from API response (handles envelope)
@@ -433,9 +545,6 @@ export default function DiscountApprovalPage() {
     return [];
   }, [pendingData]);
 
-  const canRequest = user && REQUESTER_ROLES.includes(user.role);
-  const canApprove = user && APPROVER_ROLES.includes(user.role);
-
   const handleApprove = (id: string, comment: string) => {
     decideMutation.mutate({ id, decision: "APPROVE", comment });
   };
@@ -444,8 +553,8 @@ export default function DiscountApprovalPage() {
     decideMutation.mutate({ id, decision: "REJECT", comment, reason: comment });
   };
 
-  // Loading skeleton
-  if (isLoading) {
+  // Loading skeleton (only applies when fetching the approver queue)
+  if (canApprove && isLoading) {
     return (
       <RoleGuard allowedRoles={[...APPROVER_ROLES, ...REQUESTER_ROLES]}>
         <div className="space-y-6">
@@ -457,8 +566,8 @@ export default function DiscountApprovalPage() {
     );
   }
 
-  // Error state
-  if (error) {
+  // Error state (only blocks approvers when loading the queue fails)
+  if (canApprove && error) {
     return (
       <RoleGuard allowedRoles={[...APPROVER_ROLES, ...REQUESTER_ROLES]}>
         <div className="flex flex-col items-center justify-center py-20">
@@ -492,15 +601,20 @@ export default function DiscountApprovalPage() {
                 Persetujuan Diskon
               </h2>
               <p className="text-xs text-muted-foreground">
-                {pendingItems.length > 0
-                  ? `${pendingItems.length} pengajuan menunggu persetujuan`
-                  : "Kelola pengajuan diskon"}
+                {canApprove
+                  ? pendingItems.length > 0
+                    ? `${pendingItems.length} pengajuan menunggu persetujuan`
+                    : "Kelola pengajuan diskon"
+                  : "Ajukan diskon order untuk persetujuan Manager/Owner/Admin"}
               </p>
             </div>
           </div>
           {canRequest && !showRequestForm && (
             <button
-              onClick={() => setShowRequestForm(true)}
+              onClick={() => {
+                setSubmittedNotice(false);
+                setShowRequestForm(true);
+              }}
               className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-dark transition-[color,background-color,border-color,box-shadow,transform,opacity]"
             >
               <Plus className="h-4 w-4" />
@@ -509,9 +623,28 @@ export default function DiscountApprovalPage() {
           )}
         </div>
 
+        {submittedNotice && (
+          <div
+            role="status"
+            className="flex items-center gap-2 rounded-xl border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300"
+          >
+            <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
+            Pengajuan diskon berhasil dikirim dan menunggu persetujuan Manager/Owner/Admin.
+          </div>
+        )}
+
         {/* Request Form */}
-        {showRequestForm && (
-          <DiscountRequestForm onClose={() => setShowRequestForm(false)} />
+        {canRequest && (showRequestForm || !canApprove) && (
+          <DiscountRequestForm
+            onClose={() => setShowRequestForm(false)}
+            onSubmitted={() => setSubmittedNotice(true)}
+          />
+        )}
+
+        {!canApprove && (
+          <div className="rounded-2xl border border-border bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
+            Role Anda dapat mengajukan diskon, tetapi antrean persetujuan hanya dapat diakses oleh Manager, Owner, Admin, atau Super Admin.
+          </div>
         )}
 
         {/* Pending Queue */}
