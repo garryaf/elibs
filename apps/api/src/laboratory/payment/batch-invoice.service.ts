@@ -331,6 +331,11 @@ export class BatchInvoiceService {
   async updateBatchInvoiceStatus(id: string, dto: UpdateBatchInvoiceStatusDto) {
     const batchInvoice = await this.prisma.batchInvoice.findUnique({
       where: { id },
+      include: {
+        items: {
+          select: { orderId: true, amount: true },
+        },
+      },
     });
 
     if (!batchInvoice) {
@@ -341,11 +346,11 @@ export class BatchInvoiceService {
     this.validateStatusTransition(batchInvoice.status, dto.status);
 
     // Validate paidAmount does not exceed totalAmount
+    const invoiceTotal = Number(batchInvoice.totalAmount);
     if (dto.paidAmount !== undefined) {
-      const totalAmount = Number(batchInvoice.totalAmount);
-      if (dto.paidAmount > totalAmount) {
+      if (dto.paidAmount > invoiceTotal) {
         throw new BadRequestException(
-          `paidAmount (${dto.paidAmount}) cannot exceed totalAmount (${totalAmount})`,
+          `paidAmount (${dto.paidAmount}) cannot exceed totalAmount (${invoiceTotal})`,
         );
       }
       if (dto.paidAmount < 0) {
@@ -374,15 +379,60 @@ export class BatchInvoiceService {
       updateData.paidAt = new Date();
       if (dto.paidAmount !== undefined) {
         updateData.paidAmount = dto.paidAmount;
+      } else if (dto.status === BatchInvoiceStatus.PAID) {
+        updateData.paidAmount = batchInvoice.totalAmount;
       }
     }
 
-    const updated = await this.prisma.batchInvoice.update({
-      where: { id },
-      data: updateData,
-      include: {
-        insurance: { select: { id: true, code: true, name: true, type: true } },
-      },
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const inv = await tx.batchInvoice.update({
+        where: { id },
+        data: updateData,
+        include: {
+          insurance: { select: { id: true, code: true, name: true, type: true } },
+        },
+      });
+
+      // Keep order receivables & insurance claims synchronized when batch invoice is settled
+      if (
+        dto.status === BatchInvoiceStatus.PAID &&
+        batchInvoice.items.length > 0
+      ) {
+        const orderIds = batchInvoice.items.map((item) => item.orderId);
+        await tx.orderInsurance.updateMany({
+          where: {
+            orderId: { in: orderIds },
+            insuranceId: batchInvoice.insuranceId,
+            claimStatus: {
+              in: [ClaimStatus.APPROVED, ClaimStatus.PARTIALLY_APPROVED],
+            },
+          },
+          data: {
+            claimStatus: ClaimStatus.PAID,
+          },
+        });
+
+        for (const item of batchInvoice.items) {
+          const order = await tx.order.findUnique({
+            where: { id: item.orderId },
+            select: { totalAmount: true, amountPaid: true, paidAt: true },
+          });
+          if (!order) continue;
+          const currentPaid = new Decimal(order.amountPaid ?? 0);
+          const itemAmount = new Decimal(item.amount ?? 0);
+          const totalAmount = new Decimal(order.totalAmount ?? 0);
+          const nextPaid = Decimal.min(currentPaid.plus(itemAmount), totalAmount);
+          await tx.order.update({
+            where: { id: item.orderId },
+            data: {
+              amountPaid: nextPaid,
+              paidAt: order.paidAt ?? new Date(),
+            },
+          });
+        }
+      }
+
+      return inv;
     });
 
     return updated;

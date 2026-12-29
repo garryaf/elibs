@@ -177,7 +177,7 @@ export function OrderTable({ orders, sortField, sortDir, onSort }: OrderTablePro
                   )}
                 >
                   {/* Order Number — always visible */}
-                  <td className="px-5 py-4">
+                  <td className="whitespace-nowrap px-5 py-4">
                     <span className="font-mono text-xs font-semibold text-brand">
                       {order.orderNumber}
                     </span>

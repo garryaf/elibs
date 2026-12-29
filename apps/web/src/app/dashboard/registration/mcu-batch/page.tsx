@@ -182,10 +182,13 @@ function McuBatchContent() {
       setBatchResult(res);
       setErrorMsg(null);
     },
-    onError: (err: any) => {
+    onError: (err: unknown) => {
+      const apiErr = err as { message?: string; errors?: Array<{ constraint?: string }> };
+      const details = (apiErr?.errors ?? []).map((e) => e.constraint).filter(Boolean);
       setErrorMsg(
-        err?.response?.data?.message ||
-          "Gagal memproses pendaftaran MCU massal."
+        details.length
+          ? details.join(", ")
+          : apiErr?.message || "Gagal memproses pendaftaran MCU massal."
       );
     },
   });

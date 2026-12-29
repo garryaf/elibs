@@ -108,7 +108,8 @@ function calculateFlag(
 
 /**
  * Find the matching reference value for a patient based on gender/age.
- * Falls back to the first reference value if no specific match found.
+ * Matches backend auto-flagging rules (MED-015): prefer exact gender match,
+ * then universal (gender === null) only — never fall back to another gender's range.
  */
 function getMatchingReference(
   referenceValues: ReferenceValue[],
@@ -117,16 +118,18 @@ function getMatchingReference(
 ): { minRef?: number; maxRef?: number; criticalMin?: number; criticalMax?: number } {
   if (!referenceValues || referenceValues.length === 0) return {};
 
-  // Try to find a gender+age specific reference
-  const match = referenceValues.find((rv) => {
-    const genderMatch = !rv.gender || rv.gender === patientGender;
-    const ageMatch =
-      (rv.minAge === null || (patientAge !== undefined && patientAge >= rv.minAge)) &&
-      (rv.maxAge === null || (patientAge !== undefined && patientAge <= rv.maxAge));
-    return genderMatch && ageMatch;
-  });
+  const matchesAge = (rv: ReferenceValue) =>
+    (rv.minAge === null || (patientAge !== undefined && patientAge >= rv.minAge)) &&
+    (rv.maxAge === null || (patientAge !== undefined && patientAge <= rv.maxAge));
 
-  const ref = match || referenceValues[0];
+  const genderSpecific = referenceValues.find(
+    (rv) => patientGender && rv.gender === patientGender && matchesAge(rv)
+  );
+  const universal = referenceValues.find(
+    (rv) => rv.gender === null && matchesAge(rv)
+  );
+  const ref = genderSpecific || universal;
+  if (!ref) return {};
 
   return {
     minRef: ref.minRef ? parseFloat(ref.minRef) : undefined,

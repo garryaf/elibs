@@ -281,11 +281,12 @@ function SatusehatOrderSyncBar({ order }: { order: OrderApi }) {
         reportId: res.diagnosticReportId ?? syncState.reportId,
         error: res.status === "SYNCED" ? null : res.message ?? null,
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const apiErr = err as { message?: string };
       setSyncState((prev) => ({
         ...prev,
         status: "FAILED",
-        error: err?.response?.data?.message || "Gagal sinkronisasi ke SATUSEHAT",
+        error: apiErr?.message || "Gagal sinkronisasi ke SATUSEHAT",
       }));
     } finally {
       setSyncing(false);

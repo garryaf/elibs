@@ -126,14 +126,14 @@ export function LabNavTabs({ userRole = "ADMIN" }: LabNavTabsProps) {
             key={tab.id}
             href={tab.href}
             className={cn(
-              "flex items-center gap-2 whitespace-nowrap rounded-lg border-2 px-4 py-2 text-sm font-medium transition-colors",
+              "flex items-center gap-1.5 whitespace-nowrap rounded-lg border-2 px-3 py-2 text-xs font-medium transition-colors xl:px-3.5 xl:text-sm",
               isActive
                 ? "border-border bg-brand font-semibold text-brand-foreground"
                 : "border-transparent text-muted-foreground hover:bg-brand/10 hover:text-brand"
             )}
             aria-current={isActive ? "page" : undefined}
           >
-            <Icon className="h-4 w-4" />
+            <Icon className="h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4" />
             {tab.label}
           </Link>
         );

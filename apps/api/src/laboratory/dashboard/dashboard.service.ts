@@ -582,7 +582,7 @@ export class DashboardService {
     startOfMonth.setDate(1);
     startOfMonth.setHours(0, 0, 0, 0);
 
-    const [paidAgg, totalAgg, discountAgg, outstandingCount] =
+    const [paidAgg, totalAgg, discountAgg, outstandingCount, paidBatchAgg] =
       await Promise.all([
         this.prisma.order.aggregate({
           _sum: { amountPaid: true },
@@ -605,10 +605,20 @@ export class DashboardService {
             status: { in: [OrderStatus.PENDING_PAYMENT] },
           },
         }),
+        // Include settled corporate/insurance batch invoices whose orders may not have updated amountPaid historically
+        this.prisma.batchInvoice.aggregate({
+          _sum: { totalAmount: true },
+          where: {
+            status: 'PAID',
+            paidAt: { gte: startOfMonth },
+          },
+        }),
       ]);
 
     const totalBilled = Number(totalAgg._sum.totalAmount ?? 0);
-    const totalPaid = Number(paidAgg._sum.amountPaid ?? 0);
+    const directPaid = Number(paidAgg._sum.amountPaid ?? 0);
+    const batchPaid = Number(paidBatchAgg._sum.totalAmount ?? 0);
+    const totalPaid = Math.min(totalBilled, Math.max(directPaid, batchPaid));
     const totalDiscount = Number(discountAgg._sum.discountAmount ?? 0);
     const outstanding = totalBilled - totalPaid - totalDiscount;
 

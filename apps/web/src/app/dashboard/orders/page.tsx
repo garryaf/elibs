@@ -23,6 +23,8 @@ const STATUS_FILTERS: { value: OrderStatus | "ALL"; label: string }[] = [
   { value: "IN_ANALYSIS", label: "Analisa" },
   { value: "VERIFIED", label: "Terverifikasi" },
   { value: "APPROVED", label: "Selesai" },
+  { value: "NOTIFIED", label: "Terkirim" },
+  { value: "PAYMENT_OVERDUE", label: "Jatuh Tempo" },
   { value: "CANCELLED", label: "Dibatalkan" },
 ];
 
@@ -436,8 +438,8 @@ function OrdersContent({ urlSearch }: { urlSearch: string }) {
       )}
 
       {/* Toolbar */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1 max-w-sm">
+      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full min-w-0 flex-1 sm:max-w-sm">
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             id="order-search"
@@ -449,7 +451,7 @@ function OrdersContent({ urlSearch }: { urlSearch: string }) {
           />
         </div>
 
-        <div className="flex items-center gap-1 rounded-xl border border-border bg-card p-1 overflow-x-auto">
+        <div className="flex max-w-full min-w-0 items-center gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1">
           {STATUS_FILTERS.map((f) => (
             <button
               key={f.value}
@@ -468,19 +470,19 @@ function OrdersContent({ urlSearch }: { urlSearch: string }) {
       </div>
 
       {/* Date Range Filter + Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
             <CalendarDays className="h-4 w-4 text-slate-400" />
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Rentang Tanggal:</span>
           </div>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <input
             id="order-date-start"
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="h-9 rounded-lg border border-border bg-card px-3 text-xs text-foreground outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
+            className="h-9 max-w-full rounded-lg border border-border bg-card px-3 text-xs text-foreground outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
           />
           <span className="text-xs text-slate-400">—</span>
           <input
@@ -488,7 +490,7 @@ function OrdersContent({ urlSearch }: { urlSearch: string }) {
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="h-9 rounded-lg border border-border bg-card px-3 text-xs text-foreground outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
+            className="h-9 max-w-full rounded-lg border border-border bg-card px-3 text-xs text-foreground outline-none focus:border-brand focus:ring-1 focus:ring-brand/30"
           />
           {(startDate || endDate) && (
             <button

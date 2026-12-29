@@ -677,11 +677,13 @@ function ProtocolBridgingSection() {
         analyzerCode: analyzerCode.trim() || undefined,
       });
       setIngestResult(res);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const apiErr = err as { message?: string; errors?: Array<{ constraint?: string }> };
+      const details = (apiErr?.errors ?? []).map((e) => e.constraint).filter(Boolean);
       setErrorText(
-        err?.response?.data?.message ||
-          err?.message ||
-          "Gagal memproses pesan HL7/ASTM."
+        details.length
+          ? details.join(", ")
+          : apiErr?.message || "Gagal memproses pesan HL7/ASTM."
       );
     } finally {
       setSubmitting(false);

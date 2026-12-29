@@ -17,6 +17,7 @@ import { BpjsVerificationExpirationService } from '../order/bpjs-verification-ex
 import { CriticalValueService } from '../critical-value/critical-value.service';
 import { SatusehatService } from '../satusehat/satusehat.service';
 import { ReagentInventoryService } from '../reagent/reagent-inventory.service';
+import { SpecimenService } from '../specimen/specimen.service';
 import { AiClinicalService } from './ai-clinical.service';
 import { buildClinicalInterpretationDraft } from './clinical-interpretation.helper';
 import { ConfirmSampleDto } from './dto/confirm-sample.dto';
@@ -40,6 +41,7 @@ export class LabWorkflowService {
     @Optional() private readonly satusehatService?: SatusehatService,
     @Optional() private readonly reagentInventory?: ReagentInventoryService,
     @Optional() private readonly aiClinicalService?: AiClinicalService,
+    @Optional() private readonly specimenService?: SpecimenService,
   ) {}
 
   async confirmSample(orderId: string, dto: ConfirmSampleDto, userId: string) {
@@ -145,6 +147,18 @@ export class LabWorkflowService {
         where: { id: orderId },
         data: { sampleCondition: dto.sampleCondition },
       });
+
+      // Auto-create Specimen records grouped by test sampleType so Specimens tab stays populated
+      if (this.specimenService) {
+        try {
+          await this.specimenService.createSpecimensForOrder(orderId, userId);
+        } catch (err: unknown) {
+          const msg = err instanceof Error ? err.message : String(err);
+          this.logger.warn(
+            `Auto-create specimens skipped for order ${orderId}: ${msg}`,
+          );
+        }
+      }
 
       return {
         ...updatedOrder,

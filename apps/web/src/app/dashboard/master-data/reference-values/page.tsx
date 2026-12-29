@@ -275,12 +275,11 @@ function ReferenceValuesContent() {
         }
         handleCloseForm();
         setErrorMessage(null);
-      } catch (err: any) {
-        const msg =
-          err?.response?.data?.message ||
-          err?.message ||
-          "Terjadi kesalahan saat menyimpan data.";
-        setErrorMessage(msg);
+      } catch (err: unknown) {
+        const apiErr = err as { message?: string };
+        setErrorMessage(
+          apiErr?.message || "Terjadi kesalahan saat menyimpan data."
+        );
       }
     },
     [
@@ -305,12 +304,11 @@ function ReferenceValuesContent() {
       setDeletingId(null);
       setSuccessMessage("Nilai rujukan berhasil dihapus.");
       setErrorMessage(null);
-    } catch (err: any) {
-      const msg =
-        err?.response?.data?.message ||
-        err?.message ||
-        "Terjadi kesalahan saat menghapus data.";
-      setErrorMessage(msg);
+    } catch (err: unknown) {
+      const apiErr = err as { message?: string };
+      setErrorMessage(
+        apiErr?.message || "Terjadi kesalahan saat menghapus data."
+      );
       setDeletingId(null);
     }
   }, [selectedTest, deletingId, deleteMutation]);

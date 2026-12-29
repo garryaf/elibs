@@ -17,7 +17,7 @@ export default function SmtpSettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
-  const [testEmail, setTestEmail] = useState("garry.afril@gmail.com");
+  const [testEmail, setTestEmail] = useState("");
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   useEffect(() => {

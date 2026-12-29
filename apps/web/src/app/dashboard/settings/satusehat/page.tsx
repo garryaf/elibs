@@ -13,6 +13,7 @@ import {
   Save,
 } from "lucide-react";
 import { apiClient } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import { cn } from "@/lib/utils";
 
@@ -45,6 +46,8 @@ interface SatusehatStatusResponse {
 }
 
 function SatusehatContent() {
+  const { user } = useAuth();
+  const canManageConfig = user?.role === "SUPER_ADMIN" || user?.role === "ADMIN";
   const qc = useQueryClient();
   const [orgId, setOrgId] = useState("");
   const [clientId, setClientId] = useState("");
@@ -55,6 +58,7 @@ function SatusehatContent() {
   const { data: config } = useQuery<SatusehatConfig | null>({
     queryKey: ["satusehat-config"],
     queryFn: async () => apiClient.get<SatusehatConfig | null>("/api/v1/satusehat/config"),
+    enabled: canManageConfig,
   });
 
   useEffect(() => {
@@ -86,10 +90,11 @@ function SatusehatContent() {
       setFeedback({ type: "ok", text: "Konfigurasi SATUSEHAT berhasil disimpan." });
       qc.invalidateQueries({ queryKey: ["satusehat-config"] });
     },
-    onError: (err: any) => {
+    onError: (err: unknown) => {
+      const apiErr = err as { message?: string };
       setFeedback({
         type: "err",
-        text: err?.response?.data?.message || "Gagal menyimpan konfigurasi.",
+        text: apiErr?.message || "Gagal menyimpan konfigurasi.",
       });
     },
   });
@@ -106,13 +111,11 @@ function SatusehatContent() {
         text: `Koneksi OAuth2 SATUSEHAT berhasil (${res.environment}, Org: ${res.orgId}).`,
       });
     },
-    onError: (err: any) => {
+    onError: (err: unknown) => {
+      const apiErr = err as { message?: string };
       setFeedback({
         type: "err",
-        text:
-          err?.response?.data?.message ||
-          err?.message ||
-          "Koneksi OAuth2 SATUSEHAT gagal.",
+        text: apiErr?.message || "Koneksi OAuth2 SATUSEHAT gagal.",
       });
     },
   });
@@ -139,13 +142,14 @@ function SatusehatContent() {
         </p>
       </div>
 
-      {/* Config Form */}
+      {/* Config Form — only for SUPER_ADMIN / ADMIN to avoid 403 for DOKTER/ANALIS */}
+      {canManageConfig && (
       <div className="rounded-xl border bg-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold">
             Kredensial Faskes ({config?.clinicName || "Klinik Utama"})
           </h2>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => testConnMutation.mutate()}
@@ -167,7 +171,7 @@ function SatusehatContent() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <label htmlFor="satusehat-env" className="mb-1 block text-xs font-medium text-muted-foreground">
               Environment
@@ -241,6 +245,7 @@ function SatusehatContent() {
           </div>
         )}
       </div>
+      )}
 
       {/* Sync KPI */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -294,7 +299,7 @@ function SatusehatContent() {
             )}
             {(statusData?.recentOrders ?? []).map((ord) => (
               <tr key={ord.id} className="hover:bg-muted/30">
-                <td className="p-3">
+                <td className="whitespace-nowrap p-3">
                   <Link
                     href={`/dashboard/orders/${ord.id}`}
                     className="font-medium text-primary underline"
@@ -327,12 +332,12 @@ function SatusehatContent() {
                 <td className="p-3 text-xs text-red-600 max-w-xs truncate">
                   {ord.satusehatLastError || "-"}
                 </td>
-                <td className="p-3 text-right">
+                <td className="whitespace-nowrap p-3 text-right">
                   <button
                     type="button"
                     disabled={syncOrderMutation.isPending}
                     onClick={() => syncOrderMutation.mutate(ord.id)}
-                    className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold hover:bg-muted disabled:opacity-50"
+                    className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-1 text-xs font-semibold hover:bg-muted disabled:opacity-50"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                     {ord.satusehatSyncStatus === "SYNCED" ? "Sync Ulang" : "Kirim"}

@@ -133,7 +133,11 @@ export class NotificationService {
         `Patient ${order.patient.mrn} has not consented to digital notifications. Skipping patient notifications.`,
       );
     } else {
-      const hasEmail = !!order.patient.email;
+      const emailPref = await this.prisma.systemSetting.findUnique({
+        where: { key: 'notification.emailOnResultReady' },
+      });
+      const emailOnResultReady = emailPref?.value !== 'false';
+      const hasEmail = !!order.patient.email && emailOnResultReady;
       const hasValidPhone = this.whatsAppService.isValidPhone(
         order.patient.phone,
       );

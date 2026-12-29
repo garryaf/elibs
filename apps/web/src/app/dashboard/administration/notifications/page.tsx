@@ -16,6 +16,7 @@ import {
 import { useNotifications, useRetryNotification } from "@/services/notifications";
 import { useToast } from "@/hooks/use-toast";
 import { ToastContainer } from "@/components/ui/ToastContainer";
+import { RoleGuard } from "@/components/guards/RoleGuard";
 
 type NotificationStatus = "PENDING" | "SENT" | "FAILED";
 type NotificationType = "EMAIL" | "WHATSAPP";
@@ -79,6 +80,7 @@ export default function NotificationsPage() {
   const meta = envelope?.meta || { total: 0, page: 1, limit: PAGE_SIZE, totalPages: 1 };
 
   return (
+    <RoleGuard allowedRoles={["SUPER_ADMIN", "OWNER", "ADMIN"]}>
     <div className="space-y-6">
       {/* Toast Messages */}
       <ToastContainer toasts={toasts} onDismiss={dismiss} />
@@ -277,5 +279,6 @@ export default function NotificationsPage() {
         )}
       </div>
     </div>
+    </RoleGuard>
   );
 }

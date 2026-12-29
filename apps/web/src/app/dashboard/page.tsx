@@ -92,6 +92,14 @@ const STATUS_BADGE: Record<string, { label: string; className: string }> = {
     label: "Disetujui",
     className: "bg-brand/10 text-brand dark:bg-brand/20 dark:text-brand",
   },
+  NOTIFIED: {
+    label: "Terkirim",
+    className: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+  },
+  PAYMENT_OVERDUE: {
+    label: "Jatuh Tempo",
+    className: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300",
+  },
   CANCELLED: {
     label: "Dibatalkan",
     className: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
@@ -447,7 +455,39 @@ export default function DashboardPage() {
     return { startDate, endDate };
   }, [dateRange]);
 
+  const canViewExecutiveSummary = [
+    "SUPER_ADMIN",
+    "OWNER",
+    "MANAGER",
+    "ADMIN",
+    "KASIR",
+    "CS",
+    "MARKETING",
+  ].includes(userRole);
+  const canViewLabAnalytics = [
+    "SUPER_ADMIN",
+    "OWNER",
+    "MANAGER",
+    "ADMIN",
+  ].includes(userRole);
+  const canViewRevenueReport = [
+    "SUPER_ADMIN",
+    "OWNER",
+    "MANAGER",
+    "ADMIN",
+    "KASIR",
+  ].includes(userRole);
+
   const fetchData = useCallback(async () => {
+    if (!canViewExecutiveSummary) {
+      setSummary(null);
+      setOrders([]);
+      setError(null);
+      setLastUpdated(new Date());
+      setLoading(false);
+      return;
+    }
+
     try {
       setError(null);
       const [summaryRes, ordersRes] = await Promise.all([
@@ -472,19 +512,26 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [canViewExecutiveSummary]);
 
-  // Fetch chart data when date range changes
+  // Fetch chart data when date range changes — only call endpoints allowed for current role
   const fetchChartData = useCallback(async () => {
+    if (!canViewLabAnalytics && !canViewRevenueReport) {
+      setVolumeData([]);
+      setRevenueData([]);
+      setChartsLoading(false);
+      return;
+    }
+
     setChartsLoading(true);
     try {
       const [volumeRes, revenueRes] = await Promise.all([
-        apiClient.getLabVolume(dateRangeParams),
-        apiClient.getReport("revenue-summary", dateRangeParams),
+        canViewLabAnalytics ? apiClient.getLabVolume(dateRangeParams) : Promise.resolve(null),
+        canViewRevenueReport ? apiClient.getReport("revenue-summary", dateRangeParams) : Promise.resolve(null),
       ]);
 
       // Volume data — fill missing dates so chart doesn't compress
-      const volumeRaw = (volumeRes?.data ?? volumeRes) as unknown;
+      const volumeRaw = volumeRes ? ((volumeRes?.data ?? volumeRes) as unknown) : null;
       if (Array.isArray(volumeRaw)) {
         setVolumeData(fillMissingDates(volumeRaw as VolumePoint[], dateRange));
       } else {
@@ -492,7 +539,7 @@ export default function DashboardPage() {
       }
 
       // Revenue data — backend returns { daily: [{date, revenue, orderCount}], ... }
-      const revenueRaw = (revenueRes?.data ?? revenueRes) as Record<string, unknown>;
+      const revenueRaw = revenueRes ? ((revenueRes?.data ?? revenueRes) as Record<string, unknown>) : null;
       const dailyRevenue = revenueRaw?.daily;
       if (Array.isArray(dailyRevenue)) {
         setRevenueData(dailyRevenue as RevenuePoint[]);
@@ -505,10 +552,16 @@ export default function DashboardPage() {
     } finally {
       setChartsLoading(false);
     }
-  }, [dateRangeParams]);
+  }, [dateRangeParams, dateRange, canViewLabAnalytics, canViewRevenueReport]);
 
-  // Fetch region distribution (independent of date range)
+  // Fetch region distribution (independent of date range) — admin/owner/manager only
   const fetchRegionData = useCallback(async () => {
+    if (!canViewLabAnalytics) {
+      setRegionData([]);
+      setRegionLoading(false);
+      return;
+    }
+
     setRegionLoading(true);
     try {
       const res = await apiClient.getRegionDistribution();
@@ -523,7 +576,7 @@ export default function DashboardPage() {
     } finally {
       setRegionLoading(false);
     }
-  }, []);
+  }, [canViewLabAnalytics]);
 
   // Initial fetch + auto-refresh
   useEffect(() => {
@@ -803,7 +856,20 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Date Range Filter + Charts Section */}
+      {/* Operational landing hint for lab roles without executive summary access */}
+      {!canViewExecutiveSummary && (
+        <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
+          <p className="text-sm font-semibold text-foreground">
+            Selamat bertugas ({userRole})
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Gunakan tombol pintas di atas atau menu samping untuk mengakses antrean laboratorium, input hasil, nilai kritis, atau validasi dokter.
+          </p>
+        </div>
+      )}
+
+      {/* Date Range Filter + Charts Section — only visible to roles with chart data access */}
+      {(canViewRevenueReport || canViewLabAnalytics) && (
       <div className="space-y-4">
         {/* Date Range Selector */}
         <div className="flex items-center justify-between">
@@ -830,8 +896,9 @@ export default function DashboardPage() {
         </div>
 
         {/* Charts Grid */}
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className={cn("grid gap-4", canViewRevenueReport && canViewLabAnalytics && "lg:grid-cols-2")}>
           {/* Revenue Line Chart */}
+          {canViewRevenueReport && (
           <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
             <div className="mb-4 flex items-center gap-2">
               <div className="rounded-lg bg-brand/10 p-2 text-brand">
@@ -848,8 +915,10 @@ export default function DashboardPage() {
             </div>
             {chartsLoading ? <ChartSkeleton /> : <RevenueLineChart data={revenueData} />}
           </div>
+          )}
 
           {/* Volume Bar Chart */}
+          {canViewLabAnalytics && (
           <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
             <div className="mb-4 flex items-center gap-2">
               <div className="rounded-lg bg-indigo-100 p-2 text-indigo-600 dark:bg-indigo-900/50 dark:text-indigo-400">
@@ -866,10 +935,13 @@ export default function DashboardPage() {
             </div>
             {chartsLoading ? <ChartSkeleton /> : <VolumeBarChart data={volumeData} />}
           </div>
+          )}
         </div>
       </div>
+      )}
 
-      {/* Region Distribution Widget */}
+      {/* Region Distribution Widget — admin/owner/manager only */}
+      {canViewLabAnalytics && (
       <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
         <div className="mb-4 flex items-center gap-2">
           <div className="rounded-lg bg-purple-100 p-2 text-purple-600 dark:bg-purple-900/50 dark:text-purple-400">
@@ -902,6 +974,7 @@ export default function DashboardPage() {
           <RegionDistributionChart data={regionData} />
         )}
       </div>
+      )}
 
       {/* Comparison Metrics (#26), SLA (#27), Revenue Breakdown (#20), Workload (#28) */}
       {["SUPER_ADMIN", "OWNER", "MANAGER", "ADMIN"].includes(userRole) && (
